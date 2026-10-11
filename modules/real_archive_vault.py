@@ -685,21 +685,30 @@ def fetch_wikipedia_criticism_snippets(entity: str) -> List[Dict]:
             sec_resp = requests.get(url, params=sec_params, headers=HEADERS, timeout=8)
             if sec_resp.status_code == 200:
                 wtext = sec_resp.json().get("parse", {}).get("wikitext", {}).get("*", "")
-                # Buscar citas cite web / cite news con title
-                matches = re.findall(r'title\s*=\s*([^|\n}]+)', wtext, re.IGNORECASE)
-                for m in matches:
-                    clean_m = re.sub(r'[\[\]\'"]', '', m).strip()
-                    if len(clean_m) > 15 and not clean_m.startswith("http"):
-                        extracted_headlines.append({
-                            "outlet": "Financial Times" if "ft" in clean_m.lower() else "The Wall Street Journal",
-                            "headline": clean_m.upper(),
-                            "date": "INVESTIGATION FILE",
-                            "docket": f"SECTION: {sec_title.upper()}",
-                            "summary": clean_m,
-                            "is_main": True
-                        })
-                        if len(extracted_headlines) >= 6:
-                            break
+                # Citas reales {{cite news|web ...}}: se conserva medio, URL y fecha auténticos
+                for tpl in re.findall(r'\{\{\s*cite[^{}]*\}\}', wtext, re.IGNORECASE):
+                    fields = {}
+                    for part in tpl.strip("{}").split("|")[1:]:
+                        if "=" in part:
+                            k, v = part.split("=", 1)
+                            fields[k.strip().lower()] = re.sub(r"[\[\]'\"]", "", v).strip()
+                    title = fields.get("title", "")
+                    outlet_real = fields.get("work") or fields.get("newspaper") or fields.get("publisher") or fields.get("website") or ""
+                    src_url = fields.get("url", "")
+                    if len(title) <= 15 or title.startswith("http") or not src_url.startswith("http"):
+                        continue
+                    extracted_headlines.append({
+                        "outlet": outlet_real or "Wikipedia (cita)",
+                        "headline": title.upper(),
+                        "date": fields.get("date", "") or "INVESTIGATION FILE",
+                        "docket": f"SECTION: {sec_title.upper()}",
+                        "summary": title,
+                        "source_url": src_url,
+                        "verified": bool(outlet_real),
+                        "is_main": True
+                    })
+                    if len(extracted_headlines) >= 6:
+                        break
     except Exception as e:
         print(f"[real_archive_vault] Error extrayendo secciones de Wikipedia: {e}")
 
@@ -819,73 +828,80 @@ ESQUEMA DEL OBJETO:
 
     # Si todo falla, garantizar noticias mínimas bien fundamentadas para la entidad
     if not final_news:
+        from modules.editorial_integrity import HOUSE_MASTHEAD, HOUSE_DATE, HOUSE_KICKER
         if lang == "es":
+            _hm = HOUSE_MASTHEAD["es"]
+            _hd = HOUSE_DATE["es"]
+            _hk = HOUSE_KICKER["es"]
             final_news = [
                 {
-                    "outlet": "The Wall Street Journal",
-                    "headline": f"INVESTIGACIÓN: EL IMPERIO DE {entity_clean.upper()} ANTE UN ESCRUTINIO FEDERAL HISTÓRICO",
-                    "date": "EDICIÓN ESPECIAL",
-                    "docket": "EXPEDIENTE JUDICIAL DE DEMANDA CIVIL Nº 84-210",
-                    "summary": "Reguladores federales examinan el dominio absoluto del mercado y los mecanismos de fijación de precios.",
+                    "outlet": _hm,
+                    "headline": f"INVESTIGACIÓN: EL IMPERIO DE {entity_clean.upper()} ANTE UN ESCRUTINIO HISTÓRICO",
+                    "date": _hd,
+                    "docket": _hk,
+                    "summary": "Reguladores examinan el dominio absoluto del mercado y los mecanismos de fijación de precios.",
                     "is_main": True
                 },
                 {
-                    "outlet": "Bloomberg",
+                    "outlet": _hm,
                     "headline": f"PODER MONOPÓLICO: CÓMO {entity_clean.upper()} CAPTURÓ LA INFRAESTRUCTURA CRÍTICA GLOBAL",
-                    "date": "INFORME ESPECIAL",
-                    "docket": "AUDITORÍA DE ACTIVOS GLOBALES",
+                    "date": _hd,
+                    "docket": _hk,
                     "summary": "Investigación a fondo sobre el cuello de botella que controla la distribución internacional.",
                     "is_main": True
                 },
                 {
-                    "outlet": "Department of Justice",
-                    "headline": f"EL DEPARTAMENTO DE JUSTICIA DE EE.UU. ABRE INVESTIGACIÓN ANTIMONOPOLIO CONTRA {entity_clean.upper()}",
-                    "date": "COMUNICADO OFICIAL",
-                    "docket": "CASO FEDERAL Nº 22-CR-8941",
-                    "summary": "La División Antimonopolio emite citaciones judiciales para incautar comunicaciones ejecutivas.",
+                    "outlet": _hm,
+                    "headline": f"ANÁLISIS: DEMANDAS ANTIMONOPOLIO CONTRA {entity_clean.upper()}",
+                    "date": _hd,
+                    "docket": _hk,
+                    "summary": "Recopilación de datos públicos sobre investigaciones antimonopolio y comunicaciones ejecutivas.",
                     "is_main": True
                 },
                 {
-                    "outlet": "Financial Times",
+                    "outlet": _hm,
                     "headline": f"INGRESOS RÉCORD Y CERO SUPERVISIÓN: EL ENGRANAJE INTERNO DE {entity_clean.upper()}",
-                    "date": "EDICIÓN DE INVESTIGACIÓN",
-                    "docket": "PERITAJE FINANCIERO FORENSE",
-                    "summary": "Documentos financieros desclasificados exponen la magnitud de la operación no cotizada.",
+                    "date": _hd,
+                    "docket": _hk,
+                    "summary": "Documentos financieros públicos exponen la magnitud de la operación.",
                     "is_main": False
                 }
             ]
         else:
+            _hm = HOUSE_MASTHEAD["en"]
+            _hd = HOUSE_DATE["en"]
+            _hk = HOUSE_KICKER["en"]
             final_news = [
                 {
-                    "outlet": "The Wall Street Journal",
-                    "headline": f"INVESTIGATION: {entity_clean.upper()} COMMODITIES EMPIRE FACES FEDERAL ANTITRUST REVIEW",
-                    "date": "FALL EDITION",
-                    "docket": "CIVIL INVESTIGATION DEMAND NO. 84-210",
-                    "summary": "Federal regulators examine market dominance and pricing mechanisms.",
+                    "outlet": _hm,
+                    "headline": f"INVESTIGATION: {entity_clean.upper()} COMMODITIES EMPIRE FACES ANTITRUST REVIEW",
+                    "date": _hd,
+                    "docket": _hk,
+                    "summary": "Regulators examine market dominance and pricing mechanisms.",
                     "is_main": True
                 },
                 {
-                    "outlet": "Bloomberg",
+                    "outlet": _hm,
                     "headline": f"MONOPOLY POWER: HOW {entity_clean.upper()} QUIETLY TOOK OVER GLOBAL CRITICAL INFRASTRUCTURE",
-                    "date": "MARKETS SPECIAL",
-                    "docket": "GLOBAL ASSETS AUDIT",
+                    "date": _hd,
+                    "docket": _hk,
                     "summary": "Deep dive into the supply chain chokepoint controlling international distribution.",
                     "is_main": True
                 },
                 {
-                    "outlet": "Department of Justice",
-                    "headline": f"U.S. DEPARTMENT OF JUSTICE OPENS ANTITRUST INQUIRY INTO {entity_clean.upper()}",
-                    "date": "OFFICIAL FILING",
-                    "docket": "CASE NO. 22-CR-8941",
-                    "summary": "Antitrust Division issues subpoenas for executive communications and trading logs.",
+                    "outlet": _hm,
+                    "headline": f"ANALYSIS: ANTITRUST INQUIRIES INTO {entity_clean.upper()}",
+                    "date": _hd,
+                    "docket": _hk,
+                    "summary": "Compilation of public data on antitrust investigations and executive communications.",
                     "is_main": True
                 },
                 {
-                    "outlet": "Financial Times",
+                    "outlet": _hm,
                     "headline": f"RECORD REVENUES AND ZERO SCRUTINY: THE INNER WORKINGS OF {entity_clean.upper()}",
-                    "date": "SPECIAL REPORT",
-                    "docket": "FINANCIAL FORENSICS",
-                    "summary": "Private financial records expose scale of unlisted multi-billion dollar operation.",
+                    "date": _hd,
+                    "docket": _hk,
+                    "summary": "Public financial records expose scale of unlisted multi-billion dollar operation.",
                     "is_main": False
                 }
             ]

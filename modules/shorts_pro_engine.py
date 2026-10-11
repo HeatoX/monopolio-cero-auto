@@ -33,6 +33,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 import numpy as np
 
+from modules.editorial_integrity import sanitize_press_item, HOUSE_MASTHEAD
+
 if sys.platform == "win32":
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -670,19 +672,21 @@ def generate_short_audio(script_text: str, out_voice: Path, lang: str = "es", lo
                 _log(log_callback, f"⚠️ [Shorts Pro]: Gemini TTS EN ({e_gem}), probando Edge-TTS...")
 
         if not success:
+            _log(log_callback, "⚠️⚠️ [Shorts Pro]: FALLBACK ACTIVO — Usando Edge-TTS (calidad reducida) para EN porque ElevenLabs y Gemini TTS fallaron.")
             import asyncio, edge_tts
             async def _synth_en():
                 comm = edge_tts.Communicate(clean_text, "en-US-AndrewMultilingualNeural", rate="-3%")
                 await comm.save(str(out_voice))
             asyncio.run(_synth_en())
             if out_voice.exists() and out_voice.stat().st_size > 5000:
+                _log(log_callback, "⚠️ [Shorts Pro]: Edge-TTS EN generado OK pero con calidad inferior a ElevenLabs.")
                 master_voice_audio(out_voice, out_voice)
     else:
         _log(log_callback, f"🎙️ [Shorts Pro]: Generando locución en español con voz oficial {OFFICIAL_VOICE_ID} ({len(clean_text)} caracteres)...")
         try:
             generate_voice_elevenlabs(clean_text, out_voice, voice_id=OFFICIAL_VOICE_ID, log_callback=log_callback)
         except Exception as e_el:
-            _log(log_callback, f"⚠️ [Shorts Pro]: ElevenLabs ({e_el}), aplicando fallback a Edge-TTS en español...")
+            _log(log_callback, f"⚠️⚠️ [Shorts Pro]: FALLBACK ACTIVO — ElevenLabs ES falló ({e_el}), usando Edge-TTS (calidad reducida).")
             import asyncio, edge_tts
             async def _synth_es():
                 comm = edge_tts.Communicate(clean_text, "es-ES-AlvaroNeural", rate="-3%")
@@ -914,9 +918,11 @@ def render_vertical_press_card(spec: dict, out_mp4: Path, duration: float, bg_so
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     n_frames = max(12, int(duration * FPS))
 
-    outlet = str(spec.get("outlet", "THE WALL STREET JOURNAL")).strip().upper()
-    headline = str(spec.get("headline", "CONFIDENTIAL INVESTIGATION REVEALS MONOPOLY")).strip()
-    sub_raw = str(spec.get("sub", spec.get("subheadline", "Antitrust authorities scrutinize unprecedented market concentration across global distribution networks."))).strip()
+    # ── Integridad editorial: no imitar medios reales sin fuente verificada ──
+    _safe = sanitize_press_item(spec, context="shorts_vertical_press_card")
+    outlet = str(_safe.get("outlet", HOUSE_MASTHEAD.get("en", "MONOPOLY ZERO FILES"))).strip().upper()
+    headline = str(_safe.get("headline", "CONFIDENTIAL INVESTIGATION REVEALS MONOPOLY")).strip()
+    sub_raw = str(_safe.get("sub", _safe.get("subheadline", "Antitrust authorities scrutinize unprecedented market concentration across global distribution networks."))).strip()
 
     # Tipografías especializadas de prensa
     font_mast = _get_font("timesbd.ttf", 58)

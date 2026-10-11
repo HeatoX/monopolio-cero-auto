@@ -150,10 +150,11 @@ def generate_shotlist(scenes: list[dict], total_duration: float,
                     }
                 elif any(w in txt_str.lower() for w in ("noticia", "diario", "investigaci", "escandalo", "tribunal", "prensa")) and headline_count < 2:
                     generate_shotlist._hl_count = headline_count + 1
+                    from modules.editorial_integrity import HOUSE_MASTHEAD
                     graphic_spec = {
                         "kind": "headline",
                         "text": txt_str,
-                        "sub": "THE FINANCIAL TIMES"
+                        "sub": HOUSE_MASTHEAD.get("es", "EXPEDIENTE MONOPOLIO CERO")
                     }
                 else:
                     # En lugar de tarjeta de periódico plana, usar tipografía cinética Slam sobre video

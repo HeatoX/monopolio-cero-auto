@@ -117,8 +117,17 @@ def _create_moody_background(bg_image: Path | None, t: float, duration: float) -
 
 def _draw_newspaper_clipping(width: int, height: int, outlet: str, headline: str,
                              date_str: str = "OCTOBER 24", photo_img: np.ndarray | None = None,
-                             highlight_words: str = "") -> Image.Image:
-    """Dibuja un recorte de prensa hiperrealista con la identidad visual exacta del medio."""
+                             highlight_words: str = "", source_item: dict | None = None) -> Image.Image:
+    """Dibuja un recorte de prensa. Las cabeceras de medios reales SOLO se usan con fuente verificada;
+    en cualquier otro caso se dibuja la cabecera propia 'EXPEDIENTE MONOPOLIO CERO' (ver editorial_integrity)."""
+    from modules.editorial_integrity import sanitize_press_item, HOUSE_MASTHEAD, HOUSE_KICKER
+    _src = dict(source_item or {})
+    _src.update({"outlet": outlet, "headline": headline, "date": date_str})
+    _safe = sanitize_press_item(_src, context="press_collage")
+    outlet, headline, date_str = _safe["outlet"], _safe["headline"], _safe["date"]
+    _is_house = outlet in HOUSE_MASTHEAD.values()
+    _house_lang = "en" if outlet == HOUSE_MASTHEAD["en"] else "es"
+
     # Papel envejecido con textura y micro-ruido
     np.random.seed(int(abs(hash(outlet + headline)) % 10000))
     paper_color = [238, 234, 222] if outlet != "Financial Times" else [245, 220, 205] # Salmón característico de FT
@@ -135,7 +144,16 @@ def _draw_newspaper_clipping(width: int, height: int, outlet: str, headline: str
 
     # 1. Cabecera según medio
     top_y = 12
-    if outlet == "The Wall Street Journal":
+    if _is_house:
+        # Cabecera propia del canal: banda roja corporativa + sello de análisis editorial
+        draw.rectangle([20, top_y + 4, width - 20, top_y + 30], fill=(150, 18, 22))
+        draw.text((width // 2, top_y + 17), outlet, font=_font("Montserrat.ttf", 14), fill=(255, 245, 235), anchor="mm")
+        draw.text((22, top_y + 36), HOUSE_KICKER[_house_lang], font=f_meta, fill=(90, 30, 30))
+        draw.text((width - 22, top_y + 36), date_str, font=f_meta, fill=(60, 60, 60), anchor="ra")
+        draw.line([(20, top_y + 48), (width - 20, top_y + 48)], fill=(150, 18, 22), width=1)
+        content_top = top_y + 56
+
+    elif outlet == "The Wall Street Journal":
         f_mast = _newspaper_font("timesbd.ttf", 26)
         draw.text((width // 2, top_y + 12), "THE WALL STREET JOURNAL.", font=f_mast, fill=(20, 20, 20), anchor="mm")
         draw.line([(20, top_y + 26), (width - 20, top_y + 26)], fill=(30, 30, 30), width=2)
@@ -172,16 +190,16 @@ def _draw_newspaper_clipping(width: int, height: int, outlet: str, headline: str
         draw.rectangle([20, top_y + 6, width - 20, top_y + 30], fill=(20, 30, 48))
         draw.text((width // 2, top_y + 12), "DEPARTAMENTO DE JUSTICIA DE EE.UU. · COMUNICADO OFICIAL", font=_font("Montserrat.ttf", 11), fill=(240, 240, 240), anchor="mm")
         draw.text((22, top_y + 36), "OFICINA DE ASUNTOS PÚBLICOS · DIFUSIÓN INMEDIATA", font=f_meta, fill=(60, 60, 60))
-        draw.text((width - 22, top_y + 36), f"EXPEDIENTE JUDICIAL Nº 18-CR-9204 · {date_str}", font=f_meta, fill=(60, 60, 60), anchor="ra")
+        draw.text((width - 22, top_y + 36), f"{date_str}", font=f_meta, fill=(60, 60, 60), anchor="ra")
         draw.line([(20, top_y + 48), (width - 20, top_y + 48)], fill=(20, 30, 48), width=1)
         content_top = top_y + 56
 
-    else: # Financial Times
-        f_mast = _newspaper_font("timesbd.ttf", 26)
-        draw.text((width // 2, top_y + 12), "FINANCIAL TIMES", font=f_mast, fill=(35, 25, 20), anchor="mm")
+    else: # Otro medio real VERIFICADO (ej. cita de Wikipedia): se imprime su nombre auténtico
+        f_mast = _newspaper_font("timesbd.ttf", 26 if len(outlet) <= 22 else 18)
+        draw.text((width // 2, top_y + 12), outlet.upper()[:34], font=f_mast, fill=(35, 25, 20), anchor="mm")
         draw.line([(20, top_y + 26), (width - 20, top_y + 26)], fill=(60, 40, 30), width=2)
-        draw.text((22, top_y + 34), f"EMPRESAS & MERCADOS · {date_str}", font=f_meta, fill=(70, 50, 40))
-        draw.text((width - 22, top_y + 34), "EXPEDIENTE DE MONOPOLIOS GLOBALES", font=f_meta, fill=(70, 50, 40), anchor="ra")
+        draw.text((22, top_y + 34), f"{date_str}", font=f_meta, fill=(70, 50, 40))
+        draw.text((width - 22, top_y + 34), "FUENTE CITADA", font=f_meta, fill=(70, 50, 40), anchor="ra")
         draw.line([(20, top_y + 46), (width - 20, top_y + 46)], fill=(60, 40, 30), width=1)
         content_top = top_y + 54
 
@@ -215,25 +233,19 @@ def _draw_newspaper_clipping(width: int, height: int, outlet: str, headline: str
             photo_rgb = cv2.cvtColor(im_cv, cv2.COLOR_GRAY2RGB)
             img.paste(Image.fromarray(photo_rgb), (20, cur_y))
             draw.rectangle([20, cur_y, 20 + photo_w, cur_y + photo_h], outline=(50, 45, 40), width=1)
-            draw.text((20, cur_y + photo_h + 3), "Fig 1. Archivo desclasificado del caso.", font=f_caption, fill=(70, 70, 70))
+            draw.text((20, cur_y + photo_h + 3), "Fig 1. Imagen de archivo.", font=f_caption, fill=(70, 70, 70))
         except Exception:
             pass
 
-    # Columna de texto denso a la derecha
+    # Columna de texto a la derecha: textura tipográfica neutra (líneas grises), sin afirmar hechos inventados
     body_x = 20 + col_w + 10
-    body_lines = [
-        "Fiscales federales presentaron pruebas detallando la coordinación sistémica",
-        "entre divisiones clave, sentando un precedente histórico en supervisión corporativa.",
-        "Comunicaciones internas confirmaron que la directiva conocía las alertas regulatorias.",
-        "La investigación reveló transacciones multimillonarias canalizadas mediante cuentas",
-        "especiales para asegurar el dominio monopólico del mercado sin interferencias.",
-        "Analistas del sector señalan que esta representa la acción judicial más contundente a la fecha."
-    ]
-    txt_y = cur_y
-    for bl in body_lines:
-        if txt_y < height - 15:
-            draw.text((body_x, txt_y), bl, font=f_body, fill=(40, 40, 40))
-            txt_y += 12
+    body_max_w = width - body_x - 22
+    txt_y = cur_y + 2
+    rng_body = np.random.RandomState(int(abs(hash(headline)) % 99991))
+    while txt_y < height - 18:
+        frac = 1.0 if rng_body.rand() > 0.18 else rng_body.uniform(0.45, 0.8)
+        draw.line([(body_x, txt_y), (body_x + int(body_max_w * frac), txt_y)], fill=(150, 146, 138), width=3)
+        txt_y += 9
 
     # Línea divisoria entre columnas
     draw.line([(20 + col_w, cur_y), (20 + col_w, height - 15)], fill=(180, 175, 165), width=1)
@@ -300,10 +312,17 @@ def render_press_collage_shot(spec: dict, out_mp4: Path, duration: float = 4.2,
         c1 = other_cands[1] if len(other_cands) > 1 else (real_news_pool[1] if len(real_news_pool) > 1 else c0)
         c2 = main_cands[0] if main_cands else (real_news_pool[2] if len(real_news_pool) > 2 else c0)
 
+        def _card(c, default_outlet, default_date, angle, is_main=False):
+            d = {"outlet": c.get("outlet", default_outlet), "headline": c.get("headline", ""), "date": c.get("date", default_date),
+                 "angle": angle, "source_url": c.get("source_url", ""), "verified": c.get("verified", False)}
+            if is_main:
+                d["is_main"] = True
+            return d
+
         clippings_data = [
-            {"outlet": c0.get("outlet", "The Wall Street Journal"), "headline": c0.get("headline", ""), "date": c0.get("date", "EDICIÓN ESPECIAL"), "angle": angles[0]},
-            {"outlet": c1.get("outlet", "Bloomberg"), "headline": c1.get("headline", ""), "date": c1.get("date", "INFORME ESPECIAL"), "angle": angles[1]},
-            {"outlet": c2.get("outlet", "Department of Justice"), "headline": c2.get("headline", ""), "date": c2.get("date", "EXPEDIENTE OFICIAL"), "angle": angles[2], "is_main": True}
+            _card(c0, "The Wall Street Journal", "EDICIÓN ESPECIAL", angles[0]),
+            _card(c1, "Bloomberg", "INFORME ESPECIAL", angles[1]),
+            _card(c2, "Department of Justice", "EXPEDIENTE OFICIAL", angles[2], is_main=True),
         ]
 
     if not clippings_data:
@@ -340,7 +359,8 @@ def render_press_collage_shot(spec: dict, out_mp4: Path, duration: float = 4.2,
             outlet=cd.get("outlet", "The Wall Street Journal"),
             headline=cd.get("headline", "INVESTIGACIÓN DE ÚLTIMA HORA"),
             date_str=cd.get("date", "EDICIÓN ESPECIAL"),
-            photo_img=scene_photo if cd.get("is_main") or c_idx == 0 else None
+            photo_img=scene_photo if cd.get("is_main") or c_idx == 0 else None,
+            source_item=cd
         )
         rot_img, rw, rh = _rotate_and_shadow(c_img, cd.get("angle", 0.0))
         cards.append({
@@ -596,9 +616,11 @@ def render_forensic_dossier_shot(spec: dict, out_mp4: Path, duration: float = 4.
         # Borde de expediente
         draw.line([(dx0 + 40, dy0 + 90), (dx0 + dw - 40, dy0 + 90)], fill=(80, 70, 60), width=2)
 
-        # Membrete oficial
-        draw.text((dx0 + 50, dy0 + 40), f"DEPARTAMENTO DE JUSTICIA · EXPEDIENTE JUDICIAL #{abs(hash(entity))%9000 + 1000}", font=f_meta, fill=(60, 50, 40))
-        draw.text((dx0 + dw - 50, dy0 + 40), "CLASIFICADO // RESTRINGIDO", font=f_meta, fill=RED_STAMP, anchor="ra")
+        # Membrete propio del canal (sin imitar organismos oficiales)
+        from modules.editorial_integrity import HOUSE_MASTHEAD, HOUSE_KICKER, guess_lang
+        _lang = guess_lang(headline)
+        draw.text((dx0 + 50, dy0 + 40), f"{HOUSE_MASTHEAD[_lang]} · EXPEDIENTE DE INVESTIGACIÓN", font=f_meta, fill=(60, 50, 40))
+        draw.text((dx0 + dw - 50, dy0 + 40), "ARCHIVO RESERVADO", font=f_meta, fill=RED_STAMP, anchor="ra")
 
         # Título del caso
         draw.text((dx0 + 50, dy0 + 120), f"CASO: {entity}", font=f_title, fill=(20, 20, 20))
@@ -633,9 +655,9 @@ def render_forensic_dossier_shot(spec: dict, out_mp4: Path, duration: float = 4.
         real_summary = spec.get("summary") or spec.get("docket")
         if real_summary:
             dummy_clauses = [
-                f"CLÁUSULA 01: Expediente oficial: {spec.get('docket', 'DOCKET NO. 88-CR-9041')}.",
+                f"CLÁUSULA 01: Referencia editorial — {HOUSE_MASTHEAD[_lang]}.",
                 f"CLÁUSULA 02: {str(real_summary)[:95]}",
-                "CLÁUSULA 03: Investigadores incautaron comunicaciones ejecutivas y registros contables."
+                "CLÁUSULA 03: Investigadores documentaron comunicaciones ejecutivas y registros contables."
             ]
         else:
             dummy_clauses = [
@@ -826,35 +848,25 @@ def get_contextual_clippings_for_scene(topic_title: str,
     # Extraer palabras clave del tema
     topic_clean = topic_title.replace("Bailarinas, Sobornos y Fentanilo:", "").replace("El Crimen de Insys", "Insys").strip()
 
-    # Variedad de medios de prestigio
-    outlets_pool = [
-        ("The Wall Street Journal", -3.2),
-        ("The New York Times", 2.8),
-        ("Bloomberg", -2.0),
-        ("Reuters", 3.5),
-        ("Department of Justice", -0.8),
-        ("Financial Times", 2.2)
-    ]
+    # Tarjetas de ANÁLISIS PROPIO (sin atribuir a medios reales ni inventar acusaciones o fechas)
+    from modules.editorial_integrity import HOUSE_MASTHEAD, HOUSE_DATE
+    house = HOUSE_MASTHEAD["es"]
+    subject = (entity or topic_clean).upper()
+    angles_pool = [-3.2, 2.8, -2.0, 3.5, -0.8, 2.2]
+    a1 = angles_pool[(scene_idx * 2) % len(angles_pool)]
+    a2 = angles_pool[(scene_idx * 2 + 1) % len(angles_pool)]
 
-    # Rotar medios según el índice de escena
-    o1, a1 = outlets_pool[(scene_idx * 2) % len(outlets_pool)]
-    o2, a2 = outlets_pool[(scene_idx * 2 + 1) % len(outlets_pool)]
-    o_main = "Department of Justice" if scene.get("act", 1) >= 2 else "The Wall Street Journal"
-
-    # Construir titulares específicos según el contenido
     if text_overlay and len(str(text_overlay)) > 6 and str(text_overlay).lower() not in ("null", "none"):
         hl_main = str(text_overlay).upper()
-    elif entity:
-        hl_main = f"INVESTIGACIÓN OFICIAL: PRUEBAS INCULPAN A {entity.upper()}"
     else:
-        hl_main = f"EXPEDIENTE HISTÓRICO: EL ESQUEMA CONFIDENCIAL DE {topic_clean.upper()}"
+        hl_main = f"ANÁLISIS: LA ESTRATEGIA QUE CONVIRTIÓ A {subject} EN UN IMPERIO"
 
-    hl_1 = f"INFORME FINANCIERO: EL MONOPOLIO INVISIBLE SOBRE {topic_clean.upper()}"
-    hl_2 = f"CRISIS REGULATORIA: LOS PACTOS SECRETOS DE {entity.upper() if entity else topic_clean.upper()}"
+    hl_1 = f"EL MODELO DE NEGOCIO DE {subject}, PIEZA A PIEZA"
+    hl_2 = f"LAS DECISIONES QUE MARCARON EL RUMBO DE {subject}"
 
     return [
-        {"outlet": o1, "headline": hl_1, "date": "12 DE SEPTIEMBRE", "angle": a1},
-        {"outlet": o2, "headline": hl_2, "date": "04 DE OCTUBRE", "angle": a2},
-        {"outlet": o_main, "headline": hl_main, "date": "18 DE NOVIEMBRE", "angle": -0.8, "is_main": True}
+        {"outlet": house, "headline": hl_1, "date": HOUSE_DATE["es"], "angle": a1},
+        {"outlet": house, "headline": hl_2, "date": HOUSE_DATE["es"], "angle": a2},
+        {"outlet": house, "headline": hl_main, "date": HOUSE_DATE["es"], "angle": -0.8, "is_main": True}
     ]
 
