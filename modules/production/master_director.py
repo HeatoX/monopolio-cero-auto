@@ -37,8 +37,8 @@ def _log(cb, msg, pct=None):
                 cb(safe, pct)
             else:
                 cb(safe)
-        except Exception:
-            pass
+        except Exception as _e:
+            print(f"[director] Error: {_e}")
 
 from modules.production.cold_open_engine import build_cold_open_sequence, render_cold_open_shot
 from modules.production.story_engine import build_story_sequence, render_story_shot
@@ -318,8 +318,8 @@ def acquire_documentary_real_assets(topic_title: str, scenes: list[dict], work_d
                     if h not in seen_photo_hashes and _is_valid_visual_asset(extra_f, seen_photo_dhashes):
                         seen_photo_hashes.add(h)
                         assets_pool["photos"].append(extra_f)
-                except Exception:
-                    pass
+                except Exception as _e:
+                    print(f"[director] Error: {_e}")
 
     archive_dir = work_dir / "archive"
     archive_dir.mkdir(parents=True, exist_ok=True)
@@ -706,8 +706,8 @@ def produce_master_documentary(scenes: list[dict],
                     m_t = _re.search(r"([\d:,]+)\s*-->\s*([\d:,]+)", lns[1])
                     if m_t:
                         srt_intervals.append((parse_srt_time(m_t.group(1)), parse_srt_time(m_t.group(2)), " ".join(lns[2:])))
-        except Exception:
-            pass
+        except Exception as _e:
+            print(f"[director] Error: {_e}")
 
     def _get_narration_at(t0: float, t1: float) -> str:
         matched_txts = [tx for (s_i, e_i, tx) in srt_intervals if e_i >= (t0 - 0.8) and s_i <= (t1 + 0.8)]
@@ -906,8 +906,8 @@ def produce_master_documentary(scenes: list[dict],
                 apply_shot_transition(shot_file, "smooth_head")
             elif idx > 0 and (sh not in cold_shots) and stype != "title_card":
                 apply_shot_transition(shot_file, "smooth_head")
-        except Exception:
-            pass
+        except Exception as _e:
+            print(f"[director] Error: {_e}")
 
         if shot_file.exists() and shot_file.stat().st_size > 5000:
             try:
@@ -916,8 +916,8 @@ def produce_master_documentary(scenes: list[dict],
                 seen_hashes[h_final] = shot_file.name
                 if dh_final is not None:
                     seen_dhashes.append(dh_final)
-            except Exception:
-                pass
+            except Exception as _e:
+                print(f"[director] Error: {_e}")
 
         rendered_clips.append(shot_file)
 

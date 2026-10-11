@@ -118,8 +118,8 @@ def _extract_magnates_network_nodes(narration: str, topic_subject: str, work_dir
         profile = get_or_create_topic_profile(topic_subject, work_dir=work_dir)
         if profile and profile.network_nodes and len(profile.network_nodes) >= 3:
             return profile.network_nodes[:3]
-    except Exception:
-        pass
+    except Exception as _e:
+        print(f"[story] Error: {_e}")
 
     # Respaldo heurístico determinista si no hay perfil
     return [
@@ -496,7 +496,7 @@ def render_story_shot(sh: dict, out_file: Path, work_dir: Path) -> Path | None:
                 _USED_DOC_SCENES.add(sc_id)
                 return out_file
         except Exception as e_doc:
-            pass
+            print(f"[story] ⚠️ operación: {e_doc}")
 
     # 0b. Prioridad Máxima: Clip de Runway Héroe ESTRICTAMENTE EXCLUSIVO para flux_wide (1 sola vez por escena)
     if stype == "flux_wide" and sc_id not in _USED_HERO_SCENES:
@@ -518,8 +518,8 @@ def render_story_shot(sh: dict, out_file: Path, work_dir: Path) -> Path | None:
                 from modules.animate import _fit_duration
                 if _fit_duration(Path(src_v), out_file, dur):
                     return out_file
-            except Exception:
-                pass
+            except Exception as _e:
+                print(f"[story] Error: {_e}")
         clip_stk = find_stock_clip(sh.get("desc", ""), sh.get("query", f"{topic_subject} operations"), out_file, duration=dur, log=None)
         if clip_stk and clip_stk.exists():
             return clip_stk
@@ -698,8 +698,8 @@ def render_story_shot(sh: dict, out_file: Path, work_dir: Path) -> Path | None:
                 clip_i2v = generate_i2v(Path(i2v_src), prompt_i2v, out_file, duration=dur, log=None)
                 if clip_i2v and clip_i2v.exists() and clip_i2v.stat().st_size > 10000:
                     return clip_i2v
-            except Exception:
-                pass
+            except Exception as _e:
+                print(f"[story] Error: {_e}")
         # Si falla video_ai, NUNCA buscar stock genérico: renderizar callout narrativo
         callout_txt = sh.get("callout_text") or overlay_text or f"EL MONOPOLIO INVISIBLE DE {topic_subject.upper()}"
         spec = {"graphic": {"kind": "callout", "text": callout_txt, "highlight": sh.get("highlight_words", ""), "sub": topic_subject.upper()}}

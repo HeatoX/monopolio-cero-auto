@@ -20,6 +20,7 @@ import hashlib
 from pathlib import Path
 from typing import List, Dict, Optional, Tuple
 import requests
+from modules.resilience import retry_download
 import numpy as np
 import cv2
 from PIL import Image
@@ -49,6 +50,14 @@ PERSON_ALIASES = {
 HEADERS = {
     "User-Agent": "MonopolioCeroDocumentary/2.5 (investigative_archive@monopoliocero.org; Windows NT 10.0; Win64; x64)"
 }
+
+
+@retry_download(attempts=3, base_delay=2.0)
+def _http_get(url: str, **kwargs) -> requests.Response:
+    """Helper de petición HTTP GET con retry y backoff exponencial."""
+    headers = kwargs.pop("headers", HEADERS)
+    timeout = kwargs.pop("timeout", 10)
+    return requests.get(url, headers=headers, timeout=timeout, **kwargs)
 
 
 def _clean_str(text: str) -> str:
@@ -123,6 +132,7 @@ def _format_photo_to_1080p(img_bytes: bytes, out_path: Path, preserve_aspect: bo
         return None
 
 
+@retry_download(attempts=3, base_delay=2.0)
 def fetch_wikipedia_page_images(page_title: str, max_images: int = 15) -> List[Dict]:
     """Obtiene metadatos y URLs completas de las fotos de un artículo de Wikipedia en inglés."""
     url = "https://en.wikipedia.org/w/api.php"
@@ -136,7 +146,7 @@ def fetch_wikipedia_page_images(page_title: str, max_images: int = 15) -> List[D
     }
     candidates = []
     try:
-        resp = requests.get(url, params=params, headers=HEADERS, timeout=8)
+        resp = _http_get(url, params=params, timeout=8)
         if resp.status_code != 200:
             return []
         pages = resp.json().get("query", {}).get("pages", {})
@@ -186,7 +196,7 @@ def fetch_wikipedia_page_images(page_title: str, max_images: int = 15) -> List[D
                     "iiurlwidth": 1920,
                     "format": "json"
                 }
-                info_resp = requests.get(url, params=info_params, headers=HEADERS, timeout=8)
+                info_resp = _http_get(url, params=info_params, timeout=8)
                 if info_resp.status_code != 200:
                     continue
                 ipages = info_resp.json().get("query", {}).get("pages", {})
@@ -206,7 +216,7 @@ def fetch_wikipedia_page_images(page_title: str, max_images: int = 15) -> List[D
                     if len(candidates) >= max_images + 5:
                         break
         except Exception as e_batch:
-            pass
+            print(f"[archive] ⚠️ Error en batch query de imágenes de Wikipedia: {e_batch}")
     except Exception as e:
         print(f"[real_archive_vault] Aviso Wikipedia '{page_title}': {e}")
 
@@ -239,7 +249,7 @@ def fetch_commons_person_photos(person_name: str, max_photos: int = 3) -> List[D
             "format": "json"
         }
         try:
-            resp = requests.get(url, params=params, headers=HEADERS, timeout=8)
+            resp = _http_get(url, params=params, timeout=8)
             if resp.status_code != 200:
                 continue
             pages = resp.json().get("query", {}).get("pages", {})
@@ -274,7 +284,8 @@ def fetch_commons_person_photos(person_name: str, max_photos: int = 3) -> List[D
                     })
                     if len(results) >= max_photos:
                         break
-        except Exception:
+        except Exception as e:
+            print(f"[archive] ⚠️ Error buscando fotos en Wikimedia Commons para {person_name}: {e}")
             continue
     return results
 
@@ -381,7 +392,8 @@ def fetch_commons_entity_photos(entity: str, extra_queries: Optional[List[str]] 
                 })
                 if len(results) >= max_photos:
                     break
-        except Exception:
+        except Exception as e:
+            print(f"[archive] ⚠️ Error buscando fotos de entidad '{sq}' en Wikimedia Commons: {e}")
             continue
     return results
 
@@ -406,15 +418,15 @@ def fetch_entity_real_photos(entity: str, out_dir: Path, associated_people: Opti
         if log_callback:
             try:
                 log_callback(m)
-            except Exception:
-                pass
+            except Exception as _e:
+                print(f"[archive] ⚠️ _log: {_e}")
         try:
             print(f"[real_archive_vault] {m}")
         except Exception:
             try:
                 print(f"[real_archive_vault] {m.encode('ascii', 'replace').decode('ascii')}")
-            except Exception:
-                pass
+            except Exception as _e:
+                print(f"[archive] ⚠️ operación: {_e}")
 
     out_dir.mkdir(parents=True, exist_ok=True)
     entity_clean = entity.split(":")[0].strip() if ":" in entity else entity.strip()
@@ -425,7 +437,8 @@ def fetch_entity_real_photos(entity: str, out_dir: Path, associated_people: Opti
         try:
             from modules.topic_profiler import get_or_create_topic_profile
             profile = get_or_create_topic_profile(entity_clean, work_dir=out_dir.parent if out_dir else None, log_callback=log_callback)
-        except Exception:
+        except Exception as e:
+            print(f"[archive] ⚠️ Error obteniendo topic profile para '{entity_clean}': {e}")
             profile = None
 
     acquired_assets = []
@@ -458,8 +471,8 @@ def fetch_entity_real_photos(entity: str, out_dir: Path, associated_people: Opti
                         "person_name": pname,
                         "entity": entity_clean
                     })
-            except Exception:
-                pass
+            except Exception as _e:
+                print(f"[archive] ⚠️ operación: {_e}")
 
     _log(f"📁 Activos reales previamente existentes en disco: {len(acquired_assets)}")
     existing_portraits = {a.get("person_name", "").lower() for a in acquired_assets if a.get("type") == "portrait" and a.get("person_name")}
@@ -513,7 +526,7 @@ def fetch_entity_real_photos(entity: str, out_dir: Path, associated_people: Opti
                     })
                 break
             try:
-                r = requests.get(url, headers=HEADERS, timeout=12)
+                r = _http_get(url, timeout=12)
                 if r.status_code == 200 and len(r.content) > 5000:
                     saved = _format_photo_to_1080p(r.content, out_file)
                     if saved and saved.exists():
@@ -537,7 +550,8 @@ def fetch_entity_real_photos(entity: str, out_dir: Path, associated_people: Opti
                             })
                             _log(f"✅ Retrato real adquirido: {p_name} ({out_file.name})")
                             break
-            except Exception:
+            except Exception as e:
+                print(f"[archive] ⚠️ Error descargando retrato de {p_name} desde {url}: {e}")
                 continue
 
     # 2. Fotografías de la Entidad Corporativa desde Wikipedia (múltiples artículos temáticos vinculados)
@@ -567,7 +581,7 @@ def fetch_entity_real_photos(entity: str, out_dir: Path, associated_people: Opti
             asset_num = len(acquired_assets) + 1
             out_file = out_dir / f"wiki_real_{asset_num:02d}_{safe_title}.jpg"
             try:
-                r = requests.get(url, headers=HEADERS, timeout=12)
+                r = _http_get(url, timeout=12)
                 if r.status_code == 200 and len(r.content) > 5000:
                     saved = _format_photo_to_1080p(r.content, out_file)
                     if saved and saved.exists():
@@ -598,7 +612,8 @@ def fetch_entity_real_photos(entity: str, out_dir: Path, associated_people: Opti
                             _log(f"✅ Foto real Wikipedia: {title[:40]}...")
                         else:
                             saved.unlink(missing_ok=True)
-            except Exception:
+            except Exception as e:
+                print(f"[archive] ⚠️ Error descargando foto Wikipedia '{title}' desde {url}: {e}")
                 continue
 
     # 3. Fotografías de Wikimedia Commons (Fábricas, Puertos, Terminales, Buques, Barcos, Grúas, Archivo)
@@ -615,7 +630,7 @@ def fetch_entity_real_photos(entity: str, out_dir: Path, associated_people: Opti
             asset_num = len(acquired_assets) + 1
             out_file = out_dir / f"commons_real_{asset_num:02d}_{safe_title}.jpg"
             try:
-                r = requests.get(url, headers=HEADERS, timeout=12)
+                r = _http_get(url, timeout=12)
                 if r.status_code == 200 and len(r.content) > 5000:
                     saved = _format_photo_to_1080p(r.content, out_file)
                     if saved and saved.exists():
@@ -645,7 +660,8 @@ def fetch_entity_real_photos(entity: str, out_dir: Path, associated_people: Opti
                             _log(f"✅ Foto real Commons: {title[:40]}...")
                         else:
                             saved.unlink(missing_ok=True)
-            except Exception:
+            except Exception as e:
+                print(f"[archive] ⚠️ Error descargando foto Commons '{title}' desde {url}: {e}")
                 continue
 
     _log(f"🎯 Total fotografías reales auténticas reunidas para '{entity_clean}': {len(acquired_assets)}")
@@ -663,7 +679,7 @@ def fetch_wikipedia_criticism_snippets(entity: str) -> List[Dict]:
     }
     extracted_headlines = []
     try:
-        resp = requests.get(url, params=params, headers=HEADERS, timeout=8)
+        resp = _http_get(url, params=params, timeout=8)
         if resp.status_code != 200:
             return []
         sections = resp.json().get("parse", {}).get("sections", [])
@@ -682,7 +698,7 @@ def fetch_wikipedia_criticism_snippets(entity: str) -> List[Dict]:
                 "prop": "wikitext",
                 "format": "json"
             }
-            sec_resp = requests.get(url, params=sec_params, headers=HEADERS, timeout=8)
+            sec_resp = _http_get(url, params=sec_params, timeout=8)
             if sec_resp.status_code == 200:
                 wtext = sec_resp.json().get("parse", {}).get("wikitext", {}).get("*", "")
                 # Citas reales {{cite news|web ...}}: se conserva medio, URL y fecha auténticos
@@ -727,8 +743,8 @@ def fetch_entity_real_news(entity: str, topic_context: str = "", work_dir: Optio
         if log_callback:
             try:
                 log_callback(m)
-            except Exception:
-                pass
+            except Exception as _e:
+                print(f"[archive] ⚠️ _log: {_e}")
         print(f"[real_archive_vault] {m}")
 
     entity_clean = entity.split(":")[0].strip() if ":" in entity else entity.strip()
@@ -804,6 +820,7 @@ ESQUEMA DEL OBJETO:
                         ai_news = parsed
                         break
                 except Exception as e_m:
+                    print(f"[archive] ⚠️ Error en modelo Gemini '{m_name}' para noticias: {e_m}")
                     continue
     except Exception as e:
         _log(f"Aviso: Fallback en Gemini News ({e})")
@@ -911,8 +928,8 @@ ESQUEMA DEL OBJETO:
         cache_file.parent.mkdir(parents=True, exist_ok=True)
         with open(cache_file, "w", encoding="utf-8") as f:
             json.dump(final_news, f, ensure_ascii=False, indent=2)
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"[archive] ⚠️ Error guardando caché de noticias: {e}")
 
     _log(f"✅ Bóveda de Noticias: {len(final_news)} titulares periodísticos históricos listos.")
     return final_news

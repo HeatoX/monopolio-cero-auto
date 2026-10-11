@@ -90,8 +90,8 @@ def _log(cb, msg, pct=None):
                 cb(safe, pct)
             else:
                 cb(safe)
-        except Exception:
-            pass
+        except Exception as _e:
+            print(f"[shorts] Error: {_e}")
 
 
 def _prepare_bg_image(bg_source=None, darken=0.38, blur_radius=0) -> Image.Image:
@@ -107,8 +107,8 @@ def _prepare_bg_image(bg_source=None, darken=0.38, blur_radius=0) -> Image.Image
             if tmp_frame.exists():
                 try:
                     img = Image.open(tmp_frame).convert('RGB')
-                except Exception:
-                    pass
+                except Exception as _e:
+                    print(f"[shorts] Error: {_e}")
                 finally:
                     tmp_frame.unlink(missing_ok=True)
         elif p.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp'):
@@ -238,8 +238,8 @@ def _verify_short_visual_asset(asset_path: Path, topic_title: str, expected_desc
             v_data = safe_json_loads(resp.text)
             if isinstance(v_data, dict) and v_data.get("valid") is False:
                 return False
-        except Exception:
-            pass
+        except Exception as _e:
+            print(f"[shorts] Error: {_e}")
 
         return True
     except Exception:
@@ -304,8 +304,8 @@ def acquire_real_shorts_assets(topic_title: str, script_text: str, work_dir: Pat
                     if hp not in seen_photo_hashes:
                         seen_photo_hashes.add(hp)
                         assets_pool["photos"].append(pp)
-        except Exception:
-            pass
+        except Exception as _e:
+            print(f"[shorts] Error: {_e}")
 
     if not plan:
         from modules.script import generate_gemini_content, safe_json_loads
@@ -683,10 +683,26 @@ def generate_short_audio(script_text: str, out_voice: Path, lang: str = "es", lo
                 master_voice_audio(out_voice, out_voice)
     else:
         _log(log_callback, f"🎙️ [Shorts Pro]: Generando locución en español con voz oficial {OFFICIAL_VOICE_ID} ({len(clean_text)} caracteres)...")
+        success = False
         try:
             generate_voice_elevenlabs(clean_text, out_voice, voice_id=OFFICIAL_VOICE_ID, log_callback=log_callback)
+            if out_voice.exists() and out_voice.stat().st_size > 5000:
+                success = True
         except Exception as e_el:
-            _log(log_callback, f"⚠️⚠️ [Shorts Pro]: FALLBACK ACTIVO — ElevenLabs ES falló ({e_el}), usando Edge-TTS (calidad reducida).")
+            _log(log_callback, f"⚠️ [Shorts Pro]: ElevenLabs ES falló ({e_el}), probando Gemini TTS...")
+
+        if not success:
+            try:
+                from modules.voice import generate_voice_gemini_tts
+                generate_voice_gemini_tts(clean_text, out_voice, voice_name="Zephyr")
+                if out_voice.exists() and out_voice.stat().st_size > 5000:
+                    success = True
+                    _log(log_callback, "✅ [Shorts Pro]: Gemini TTS ES generado correctamente.")
+            except Exception as e_gem:
+                _log(log_callback, f"⚠️ [Shorts Pro]: Gemini TTS ES falló ({e_gem}), probando Edge-TTS...")
+
+        if not success:
+            _log(log_callback, "⚠️⚠️ [Shorts Pro]: FALLBACK ACTIVO — Usando Edge-TTS (calidad reducida) para ES.")
             import asyncio, edge_tts
             async def _synth_es():
                 comm = edge_tts.Communicate(clean_text, "es-ES-AlvaroNeural", rate="-3%")
@@ -1584,8 +1600,8 @@ def render_vertical_cinematic_clip(image_path: Path, out_mp4: Path, duration: fl
                     _, fy, _, _ = max(faces, key=lambda b: b[2] * b[3])
                     if fy < ih * 0.18:
                         is_horizontal_or_portrait_box = True
-    except Exception:
-        pass
+    except Exception as _e:
+        print(f"[shorts] Error: {_e}")
 
     if is_horizontal_or_portrait_box:
         fc = (
@@ -2077,8 +2093,8 @@ def _acquire_thumbnail_base_image(video_path: Path, output_thumb: Path,
     if cached_flagship.exists() and cached_flagship.stat().st_size > 25000:
         try:
             return Image.open(cached_flagship).convert("RGB")
-        except Exception:
-            pass
+        except Exception as _e:
+            print(f"[shorts] Error: {_e}")
 
     # 2. Generación 9:16 con la Regla de Iconos Modernos (1 único vehículo/sujeto protagonista limpio, cero letreros con texto)
     if "ferrari" in t_low and "lamborghini" in t_low:
@@ -2110,8 +2126,8 @@ def _acquire_thumbnail_base_image(video_path: Path, output_thumb: Path,
         generate_flux_image(flux_prompt, cached_flagship, aspect_ratio="9:16")
         if cached_flagship.exists() and cached_flagship.stat().st_size > 25000:
             return Image.open(cached_flagship).convert("RGB")
-    except Exception:
-        pass
+    except Exception as _e:
+        print(f"[shorts] Error: {_e}")
 
     # 3. Fallback Flagship para Ferrari/Lamborghini usando las artes modernas del documental largo si existen
     if ("ferrari" in t_low or "lamborghini" in t_low) and (vault_dir / "thumb_modern_a.jpg").exists():
@@ -2120,15 +2136,15 @@ def _acquire_thumbnail_base_image(video_path: Path, output_thumb: Path,
             top_img = _smart_crop_pil(Image.open(vault_dir / "thumb_modern_a.jpg"), W, H, y_bias=0.45)
             top_img.save(cached_flagship, quality=95)
             return top_img
-        except Exception:
-            pass
+        except Exception as _e:
+            print(f"[shorts] Error: {_e}")
 
     # 4. hero_img explícito o mejor plano de shots_916/
     if hero_img and Path(hero_img).exists():
         try:
             return Image.open(hero_img).convert("RGB")
-        except Exception:
-            pass
+        except Exception as _e:
+            print(f"[shorts] Error: {_e}")
 
     shots_dir = parent_dir / "shots_916"
     if shots_dir.exists():
@@ -2139,8 +2155,8 @@ def _acquire_thumbnail_base_image(video_path: Path, output_thumb: Path,
                 if _verify_short_visual_asset(c, topic_title):
                     try:
                         return Image.open(c).convert("RGB")
-                    except Exception:
-                        pass
+                    except Exception as _e:
+                        print(f"[shorts] Error: {_e}")
 
     return _prepare_bg_image(None, darken=0.88).convert("RGB")
 

@@ -17,6 +17,7 @@ import subprocess
 import time
 from pathlib import Path
 from modules.asset_tracker import tracker
+from modules.resilience import retry_download
 
 _USED_STOCK_URLS: set = set()
 
@@ -205,6 +206,7 @@ def search_pixabay_video(query: str, min_duration: int = 5) -> dict | None:
         return None
 
 
+@retry_download(attempts=3)
 def download_and_trim(video_info: dict, output_path: Path,
                       target_duration: float = 5.0, start_offset: float = 0.0) -> bool:
     """Descarga un clip de stock y lo recorta/reformatea a 1920x1080 H.264."""
@@ -219,6 +221,7 @@ def download_and_trim(video_info: dict, output_path: Path,
         # Descargar
         r = requests.get(url, stream=True, timeout=60)
         if r.status_code != 200:
+            print(f"[stock] ⚠️ Error HTTP {r.status_code} al descargar clip: {url}")
             return False
         with open(temp_raw, "wb") as f:
             for chunk in r.iter_content(chunk_size=8192):
@@ -261,8 +264,11 @@ def download_and_trim(video_info: dict, output_path: Path,
             print(f"[stock] ⚠️ FFmpeg error: {res.stderr[:200]}")
             return False
 
+    except (ConnectionError, TimeoutError, OSError) as e:
+        print(f"[stock] ⚠️ Error de conexión descargando clip ({url}): {e}")
+        raise
     except Exception as e:
-        print(f"[stock] Download error: {str(e)[:150]}")
+        print(f"[stock] ⚠️ Error descargando/procesando clip: {str(e)[:150]}")
         return False
 
 

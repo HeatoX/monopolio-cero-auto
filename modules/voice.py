@@ -322,8 +322,8 @@ def generate_voice_elevenlabs(text: str, output_path: Path, voice_id: str = None
                 f"Voz: {casting_report.get('name')} | "
                 f"Ritmo: {speed}x | Estabilidad: {int(stability*100)}%"
             )
-        except Exception:
-            pass
+        except Exception as _e:
+            print(f"[voice] Error: {_e}")
 
     clean_text = clean_narration_text(text)
     total_chars = len(clean_text)
@@ -351,8 +351,8 @@ def generate_voice_elevenlabs(text: str, output_path: Path, voice_id: str = None
             if log_callback:
                 try:
                     log_callback(f"[ElevenLabs {real_voice_id}]: sintetizando bloque {idx}/{len(chunks)} ({len(chunk)} chars)...")
-                except Exception:
-                    pass
+                except Exception as _e:
+                    print(f"[voice] Error: {_e}")
             chunk_file = temp_dir / f"chunk_{idx:03d}.mp3"
             # No pasar next_text al Bloque 1 para que ElevenLabs cierre con cadencia conclusiva el título completo
             prev_txt = chunks[idx - 2] if idx > 2 else None
@@ -448,8 +448,8 @@ def generate_voice_english(text: str, output_path: Path, voice_name: str = "en-U
                 if log_callback:
                     try:
                         log_callback(f"[Voice EN] Sintetizando bloque {idx}/{len(chunks)} ({len(chunk)} chars)...")
-                    except Exception:
-                        pass
+                    except Exception as _e:
+                        print(f"[voice] Error: {_e}")
                 cf = temp_dir / f"chunk_{idx:03d}.mp3"
                 async def _synth_chunk(c=chunk, out=cf):
                     comm = edge_tts.Communicate(c, voice_name, rate="-3%")

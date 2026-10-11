@@ -362,8 +362,8 @@ def render_controversy_shot(sh: dict, out_file: Path, work_dir: Path) -> Path | 
             if _fit_duration(doc_clip, out_file, dur):
                 _USED_CONTROV_DOCS.add(sc_id)
                 return out_file
-        except Exception:
-            pass
+        except Exception as _e:
+            print(f"[controversy] Error: {_e}")
 
     # 0b. Prioridad Máxima: Clip de Runway Héroe ESTRICTAMENTE EXCLUSIVO para flux_wide (1 sola vez por escena)
     if stype == "flux_wide" and sc_id not in _USED_CONTROV_HEROES:
@@ -374,8 +374,8 @@ def render_controversy_shot(sh: dict, out_file: Path, work_dir: Path) -> Path | 
                 if _fit_duration(hero_clip, out_file, dur):
                     _USED_CONTROV_HEROES.add(sc_id)
                     return out_file
-            except Exception:
-                pass
+            except Exception as _e:
+                print(f"[controversy] Error: {_e}")
 
     # 0c. Metraje Real en Movimiento HD (Video Real de Stock o Archivo)
     if stype in ("real_video", "doc_archive_clip"):
@@ -385,8 +385,8 @@ def render_controversy_shot(sh: dict, out_file: Path, work_dir: Path) -> Path | 
                 from modules.animate import _fit_duration
                 if _fit_duration(Path(src_v), out_file, dur):
                     return out_file
-            except Exception:
-                pass
+            except Exception as _e:
+                print(f"[controversy] Error: {_e}")
         clip_stk = find_stock_clip(sh.get("desc", ""), sh.get("query", f"{entity} investigation controversy"), out_file, duration=dur, log=None)
         if clip_stk and clip_stk.exists():
             return clip_stk
@@ -591,8 +591,8 @@ def render_controversy_shot(sh: dict, out_file: Path, work_dir: Path) -> Path | 
                 clip_i2v = generate_i2v(Path(i2v_src), prompt_i2v, out_file, duration=dur, log=None)
                 if clip_i2v and clip_i2v.exists() and clip_i2v.stat().st_size > 10000:
                     return clip_i2v
-            except Exception:
-                pass
+            except Exception as _e:
+                print(f"[controversy] Error: {_e}")
         # Fallback de video_ai: renderizar callout narrativo
         spec = {"graphic": {"kind": "callout", "text": headline or f"DEMANDAS CONTRA {str(entity).upper()}", "highlight": sh.get("highlight_words", ""), "sub": "INVESTIGACIÓN JUDICIAL"}}
         res_fb = render_graphic(spec, out_file, duration=dur, bg_image=img_a)

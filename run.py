@@ -101,7 +101,7 @@ def cmd_largo(args):
 
     # 2. Generación del paquete documental con Gemini Pro
     print("📝 Generando guion cinematográfico, shot list y prompts visuales...")
-    doc_pkg = generate_documentary_package(tema, target_minutes=11, preview_only=preview)
+    doc_pkg = generate_documentary_package(tema, target_minutes=14, preview_only=preview)
     topic_data = doc_pkg["topic"]
     slug = topic_data.get("slug", "doc_" + datetime.now().strftime("%Y%m%d_%H%M"))
     today_str = datetime.now().strftime("%Y-%m-%d")
@@ -122,17 +122,17 @@ def cmd_largo(args):
     print(f"✅ Guion completado: {len(doc_pkg['scenes'])} escenas planificadas.")
     print(f"👁️ Gancho inicial (Cold Open): {doc_pkg['scenes'][0].get('narration_cue', '')[:120]}...\n")
 
-    # MODO PREVIEW ECONÓMICO (Solo genera guion + 4 imágenes de prueba para validar)
+    # MODO PREVIEW ECONÓMICO
     if preview:
         print("🔬 Modo PREVIEW activo: Generando 4 imágenes Flux de prueba para calibrar estilo...")
         sample_imgs = generate_scene_images(doc_pkg["scenes"], work_dir, video_id=slug, preview_only=True)
         print(f"✅ Preview listo en: {work_dir}")
         print("Revisa el guion y las 4 imágenes de muestra. Para producir el video final, corre:")
-        print(f"  python run.py largo --tema \"{tema}\"")
+        print(f'  python run.py largo --tema "{tema}"')
         return
 
-    # 3. Locución con ElevenLabs
-    print("🎙️ Generando narración de voz con ElevenLabs...")
+    # 3. Locución con ElevenLabs (ES) / Edge-TTS (EN)
+    print("🎙️ Generando narración de voz...")
     voices = generate_narration(
         script_es=doc_pkg["narration"]["script_es"],
         script_en=doc_pkg["narration"].get("script_en") if idioma in ("en", "ambos") else None,
@@ -145,15 +145,18 @@ def cmd_largo(args):
     srt_es = work_dir / "SUBTITULOS_ES.srt"
     transcribe_audio(voices["es"]["path"], output_srt=srt_es, language="es")
 
+    srt_en = None
+    if idioma in ("en", "ambos") and "en" in voices:
+        srt_en = work_dir / "SUBTITULOS_EN.srt"
+        try:
+            transcribe_audio(voices["en"]["path"], output_srt=srt_en, language="en")
+        except Exception as e_tr:
+            print(f"⚠️ Transcripción EN falló: {e_tr}")
+            srt_en = None
+
     # 5. Generación de imágenes con Replicate Flux
     print("🎨 Generando planos visuales 16:9 con Replicate Flux...")
     scene_images = generate_scene_images(doc_pkg["scenes"], work_dir, video_id=slug)
-
-    # 6. Animación de planos (Ken Burns local + planos héroe Runway)
-    from modules.assemble import get_audio_duration
-    dur_voice = get_audio_duration(voices["es"]["path"])
-    print(f"🎥 Creando animación de cámara cinematográfica (sincronizada a {int(dur_voice)}s)...")
-    scene_clips = animate_all_scenes(doc_pkg["scenes"], scene_images, work_dir, video_id=slug, voice_duration_sec=dur_voice)
 
     # Lista de idiomas a montar
     langs_to_process = ["es"] if idioma == "es" else (["en"] if idioma == "en" else ["es", "en"])
@@ -166,49 +169,80 @@ def cmd_largo(args):
 
         voice_file = voices[lang]["path"]
         final_video_file = out_final_dir / "VIDEO.mp4"
+        current_srt = srt_es if lang == "es" else (srt_en if srt_en and srt_en.exists() else None)
 
-        # 7. Montaje master FFmpeg
-        print(f"🎞️ Montando master cinematográfico 1080p en [{lang_upper}]...")
-        assemble_documentary(scene_clips, voice_file, final_video_file, lang=lang)
+        # 6. Montaje MASTER con pipeline cinematográfico moderno
+        print(f"\n🎬 [{lang_upper}] Montaje con Suite de Producción Cinematográfica (master_director)...")
+        try:
+            from modules.production import produce_master_documentary
+            cur_title = topic_data.get(f"title_{lang}", tema)
+            produce_master_documentary(
+                scenes=doc_pkg["scenes"],
+                voice_path=Path(voice_file),
+                output_video_path=final_video_file,
+                image_paths=[Path(p) for p in scene_images] if scene_images else [],
+                topic_title=cur_title,
+                lang=lang,
+                subtitles_srt=current_srt,
+                log_callback=print
+            )
+        except Exception as e_master:
+            import traceback
+            print(f"⚠️ Suite de Producción falló: {e_master}")
+            traceback.print_exc()
+            print("⚠️ Intentando pipeline legacy como fallback...")
+            try:
+                from modules.assemble import get_audio_duration
+                dur_voice = get_audio_duration(voice_file)
+                scene_clips = animate_all_scenes(
+                    doc_pkg["scenes"], scene_images, work_dir,
+                    video_id=slug, voice_duration_sec=dur_voice
+                )
+                assemble_documentary(scene_clips, voice_file, final_video_file, lang=lang)
+            except Exception as e_legacy:
+                print(f"❌ Pipeline legacy también falló: {e_legacy}")
+                traceback.print_exc()
+                continue
 
-        # 8. Miniaturas de alto impacto A/B/C
+        # 7. Miniaturas de alto impacto A/B/C
         print(f"🖼️ Creando paquete de 3 miniaturas A/B/C en [{lang_upper}]...")
         bg_for_thumb = scene_images[0] if scene_images else (ROOT / "assets" / "logos" / f"logo_{lang}.png")
-        punchlines = doc_pkg["youtube_metadata"].get(f"thumbnail_punchlines_{lang}")
-        generate_thumbnail_pack(bg_for_thumb, out_final_dir, topic_title=topic_data[f"title_{lang}"], lang=lang, custom_punchlines=punchlines)
+        punchlines = doc_pkg.get("youtube_metadata", {}).get(f"thumbnail_punchlines_{lang}")
+        generate_thumbnail_pack(bg_for_thumb, out_final_dir, topic_title=topic_data.get(f"title_{lang}", tema), lang=lang, custom_punchlines=punchlines)
 
-        # 9. Bloque completo de subida a YouTube
+        # 8. Bloque completo de subida a YouTube
         print(f"📋 Generando ficha de subida SUBIR_A_YOUTUBE.md...")
+        yt_meta = doc_pkg.get("youtube_metadata", {})
         yt_data = {
-            "titles": doc_pkg["youtube_metadata"][f"titles_{lang}"],
-            "hook": doc_pkg["youtube_metadata"].get(f"hook_{lang}", ""),
-            "summary": doc_pkg["youtube_metadata"].get(f"summary_{lang}", ""),
-            "tags": doc_pkg["youtube_metadata"][f"tags_{lang}"],
-            "pinned_comment": doc_pkg["youtube_metadata"].get(f"pinned_comment_{lang}", ""),
-            "chapters": doc_pkg["youtube_metadata"].get("chapters", [])
+            "titles": yt_meta.get(f"titles_{lang}", [tema]),
+            "hook": yt_meta.get(f"hook_{lang}", ""),
+            "summary": yt_meta.get(f"summary_{lang}", ""),
+            "tags": yt_meta.get(f"tags_{lang}", []),
+            "pinned_comment": yt_meta.get(f"pinned_comment_{lang}", ""),
+            "chapters": yt_meta.get("chapters", [])
         }
         generate_long_form_block(out_final_dir / "SUBIR_A_YOUTUBE.md", yt_data, lang=lang)
 
-        # 10. Paquete de YouTube Shorts 9:16
-        print(f"📱 Extrayendo 3 YouTube Shorts verticales en [{lang_upper}]...")
+        # 9. Paquete de YouTube Shorts 9:16
+        print(f"📱 Extrayendo YouTube Shorts verticales en [{lang_upper}]...")
         shorts_dir = out_final_dir / "shorts"
         generate_shorts_pack(
             master_video_path=final_video_file,
             shorts_data=doc_pkg.get("shorts_extracts", []),
             output_dir=shorts_dir,
-            related_long_title=doc_pkg["youtube_metadata"][f"titles_{lang}"][0],
+            related_long_title=yt_meta.get(f"titles_{lang}", [tema])[0] if yt_meta.get(f"titles_{lang}") else tema,
             lang=lang
         )
 
         # Copiar subtítulos
-        shutil.copy2(srt_es, out_final_dir / "SUBTITULOS.srt")
+        src_srt = srt_es if lang == "es" else srt_en
+        if src_srt and Path(src_srt).exists():
+            shutil.copy2(src_srt, out_final_dir / "SUBTITULOS.srt")
 
         print(f"\n🎉 DOCUMENTAL LISTO PARA SUBIR [{lang_upper}]:")
         print(f"👉 Carpeta: {out_final_dir}")
 
-    # Limpieza de temporales para cuidar los 23.8 GB de disco
-    settings_data = ROOT / "config" / "settings.yaml"
-    # Borrar work/slug al terminar
+    # Limpieza de temporales
     try:
         shutil.rmtree(work_dir)
         print("🧹 Archivos temporales de render purgados para ahorrar espacio en disco.")

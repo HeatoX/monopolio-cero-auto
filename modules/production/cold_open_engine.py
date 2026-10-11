@@ -61,8 +61,8 @@ def _load_real_rgb(path: Path | None) -> np.ndarray:
                 if fr is not None:
                     fitted = smart_fit(fr, W, H)
                     return cv2.cvtColor(fitted, cv2.COLOR_BGR2RGB)
-        except Exception:
-            pass
+        except Exception as _e:
+            print(f"[cold_open] ⚠️ fr = cv2.imread(str(p)): {_e}")
     return cinematic_backdrop(W, H)
 
 
@@ -543,8 +543,8 @@ def detect_title_timing_from_subtitles(work_dir: Path, topic_title: str, lang: s
 
                             dur = max(4.5, min(13.5, round(end_s - start_s, 2)))
                             return round(start_s, 2), dur
-            except Exception:
-                pass
+            except Exception as _e:
+                print(f"[cold_open] ⚠️ operación: {_e}")
     return 20.3, 8.16
 
 
@@ -800,8 +800,8 @@ def build_cold_open_sequence(scenes: list[dict],
             im_chk = cv2.imread(str(cand_p))
             if im_chk is not None and im_chk.shape[1] >= im_chk.shape[0] * 1.15:
                 horiz_photos.append(cand_p)
-        except Exception:
-            pass
+        except Exception as _e:
+            print(f"[cold_open] ⚠️ im_chk = cv2.imread(str(cand_p)): {_e}")
     title_gallery = horiz_photos[:3] if len(horiz_photos) >= 3 else [p for p in (_get_photo(4), _get_photo(6), _get_photo(8)) if p]
 
     # Plano 12: Title Card Monumental con Galería Dinámica de 3 fondos reales detrás del título
