@@ -1,0 +1,1284 @@
+"""Catálogo Maestro de Temas Documentales — MONOPOLIO CERO.
+
+Arquitectura Temática Multi-Formato (Documentales Largos 12-15 min & Shorts Virales 9:16).
+6 Ramas Estratégicas de Alto Impacto:
+1. Monopolios Cotidianos (Lo que tocas todos los días)
+2. True Crime Corporativo & Fraudes Legendarios
+3. Poder en la Sombra & Dinastías Ocultas
+4. Guerra Psicológica & El Negocio de la Adicción
+5. Geopolítica & Cuellos de Botella Mundiales
+6. Inteligencia Artificial & Big Tech
+"""
+
+import re
+import unicodedata
+
+CATALOG_TOPICS = [
+    # =========================================================================
+    # 1. MONOPOLIOS COTIDIANOS (Lo que compras y usas a diario)
+    # =========================================================================
+    {
+        "title_es": "El Cártel de la Cerveza: El Conglomerado que Controla lo que Bebes",
+        "title_en": "The Beer Cartel: The Giant That Controls What You Drink",
+        "entity": "AB InBev",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "summary": "Corona, Budweiser, Stella Artois, Modelo, Brahma y más de 500 marcas pertenecen a una sola corporación que compra a la competencia y controla los bares del mundo.",
+        "hook": "Crees que tienes libertad de elección cuando vas a un bar, pero el 80% de las cervezas más vendidas del planeta tienen el mismo dueño.",
+        "short_hook": "¿Sabías que no eliges qué cerveza tomas?",
+        "short_punchline": "No es variedad, es la ilusión del libre mercado."
+    },
+    {
+        "title_es": "El Monopolio de la Vista: Por Qué Luxottica Cobra un 1.000% Más por tus Lentes",
+        "title_en": "The Eye Monopoly: Why Luxottica Overcharges 1,000% for Eyeglasses",
+        "entity": "Luxottica",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "summary": "Ray-Ban, Oakley, Chanel, Prada y las mayores ópticas de los centros comerciales pertenecen al mismo conglomerado italiano que fija precios con márgenes del 1.000%.",
+        "hook": "Crees que tienes decenas de marcas de diseñador para elegir, pero el 80% de los lentes del mundo salen de la misma fábrica en Italia.",
+        "short_hook": "Tus lentes de marca cuestan 20 dólares fabricarlos, pero pagas 300.",
+        "short_punchline": "Luxottica es dueña de la montura, la tienda y la aseguradora."
+    },
+    {
+        "title_es": "Ticketmaster y Live Nation: La Mafia Legal de la Música en Vivo",
+        "title_en": "Ticketmaster and Live Nation: The Live Music Cartel",
+        "entity": "Ticketmaster / Live Nation",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "summary": "Controlan los estadios, la venta de entradas y los contratos de los artistas. Tarifas abusivas de servicio y reventa legal que convirtieron un concierto en un lujo inalcanzable.",
+        "hook": "No puedes comprar una entrada para ver a tu artista favorito sin pagarle un peaje abusivo a la empresa más odiada de la industria musical.",
+        "short_hook": "¿Por qué las entradas a conciertos son ridículamente caras?",
+        "short_punchline": "Si una sola empresa controla al artista, el estadio y la taquilla, tú siempre pierdes."
+    },
+    {
+        "title_es": "El Cártel Phoebus: La Conspiración Secreta de las Bombillas",
+        "title_en": "The Phoebus Cartel: The Secret Lightbulb Conspiracy",
+        "entity": "Cártel Phoebus",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "summary": "En 1924, los principales fabricantes del mundo se reunieron en Ginebra para obligar a que las bombillas duraran menos tiempo, inventando la obsolescencia programada.",
+        "hook": "En una estación de bomberos de California hay una bombilla que lleva 120 años encendida. En 1924, los fabricantes decidieron prohibir que eso volviera a pasar.",
+        "short_hook": "Tus bombillas están diseñadas para romperse a propósito.",
+        "short_punchline": "El Cártel Phoebus multaba a los fabricantes cuyas bombillas duraban demasiado."
+    },
+    {
+        "title_es": "El Arquitecto del Sabor y Olor: El Laboratorio Secreto de Givaudan",
+        "title_en": "The Secret Architect of Taste: Givaudan & Firmenich",
+        "entity": "Givaudan / Firmenich",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "summary": "Dos corporaciones en Suiza diseñan en secreto las moléculas del sabor de tus snacks, refrescos y comidas rápidas, así como el aroma de los perfumes de lujo y detergentes.",
+        "hook": "Casi cada olor y sabor que experimentas desde que despiertas hasta que te duermes fue sintetizado por el mismo laboratorio secreto en Ginebra.",
+        "short_hook": "El olor de tu perfume favorito y el sabor de tus papitas vienen del mismo sitio.",
+        "short_punchline": "Ellos no venden comida ni perfumes: venden adicción química."
+    },
+    {
+        "title_es": "El Monopolio de la Comida: Las 4 Familias que Controlan el Grano Mundial",
+        "title_en": "The Grain Monopoly: The Four Families Behind the World's Food",
+        "entity": "Cargill / ABCD Group",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "summary": "ADM, Bunge, Cargill y Louis Dreyfus controlan el 75% del comercio global de cereales y granos, decidiendo el precio del pan, la carne y el aceite sin cotizar en bolsa.",
+        "hook": "No cotizan en bolsa, no publican informes y casi nadie conoce sus nombres, pero controlan casi cada caloría que llega a tu plato.",
+        "short_hook": "Cuatro familias privadas deciden el precio de lo que comes a diario.",
+        "short_punchline": "El monopolio del hambre opera en total oscuridad."
+    },
+
+    # =========================================================================
+    # 2. TRUE CRIME CORPORATIVO & FRAUDES LEGENDARIOS
+    # =========================================================================
+    {
+        "title_es": "Theranos y Elizabeth Holmes: La Mayor Estafa de Silicon Valley",
+        "title_en": "Theranos & Elizabeth Holmes: Silicon Valley's Greatest Fraud",
+        "entity": "Theranos",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "summary": "Cómo una joven de 19 años falsificó análisis de sangre, engañó a generales, secretarios de Estado y magnates con una máquina que nunca funcionó.",
+        "hook": "Prometía detectar cientos de enfermedades con una sola gota de sangre. Terminó engañando a expresidentes con análisis de sangre falsificados.",
+        "short_hook": "La mujer que engañó a multimillonarios con una máquina de mentiras.",
+        "short_punchline": "En Silicon Valley, fingir hasta lograrlo puede llevarte directo a la cárcel."
+    },
+    {
+        "title_es": "Wirecard: El Monstruo Financiero que Engañó a Alemania y a los Espías",
+        "title_en": "Wirecard: The German Financial Fraud and the Fugitive COO",
+        "entity": "Wirecard",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "summary": "El titán fintech alemán que infló sus cuentas con 2.000 millones de euros inexistentes en bancos de Filipinas mientras espiaba a periodistas y huía hacia Moscú.",
+        "hook": "Era la joya tecnológica de Alemania hasta que descubrieron que dos mil millones de euros en sus cuentas bancarias simplemente no existían.",
+        "short_hook": "Dos mil millones de euros desaparecieron en el aire con un clic.",
+        "short_punchline": "Su director de operaciones huyó en un avión privado y hoy vive protegido en Rusia."
+    },
+    {
+        "title_es": "Enron: Los Ejecutivos que Apagaban Ciudades para Hacerse Ricos",
+        "title_en": "Enron: The Executives Who Turned Off Power Grids for Profit",
+        "entity": "Enron Corporation",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "summary": "La mayor estafa de Wall Street: manipulaban el suministro eléctrico de California provocando apagones deliberados para disparar las tarifas y burlarse de las víctimas.",
+        "hook": "Los ejecutivos de Enron se reían en llamadas grabadas mientras dejaban sin electricidad a millones de familias para ganar millones en la bolsa.",
+        "short_hook": "Apagaban la luz de un estado entero para inflar sus bonos millonarios.",
+        "short_punchline": "La codicia pura corporativa documentada en audios reales."
+    },
+    {
+        "title_es": "WeWork y Adam Neumann: La Secta Inmobiliaria de 47 Billones de Dólares",
+        "title_en": "WeWork & Adam Neumann: The $47 Billion Real Estate Cult",
+        "entity": "WeWork",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "summary": "Alquilar oficinas presentado como una revolución espiritual para 'elevar la conciencia del mundo': la vorágine de fiestas, tequila y el colapso financiero de SoftBank.",
+        "hook": "Logró convencer a Wall Street de que una empresa de alquiler de escritorios valía 47.000 millones de dólares antes de estrellarse contra el suelo.",
+        "short_hook": "Cómo un hombre con aires de mesías quemó 40 billones de dólares.",
+        "short_punchline": "La empresa quebró, pero su fundador se fue con mil millones en el bolsillo."
+    },
+    {
+        "title_es": "Bailarinas, Sobornos y Fentanilo: El Crimen de Insys Therapeutics",
+        "title_en": "SubSys & Kickbacks: The True Crime of Insys Therapeutics",
+        "entity": "Insys Therapeutics",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "summary": "John Kapoor contrató estríperes y pagó sobornos a médicos para recetar un spray de fentanilo 50 veces más potente que la heroína a pacientes que ni tenían cáncer.",
+        "hook": "Un multimillonario convirtió un anestésico letal contra el dolor del cáncer en un negocio millonario a costa de miles de vidas inocentes.",
+        "short_hook": "Sobornos, fiestas y fentanilo: la mafia farmacéutica al descubierto.",
+        "short_punchline": "El primer multimillonario farmacéutico en ser condenado por crimen organizado."
+    },
+    {
+        "title_es": "FTX y Sam Bankman-Fried: El Robo de 8.000 Millones de Dólares",
+        "title_en": "FTX & Sam Bankman-Fried: The $8 Billion Crypto Heist",
+        "entity": "FTX / Alameda Research",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "summary": "El supuesto genio altruista en camiseta y bermudas que financió políticos y atletas mientras desviaba miles de millones de sus clientes para apostar en secreto.",
+        "hook": "Se presentaba como el multimillonario que donaría toda su fortuna, mientras transfería en secreto los fondos de sus usuarios a su fondo privado.",
+        "short_hook": "El chico prodigio que robó 8.000 millones de dólares en pijamas.",
+        "short_punchline": "El mayor fraude con criptomonedas terminó con una condena de 25 años."
+    },
+
+    # =========================================================================
+    # 3. PODER EN LA SOMBRA & DINASTÍAS OCULTAS
+    # =========================================================================
+    {
+        "title_es": "De Beers y la Gran Mentira de los Diamantes",
+        "title_en": "De Beers and the Great Diamond Illusion",
+        "entity": "De Beers Cartel",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "summary": "Los diamantes no son raros ni escasos. De Beers acaparó las minas, controló el suministro y convenció al planeta de que el amor se mide en quilates.",
+        "hook": "El valor de un anillo de compromiso no es una tradición milenaria; fue una campaña de marketing de 1938 para rescatar a un monopolio en quiebra.",
+        "short_hook": "Los diamantes no valen nada: te vendieron una mentira perfecta.",
+        "short_punchline": "De Beers creó la escasez artificial más rentable de la historia."
+    },
+    {
+        "title_es": "Purdue Pharma y la Dinastía Sackler: La Fábrica de la Epidemia",
+        "title_en": "Purdue Pharma & The Sackler Dynasty: The Opioid Machine",
+        "entity": "Purdue Pharma / Familia Sackler",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "summary": "Comercializaron OxyContin como un calmante milagroso 'no adictivo', sobornaron a reguladores y generaron una crisis nacional que dejó más de 500.000 muertes.",
+        "hook": "Donaban millones a museos para lavar su apellido, mientras su empresa provocaba la peor crisis de sobredosis en la historia de Norteamérica.",
+        "short_hook": "La familia multimillonaria que financió museos con una droga letal.",
+        "short_punchline": "Ganaron 35.000 millones vendiendo una adicción letal en farmacias."
+    },
+    {
+        "title_es": "McKinsey & Company: Los Asesores Secretos del Poder Mundial",
+        "title_en": "McKinsey & Company: The Secret Puppeteers of Global Power",
+        "entity": "McKinsey & Company",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "summary": "La firma de consultoría más influyente del mundo: asesoran a gobiernos autoritarios, farmacéuticas y petroleras, diseñando recortes masivos sin asumir culpa.",
+        "hook": "No tienen oficinas con letreros ni productos físicos, pero sus consultores han redactado los planes más oscuros de las mayores corporaciones y gobiernos.",
+        "short_hook": "La empresa secreta que le dice a los presidentes qué hacer.",
+        "short_punchline": "Cuando un gobierno despide a miles o una empresa sube precios, McKinsey estuvo detrás."
+    },
+    {
+        "title_es": "BlackRock y Aladdin: El Algoritmo que Controla 20 Billones de Dólares",
+        "title_en": "BlackRock & Aladdin: The 20 Trillion Dollar Algorithm",
+        "entity": "BlackRock",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "summary": "Larry Fink y la supercomputadora Aladdin que calcula el riesgo y guía las inversiones de bancos centrales, fondos de pensiones y gobiernos de todo el mundo.",
+        "hook": "Un solo sistema informático en Manhattan monitorea más dinero que el producto interno bruto combinado de Estados Unidos y China.",
+        "short_hook": "El algoritmo que controla más dinero que el PIB de EE.UU. y China juntos.",
+        "short_punchline": "BlackRock no es un banco: es el dueño silencioso de Wall Street."
+    },
+    {
+        "title_es": "Nestlé y la Guerra del Agua Potable",
+        "title_en": "Nestlé and the Secret War for Global Drinking Water",
+        "entity": "Nestlé Waters",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "summary": "Compran manantiales públicos por fracciones de centavo en comunidades desérticas, embotellan el agua y la revenden con márgenes superiores al 1.000%.",
+        "hook": "Un expresidente de Nestlé declaró en video que el acceso al agua potable no debería ser considerado un derecho humano universal.",
+        "short_hook": "¿El agua debería ser un derecho o una mercancía privada?",
+        "short_punchline": "Nestlé extrae millones de litros casi gratis y te los vende en plástico."
+    },
+    {
+        "title_es": "Vitol: Los Señores del Petróleo que Nadie Conoce",
+        "title_en": "Vitol: The Invisible Oil Kings of the World",
+        "entity": "Vitol Group",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "summary": "Mueven más de 8 millones de barriles de crudo diarios y facturan más de 400.000 millones de dólares sin que el 99% de los ciudadanos sepa quiénes son.",
+        "hook": "Facturan más dinero que Apple o Microsoft, pero su sede principal en Róterdam ni siquiera tiene un logotipo en la puerta de entrada.",
+        "short_hook": "La empresa petrolera más rica del mundo no tiene estaciones de servicio.",
+        "short_punchline": "Mueven los barcos que deciden si hoy tienes combustible o no."
+    },
+
+    # =========================================================================
+    # 4. GUERRA PSICOLÓGICA & EL NEGOCIO DE LA ADICCIÓN
+    # =========================================================================
+    {
+        "title_es": "El Monopolio del Amor: Por Qué Match Group Quiere que Sigas Soltero",
+        "title_en": "The Love Monopoly: Why Match Group Keeps You Single",
+        "entity": "Match Group (Tinder, Hinge, OkCupid)",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "summary": "Son dueños de Tinder, Hinge, OkCupid y Plenty of Fish. Si encuentras pareja estable, pierden un cliente; su algoritmo está diseñado para dar dopamina y cobrar suscripciones.",
+        "hook": "Si una sola compañía es dueña de todas las aplicaciones de citas del mercado, el peor negocio posible para ellos es que encuentres el amor de tu vida.",
+        "short_hook": "Tinder no quiere que te enamores: este es su algoritmo secreto.",
+        "short_punchline": "Un usuario soltero y frustrado vale 30 dólares al mes."
+    },
+    {
+        "title_es": "El Algoritmo de TikTok: La Guerra Cognitiva de ByteDance",
+        "title_en": "TikTok's Algorithm: ByteDance's Cognitive Warfare",
+        "entity": "ByteDance / TikTok",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "summary": "En China, la versión Douyin promueve ciencia, matemáticas y valores patrióticos; en Occidente, el algoritmo premia el baile viral, la polarización y la pérdida de atención.",
+        "hook": "No es solo una red social de videos cortos: es el motor de retención neuronal más sofisticado y peligroso jamás construido por una potencia militar.",
+        "short_hook": "¿Por qué TikTok en China te enseña ciencia y aquí te quema el cerebro?",
+        "short_punchline": "Es un arma de distracción masiva operada a escala global."
+    },
+    {
+        "title_es": "Por Qué Rolex Destruye sus Relojes sin Vender",
+        "title_en": "Why Rolex Destroys Its Own Brand New Watches",
+        "entity": "Rolex Foundation",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "summary": "Para mantener su aura de exclusividad inalcanzable, Rolex destruye miles de relojes nuevos cada año antes de rebajar un centavo de sus precios oficiales.",
+        "hook": "Prefieren convertir acero y oro macizo en chatarra con prensas industriales antes que bajar sus precios o inundar las tiendas.",
+        "short_hook": "Rolex destruye sus propios relojes nuevos en secreto.",
+        "short_punchline": "El verdadero lujo es destruir producto para fabricar escasez."
+    },
+    {
+        "title_es": "Casinos Online y Apuestas: La Trampa de Dopamina en el Teléfono",
+        "title_en": "Online Gambling & Sports Betting: The Brain Hijack",
+        "entity": "Bet365 / Flutter Entertainment",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "summary": "Cómo las apuestas deportivas integraron algoritmos de máquinas tragamonedas en el fútbol para convertir la pasión de millones de adolescentes en ludopatía digital.",
+        "hook": "Instalaron un casino de Las Vegas en el bolsillo de cada adolescente, diseñado con psicología militar para vaciar cuentas bancarias en segundos.",
+        "short_hook": "Por qué las apps de apuestas siempre te dejan ganar al principio.",
+        "short_punchline": "El algoritmo sabe exactamente cuándo doparte y cuándo desplumarte."
+    },
+    {
+        "title_es": "El Gran Engaño del Azúcar: El Soborno Científico de los 60",
+        "title_en": "The Sugar Conspiracy: How Big Sugar Bought Harvard Scientists",
+        "entity": "Sugar Research Foundation",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "summary": "En 1965, la industria azucarera pagó a prestigiosos científicos de Harvard para culpar a las grasas saturadas de las enfermedades cardíacas y ocultar el veneno del azúcar.",
+        "hook": "Durante cincuenta años te dijeron que la grasa era tu enemiga. La verdad es que la industria del azúcar compró el silencio de la ciencia por 50.000 dólares.",
+        "short_hook": "La industria del azúcar pagó a científicos para mentirle al mundo.",
+        "short_punchline": "Cincuenta años comiendo veneno gracias a un soborno corporativo."
+    },
+    {
+        "title_es": "Meta e Instagram: Los Papeles Secretos sobre la Salud Mental",
+        "title_en": "Instagram & Meta: The Secret Internal Files on Mental Health",
+        "entity": "Meta Platforms",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "summary": "Investigaciones internas filtradas demostraron que Meta sabía con certeza que Instagram empeoraba los pensamientos suicidas en adolescentes y optaron por archivarlas.",
+        "hook": "Sus propios científicos descubrieron que su plataforma destruía la autoestima de millones de jóvenes, y la directiva decidió ocultar el informe para proteger ganancias.",
+        "short_hook": "Los documentos secretos que Mark Zuckerberg no quería que leyeras.",
+        "short_punchline": "Sabían el daño que causaban y eligieron seguir facturando."
+    },
+
+    # =========================================================================
+    # 5. GEOPOLÍTICA & CUELLOS DE BOTELLA MUNDIALES
+    # =========================================================================
+    {
+        "title_es": "La Maldición del Cobalto: La Guerra Sucia en las Minas del Congo",
+        "title_en": "The Cobalt Curse: The Dirty War in Congolese Mines",
+        "entity": "Minas de Cobalto del Congo / Glencore",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "summary": "El 70% del cobalto mundial sale de la República Democrática del Congo, extraído a mano en túneles tóxicos para que las Big Tech fabriquen baterías limpias.",
+        "hook": "Tu auto eléctrico y tu teléfono inteligente tienen sangre en su batería: la cara oculta de la transición verde que nadie quiere mostrar.",
+        "short_hook": "El oscuro secreto detrás de la batería de tu teléfono.",
+        "short_punchline": "La revolución verde se sostiene sobre la miseria del Congo."
+    },
+    {
+        "title_es": "TSMC: La Isla de Silicio que Puede Detener la Civilización",
+        "title_en": "TSMC: The Silicon Island That Could Freeze Civilization",
+        "entity": "TSMC",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "summary": "Taiwán fabrica el 90% de los microchips más avanzados del planeta. La geopolítica extrema entre Estados Unidos y China por el escudo de silicio.",
+        "hook": "Si una sola fábrica en Taiwán se apaga mañana, la economía mundial colapsa en menos de setenta y dos horas.",
+        "short_hook": "Una sola isla en Asia tiene de rehén a toda la tecnología mundial.",
+        "short_punchline": "Si Taiwán cae, tu teléfono y tu auto dejan de existir."
+    },
+    {
+        "title_es": "ASML: La Máquina Más Compleja de la Historia Humana",
+        "title_en": "ASML: The Most Complex Machine in Human History",
+        "entity": "ASML",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "summary": "La máquina litográfica EUV de 350 millones de dólares con espejos de Zeiss que disparan láseres contra gotas de estaño fundido 50.000 veces por segundo.",
+        "hook": "Solo una empresa en los Países Bajos tiene el monopolio de las máquinas sin las cuales ningún teléfono moderno o IA puede existir.",
+        "short_hook": "La máquina de 350 millones que ninguna potencia puede copiar.",
+        "short_punchline": "Un solo pueblo en Holanda controla el futuro del silicio."
+    },
+    {
+        "title_es": "Los 3 Estrechos que Paralizan el Mundo: Malaca, Suez y Ormuz",
+        "title_en": "The 3 Chokepoints That Could Freeze World Trade",
+        "entity": "Chokepoints Marítimos",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "summary": "Si piratas, drones o tensiones bélicas bloquean uno solo de estos tres pasos angostos en el mar, el comercio mundial de energía y alimentos quiebra en una semana.",
+        "hook": "El 80% de todo lo que consumes viaja en barcos que deben cruzar pasos de apenas dos kilómetros de ancho vigilados por fragatas de guerra.",
+        "short_hook": "Tres líneas en el mar que si se cierran, el planeta se apaga.",
+        "short_punchline": "La globalización pende de un hilo de agua de dos kilómetros."
+    },
+    {
+        "title_es": "El Zar Invisible del Uranio: La Llave Maestra de Kazajistán",
+        "title_en": "The Uranium Tsar: Kazakhstan's Master Key",
+        "entity": "Kazatomprom",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "summary": "Kazatomprom controla más del 40% del uranio mundial para reactores nucleares civiles y militares, atrapado entre las garras de Rusia, China y Occidente.",
+        "hook": "Si una sola empresa en Kazajistán frena sus trenes de carga, un tercio de las centrales nucleares de Occidente se quedan a oscuras.",
+        "short_hook": "¿Quién tiene la llave maestra de la energía nuclear del mundo?",
+        "short_punchline": "Kazajistán tiene el control del combustible más codiciado del siglo XXI."
+    },
+    {
+        "title_es": "Las Arterias del Océano: El Negocio Secreto de los Cables Submarinos",
+        "title_en": "The Ocean's Arteries: The Secret Business of Subsea Cables",
+        "entity": "Cables Submarinos de Internet",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "summary": "El 99% de internet no está en los satélites ni en las nubes: viaja por finos cables de fibra óptica en el fondo del mar controlados por Google y gigantes de telecomunicaciones.",
+        "hook": "Si alguien corta tres cables en el fondo del Atlántico Norte, Wall Street y los bancos centrales dejan de comunicarse al instante.",
+        "short_hook": "Internet no está en el cielo: está en el fondo del mar.",
+        "short_punchline": "Cables del grosor de una manguera mueven toda la economía del planeta."
+    },
+
+    # =========================================================================
+    # 6. INTELIGENCIA ARTIFICIAL & BIG TECH
+    # =========================================================================
+    {
+        "title_es": "Nvidia: El Cártel de los Microchips de Inteligencia Artificial",
+        "title_en": "Nvidia: The Microchip Cartel That Controls AI",
+        "entity": "Nvidia",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "summary": "Cómo Jensen Huang transformó una empresa de videojuegos en un monopolio del 90% del hardware de IA, cobrando márgenes del 80% a las naciones más ricas.",
+        "hook": "En este instante, el 92% de toda la inteligencia artificial del planeta se ejecuta sobre el silicio de un solo hombre.",
+        "short_hook": "El hombre que le vende las palas a la fiebre del oro de la IA.",
+        "short_punchline": "Nvidia no compite: dicta las reglas de la inteligencia artificial."
+    },
+    {
+        "title_es": "OpenAI: La Guerra Secreta por la Inteligencia General",
+        "title_en": "OpenAI: The Secret War for the AGI Algorithm",
+        "entity": "OpenAI",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "summary": "De laboratorio benéfico sin fines de lucro a monstruo corporativo de 150.000 millones: la traición a Elon Musk, los despidos internos y el pacto con Microsoft.",
+        "hook": "Nació con la promesa de salvar a la humanidad de la IA... y terminó vendiéndose al mejor postor de Silicon Valley.",
+        "short_hook": "¿Por qué OpenAI abandonó su promesa de ser sin fines de lucro?",
+        "short_punchline": "Prometieron salvar al mundo y terminaron privatizando el futuro."
+    },
+    {
+        "title_es": "La Sed Secreta de la IA: Los Servidores que Secan los Ríos",
+        "title_en": "The Hidden Thirst of AI: Data Centers Draining Power & Water",
+        "entity": "Centros de Datos de IA",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "summary": "La crisis oculta detrás de cada prompt: gigantes tecnológicos comprando plantas nucleares enteras y millones de litros de agua potable para refrigerar servidores.",
+        "hook": "Generar una sola imagen con inteligencia artificial consume tanta agua como recargar la batería de tu teléfono dos veces.",
+        "short_hook": "Cada vez que usas ChatGPT, un servidor se bebe un vaso de agua.",
+        "short_punchline": "La inteligencia artificial tiene sed y está compitiendo por tu energía."
+    },
+    {
+        "title_es": "Palantir: La Inteligencia Artificial Militar que Todo lo Sabe",
+        "title_en": "Palantir: The Military AI That Knows Everything",
+        "entity": "Palantir Technologies",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "summary": "Fundada por Peter Thiel y financiada por la CIA: cómo un software predice movimientos en el campo de batalla, rastrea ciudadanos y guía ataques de precisión.",
+        "hook": "No tienen redes sociales ni tiendas físicas, pero sus algoritmos deciden quién es considerado una amenaza en las guerras del siglo XXI.",
+        "short_hook": "El software secreto de la CIA que predice el futuro.",
+        "short_punchline": "Palantir ve todo lo que haces antes de que lo hagas."
+    },
+    {
+        "title_es": "Google y el Juicio Antimonopolio del Siglo",
+        "title_en": "Google and the Antitrust Trial of the Century",
+        "entity": "Google / Alphabet",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "summary": "Veintiséis mil millones de dólares anuales en sobornos legales a Apple y telefónicas para asegurar el monopolio del buscador. El fallo histórico que podría dividir a Google.",
+        "hook": "La justicia de Estados Unidos finalmente lo declaró culpable: el buscador que usas todos los días es un monopolio ilegal.",
+        "short_hook": "Google pagó 26 billones a Apple para ser tu único buscador.",
+        "short_punchline": "El monopolio más grande de internet fue declarado ilegal."
+    },
+    {
+        "title_es": "CrowdStrike y Microsoft: La Línea de Código que Apagó el Planeta",
+        "title_en": "CrowdStrike & Microsoft: The 10MB Update That Froze Earth",
+        "entity": "CrowdStrike",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "summary": "Cómo una actualización errónea de 10 megabytes paralizó 8.5 millones de computadoras Windows, cancelando vuelos y cerrando hospitales en menos de 24 horas.",
+        "hook": "Una simple línea de código errónea demostró que toda la infraestructura del planeta depende de una sola empresa de ciberseguridad.",
+        "short_hook": "Una actualización de 10 megabytes apagó los aeropuertos del mundo.",
+        "short_punchline": "La fragilidad de la civilización moderna condensada en un error de código."
+    },
+
+    # =========================================================================
+    # NUEVOS CASOS MAESTROS (AMPLIACIÓN CURADA MONOPOLIO CERO)
+    # =========================================================================
+    # 1. MONOPOLIOS COTIDIANOS (Ampliación)
+    {
+        "title_es": "Sysco y US Foods: El Monopolio Invisible de los Restaurantes",
+        "title_en": "Sysco & US Foods: The Invisible Restaurant Monopoly",
+        "entity": "Sysco Corporation",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "summary": "El 70% de los restaurantes independientes y cadenas compran exactamente los mismos ingredientes y recetas prefabricadas a dos camiones gigantes que controlan la comida urbana.",
+        "hook": "Crees que cada restaurante tiene un chef con receta única, pero la mayoría recibe la misma comida del mismo camión refrigerado.",
+        "short_hook": "¿Por qué todos los restaurantes saben exactamente igual?",
+        "short_punchline": "Dos empresas privadas controlan el menú de todo el continente."
+    },
+    {
+        "title_es": "Tetra Pak: El Envase Secreto que Conquistó el Planeta",
+        "title_en": "Tetra Pak: The Secret Packaging Empire",
+        "entity": "Tetra Laval / Tetra Pak",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "summary": "La dinastía sueca Rausing inventó el envasado aséptico de 6 capas de cartón y aluminio. Cobran una tarifa por cada cartón de leche y jugo que se abre en el mundo.",
+        "hook": "Hay un cartón en tu cocina ahora mismo. La familia que lo patentó es más rica que la realeza británica y nadie sabe sus nombres.",
+        "short_hook": "El cartón de leche de tu cocina financió una de las mayores fortunas del mundo.",
+        "short_punchline": "No venden leche: venden la patente obligatoria para que no se pudra."
+    },
+    {
+        "title_es": "YKK: El Monopolio Secreto de las Cremalleras",
+        "title_en": "YKK: The Secret Zipper Monopoly",
+        "entity": "YKK Group",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "summary": "Revisa tu pantalón o chaqueta: las letras YKK están en la mitad de todas las cremalleras de la Tierra. Una sola corporación japonesa monopoliza el cierre de la ropa mundial.",
+        "hook": "Mira la cremallera de tu pantalón. Nueve de cada diez veces verás tres letras grabadas en el metal: YKK.",
+        "short_hook": "Tres letras en tu ropa que representan un monopolio mundial de billones.",
+        "short_punchline": "Si Tokio frena sus máquinas, el mundo se queda sin poder abrocharse la ropa."
+    },
+    {
+        "title_es": "Shimano: El Monopolio Silencioso de las Bicicletas",
+        "title_en": "Shimano: The Silent Bicycle Cartel",
+        "entity": "Shimano",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "summary": "El 85% de los cambios, frenos y transmisiones de bicicletas del mundo salen de una sola firma japonesa. Cuando su fábrica paró en pandemia, la industria global quebró.",
+        "hook": "No importa qué marca de bicicleta compres: los engranajes que la mueven vienen del mismo fabricante japonés intocable.",
+        "short_hook": "Una sola fábrica en Japón decide si puedes comprar una bicicleta hoy.",
+        "short_punchline": "Controlan el 85% de las piezas mecánicas de dos ruedas del planeta."
+    },
+    {
+        "title_es": "Monsanto y Bayer: La Patente de las Semillas del Mundo",
+        "title_en": "Monsanto & Bayer: Patenting the World's Seeds",
+        "entity": "Monsanto / Bayer",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "summary": "Diseñaron semillas transgénicas estériles y demandan en tribunales a agricultores si el viento esparce su polen patentado a campos vecinos sin pagar licencia.",
+        "hook": "Privatizaron el código genético de los cultivos. Si un agricultor guarda semillas para el año siguiente, termina en la bancarrota por una demanda federal.",
+        "short_hook": "La empresa que te cobra licencia por plantar semillas en tu propia tierra.",
+        "short_punchline": "El monopolio que convirtió el alimento básico en software patentado."
+    },
+    {
+        "title_es": "Waste Management: El Negocio Sucio de la Basura",
+        "title_en": "Waste Management: The Multi-Billion Trash Empire",
+        "entity": "Waste Management Inc.",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "summary": "Monopolizan los vertederos privados y contratos municipales de basura con márgenes garantizados por ley. Convertir tus desechos en el negocio más estable de Wall Street.",
+        "hook": "El negocio de la basura mueve más dinero que los videojuegos, y una sola empresa es dueña de los vertederos donde termina todo.",
+        "short_hook": "Tu basura es el negocio más rentable y secreto de Wall Street.",
+        "short_punchline": "Ganan dinero cuando compras y vuelven a ganar cuando lo botas."
+    },
+
+    # 2. TRUE CRIME CORPORATIVO (Ampliación)
+    {
+        "title_es": "Bernie Madoff: El Esquema Ponzi de 65.000 Millones de Dólares",
+        "title_en": "Bernie Madoff: The $65 Billion Ponzi Empire",
+        "entity": "Bernard L. Madoff Investment",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "summary": "El expresidente de NASDAQ que engañó a bancos suizos, multimillonarios y fundaciones benéficas durante cuatro décadas con extractos bancarios impresos en impresoras viejas.",
+        "hook": "Era el hombre más respetado de Wall Street. En realidad, durante 40 años no compró ni una sola acción con el dinero de sus clientes.",
+        "short_hook": "El expresidente de NASDAQ que se robó 65 billones de dólares en papel.",
+        "short_punchline": "La estafa financiera más grande de la historia terminó con una condena de 150 años."
+    },
+    {
+        "title_es": "Parmalat: La Quiebra de 14.000 Millones que Desapareció en un Escáner",
+        "title_en": "Parmalat: The $14 Billion Milk Black Hole",
+        "entity": "Parmalat",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "summary": "El gigante lácteo italiano falsificó una cuenta con 4.000 millones de euros en Bank of America usando una carta escaneada y pegada con tijeras que engañó a auditores por años.",
+        "hook": "El mayor imperio lácteo de Europa colapsó cuando un auditor descubrió que una carta bancaria de 4.000 millones había sido falsificada con fotocopiadora.",
+        "short_hook": "El fraude de 14.000 millones de euros hecho con tijeras y una fotocopiadora.",
+        "short_punchline": "El 'Enron europeo' que arruinó a decenas de miles de ahorristas italianos."
+    },
+    {
+        "title_es": "Volkswagen y el Dieselgate: El Algoritmo que Engañó al Mundo",
+        "title_en": "Volkswagen & Dieselgate: The Software That Cheated Earth",
+        "entity": "Volkswagen Group",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "summary": "Instalaron un código informático secreto en 11 millones de vehículos diésel que detectaba cuándo el auto estaba en banco de prueba y reducía las emisiones contaminantes 40 veces.",
+        "hook": "Vendieron millones de autos bajo la etiqueta de 'diésel limpio'. El auto sabía cuándo lo estaban inspeccionando y mentía en tiempo real.",
+        "short_hook": "El código secreto de Volkswagen que engañó a inspectores de todo el planeta.",
+        "short_punchline": "Un fraude de 35.000 millones de dólares programado en una sola línea de código."
+    },
+    {
+        "title_es": "Barings Bank y Nick Leeson: El Trader que Hundió un Banco de 200 Años",
+        "title_en": "Barings Bank & Nick Leeson: The Rogue Trader Who Broke Queen's Bank",
+        "entity": "Barings Bank",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "summary": "Un empleado de 28 años en una oficina de Singapur ocultó pérdidas masivas en la cuenta secreta 88888 apostando en la bolsa de Tokio hasta quebrar el banco de la realeza británica.",
+        "hook": "El banco que financió las guerras napoleónicas fue destruido en semanas por las apuestas secretas de un joven de 28 años.",
+        "short_hook": "Cómo un solo joven quebró el banco más antiguo de Inglaterra por 1 libra.",
+        "short_punchline": "La cuenta de error 88888 que costó 1.400 millones de dólares."
+    },
+    {
+        "title_es": "WorldCom: El Maquillaje Contable de 11.000 Millones",
+        "title_en": "WorldCom: The $11 Billion Accounting Mirage",
+        "entity": "WorldCom",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "summary": "Bernard Ebbers clasificó gastos operativos rutinarios como inversiones de capital a largo plazo para inflar utilidades ficticias y sostener el precio de la acción hasta la quiebra.",
+        "hook": "Disfrazaron gastos de alquiler como activos de inversión para crear once mil millones de dólares de ganancias ficticias de la nada.",
+        "short_hook": "El truco contable más descarado que mandó a su CEO a 25 años de prisión.",
+        "short_punchline": "Cuando los números no cuadran en Wall Street, el castillo de naipes explota."
+    },
+    {
+        "title_es": "Tyco y Dennis Kozlowski: El Saqueo Corporativo Sin Pudor",
+        "title_en": "Tyco & Dennis Kozlowski: The Corporate Looting Orgy",
+        "entity": "Tyco International",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "summary": "Fiestas privadas de 2 millones de dólares en Cerdeña, paraguas de 15.000 dólares y cortinas de ducha pagadas con el dinero de accionistas como si fuera su caja chica personal.",
+        "hook": "Utilizaba la cuenta de su empresa como billetera personal para financiar fiestas romanas con estatuas de hielo que escupían vodka.",
+        "short_hook": "La fiesta de dos millones de dólares pagada con dinero robado de accionistas.",
+        "short_punchline": "El caso que definió la extravagancia y la codicia sin límites de los años 2000."
+    },
+
+    # 3. PODER EN LA SOMBRA (Ampliación)
+    {
+        "title_es": "Standard Oil y Rockefeller: El Monopolio que Creó el Capitalismo",
+        "title_en": "Standard Oil & Rockefeller: The Blueprint of Modern Monopoly",
+        "entity": "Standard Oil",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "summary": "John D. Rockefeller controló el 90% de las refinerías y ferrocarriles de Estados Unidos, obligando a crear las leyes antimonopolio y acumulando la mayor fortuna privada de la historia.",
+        "hook": "Llegó a controlar el 90% del petróleo del mundo y compró ferrocarriles enteros para asfixiar a cualquier competidor que intentara nacer.",
+        "short_hook": "El hombre más rico de todos los tiempos inventó la palabra monopolio.",
+        "short_punchline": "Standard Oil fue desmantelada en 34 partes, y Rockefeller se hizo aún más rico."
+    },
+    {
+        "title_es": "Marc Rich y Glencore: El Fundador del Mercado Negro de Materias Primas",
+        "title_en": "Marc Rich & Glencore: The King of Shadow Commodities",
+        "entity": "Glencore / Marc Rich",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "summary": "Comerciaba con el régimen del Apartheid en Sudáfrica y con Irán durante la crisis de los rehenes. El mayor prófugo del FBI que fundó el imperio multimillonario de Glencore.",
+        "hook": "Estuvo en la lista de los diez más buscados del FBI durante veinte años, mientras dirigía el comercio de metales y petróleo desde Suiza.",
+        "short_hook": "El prófugo del FBI que fundó la corporación minera más rica del mundo.",
+        "short_punchline": "Fue perdonado por Bill Clinton en las últimas dos horas de su presidencia."
+    },
+    {
+        "title_es": "Trafigura: El Barco de la Muerte en Costa de Marfil",
+        "title_en": "Trafigura: The Toxic Waste Scandal of Abidjan",
+        "entity": "Trafigura",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "summary": "Para ahorrarse 500.000 dólares de tratamiento en Holanda, descargaron 500 toneladas de lodo tóxico en basureros públicos de África, intoxicando a más de 100.000 personas.",
+        "hook": "La multinacional que intentó amordazar a la prensa británica con órdenes judiciales secretas para ocultar un crimen ecológico masivo.",
+        "short_hook": "El barco que descargó veneno en África para ahorrarse medio millón de dólares.",
+        "short_punchline": "Intentaron silenciar a periodistas con demandas, pero el escándalo explotó."
+    },
+    {
+        "title_es": "Vanguard y State Street: Los Dueños Pasivos de Todo Wall Street",
+        "title_en": "Vanguard & State Street: The Passive Giants Owning Wall Street",
+        "entity": "Vanguard Group",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "summary": "Junto a BlackRock, forman los 'Tres Grandes' que poseen el bloque mayoritario de votos en el 88% de las empresas del S&P 500, decidiendo directivas y fusiones globales.",
+        "hook": "Tres fondos de inversión en Estados Unidos tienen más poder de voto corporativo que cualquier gobierno democrático en la historia humana.",
+        "short_hook": "Tres corporaciones poseen el 88% de las acciones de las mayores empresas del mundo.",
+        "short_punchline": "No necesitan comprar empresas: sus algoritmos de fondos ya son los dueños."
+    },
+    {
+        "title_es": "Red Bull y Dietrich Mateschitz: El Imperio que No Produce Nada",
+        "title_en": "Red Bull: The Billion-Dollar Empire That Produces Nothing",
+        "entity": "Red Bull GmbH",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "summary": "Red Bull no tiene fábricas propias ni produce la lata ni el líquido; subcontrata la receta a una embotelladora austriaca y gasta el 30% de sus ingresos en marketing extremo.",
+        "hook": "Facturan 10.000 millones de euros al año con una bebida energética que ellos mismos ni siquiera fabrican en sus oficinas.",
+        "short_hook": "Red Bull no vende bebidas energéticas: vende la ilusión del riesgo extremo.",
+        "short_punchline": "Una máquina de marketing disfrazada de lata que domina el deporte mundial."
+    },
+    {
+        "title_es": "De Beers vs Diamantes Sintéticos: La Guerra Sucia por el Brillo",
+        "title_en": "De Beers vs Lab Diamonds: The War for Artificial Scarcity",
+        "entity": "De Beers / Lightbox",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "summary": "Cuando científicos lograron crear diamantes químicamente idénticos a los de mina por el 10% del precio, De Beers lanzó su propia marca barata para destruir el valor del laboratorio.",
+        "hook": "Durante un siglo dijeron que un diamante dura para siempre. Cuando un reactor de microondas pudo fabricarlos iguales, entraron en pánico.",
+        "short_hook": "Los diamantes de laboratorio son idénticos, y el cártel intentó destruirlos.",
+        "short_punchline": "El monopolio del lujo se enfrenta a la física: la escasez artificial ha muerto."
+    },
+
+    # 4. GUERRA PSICOLÓGICA & ADICCIÓN (Ampliación)
+    {
+        "title_es": "Philip Morris y Marlboro: La Ingeniería Química de la Nicotina",
+        "title_en": "Philip Morris & Marlboro: The Ammonia Chemistry of Addiction",
+        "entity": "Philip Morris International",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "summary": "Descubrieron que rociar amoníaco en las hojas de tabaco convertía la nicotina en base libre, logrando que llegara a los receptores del cerebro en menos de siete segundos exactos.",
+        "hook": "No era solo tabaco enrollado: contrataron químicos para diseñar una descarga de nicotina en el cerebro más rápida que una inyección intravenosa.",
+        "short_hook": "El truco químico del amoníaco que volvió adicto a medio planeta.",
+        "short_punchline": "Siete segundos exactos entre la inhalación y el secuestro de tus neuronas."
+    },
+    {
+        "title_es": "DuPont y el Teflón: La Sustancia Tóxica Eterna (C8)",
+        "title_en": "DuPont & Teflon: The Forever Chemical in Human Blood",
+        "entity": "DuPont",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "summary": "Sabían desde los años 60 que el ácido perfluorooctanoico (C8) causaba cáncer y malformaciones, pero continuaron vertiéndolo en ríos públicos durante cuatro décadas.",
+        "hook": "El 99% de los seres humanos del planeta hoy tienen trazas de teflón en su torrente sanguíneo debido a la negligencia de una sola corporación química.",
+        "short_hook": "Tienes una sustancia química de DuPont en tu sangre ahora mismo.",
+        "short_punchline": "Ocultaron los estudios de toxicidad durante 40 años para no frenar las sartenes antiadherentes."
+    },
+    {
+        "title_es": "Johnson & Johnson y el Talco: 50 Años de Asbesto Oculto",
+        "title_en": "Johnson & Johnson & Baby Powder: 50 Years of Hidden Asbestos",
+        "entity": "Johnson & Johnson",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "summary": "Documentos internos revelaron que directivos sabían desde 1971 que su polvo de talco para bebés contenía trazas de amianto cancerígeno y decidieron no retirarlo del mercado.",
+        "hook": "La marca asociada con el cuidado más tierno de los bebés ocultó durante cinco décadas que su producto insignia contenía un carcinógeno letal.",
+        "short_hook": "Los documentos secretos de Johnson & Johnson sobre el asbesto en talco.",
+        "short_punchline": "Diez mil millones de dólares en indemnizaciones tras medio siglo de mentiras."
+    },
+    {
+        "title_es": "Temu y PDD Holdings: El Algoritmo de Dopamina que Hackeó el Comercio",
+        "title_en": "Temu & PDD: The Slot Machine E-Commerce Algorithm",
+        "entity": "PDD Holdings / Temu",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "summary": "Transformaron las compras online en un casino: ruletas de descuento, temporizadores falsos y cupones de urgencia diseñados con psicología de máquinas tragamonedas.",
+        "hook": "No es una tienda en línea barata: es un videojuego de apuestas que te premia con baratijas para que sigas deslizando tu dedo sin parar.",
+        "short_hook": "¿Por qué no puedes dejar de comprar cosas inútiles en Temu?",
+        "short_punchline": "Diseñado en Shanghái con algoritmos de ludopatía pura para atrapar tu billetera."
+    },
+    {
+        "title_es": "Juul Labs: La Epidemia del Vapeo Diseñada para Jóvenes",
+        "title_en": "Juul Labs: The High-Nicotine Vaping Machine",
+        "entity": "Juul Labs",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "summary": "Vendieron dispositivos que parecían memorias USB con concentraciones de sales de nicotina cinco veces superiores a los cigarrillos tradicionales, atacando colegios secundarios.",
+        "hook": "Lograron enganchar a una generación que nunca había tocado un cigarrillo con un aparato que parecía un accesorio tecnológico de Apple.",
+        "short_hook": "Cómo dos graduados de Stanford reinventaron la adicción al tabaco para adolescentes.",
+        "short_punchline": "Altria pagó 13.000 millones por ellos y el regulador terminó confiscando sus pods."
+    },
+    {
+        "title_es": "La Trampa de Las Vegas: La Arquitectura Secreta de los Casinos",
+        "title_en": "The Las Vegas Trap: The Dark Architecture of Casino Design",
+        "entity": "MGM Resorts / Caesars",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "summary": "Sin ventanas, sin relojes, laberintos alfombrados y sonidos en clave de Do mayor afinados para hacer creer al cerebro que siempre está a punto de ganar.",
+        "hook": "Entras a un casino y pierdes la noción del tiempo. No es casualidad: cada alfombra, luz y sonido fue diseñado por psicólogos militares.",
+        "short_hook": "¿Por qué los casinos nunca tienen ventanas ni relojes en sus paredes?",
+        "short_punchline": "La prisión de dopamina donde las luces te hacen olvidar el valor del dinero."
+    },
+
+    # 5. GEOPOLÍTICA & CUELLOS DE BOTELLA (Ampliación)
+    {
+        "title_es": "Boeing y la Crisis del 737 MAX: La Codicia que Apagó la Seguridad Aérea",
+        "title_en": "Boeing & 737 MAX: When Wall Street Flew the Plane",
+        "entity": "Boeing",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "summary": "Para competir con Airbus sin gastar en certificaciones de pilotos, instalaron el software MCAS con un solo sensor y ocultaron su existencia en los manuales de vuelo.",
+        "hook": "Ocultaron a los pilotos de todo el mundo que una computadora podía empujar la nariz del avión hacia el suelo sin que ellos supieran por qué.",
+        "short_hook": "El software secreto que Boeing no le contó a los pilotos de aerolíneas.",
+        "short_punchline": "346 vidas perdidas porque Wall Street exigió recortar costos de ingeniería."
+    },
+    {
+        "title_es": "Tierras Raras de China: El Rehén de la Tecnología Militar",
+        "title_en": "China's Rare Earth Monopoly: The Pentagon's Hostage",
+        "entity": "China Northern Rare Earth",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "summary": "China controla el 70% de la extracción y el 90% del refinado de neodimio y disprosio, sin los cuales ningún caza F-35, misil crucero o turbina eólica puede volar.",
+        "hook": "Cada avión de combate de última generación de Estados Unidos necesita 400 kilos de minerales que solo pueden refinarse en una provincia de China.",
+        "short_hook": "El mineral secreto sin el cual los aviones de guerra de EE.UU. no pueden volar.",
+        "short_punchline": "Pekín tiene la llave maestra de la supremacía militar y tecnológica mundial."
+    },
+    {
+        "title_es": "Vale y Brumadinho: La Tragedia del Hierro Brasileño",
+        "title_en": "Vale S.A.: The Cost of Iron Ore at Brumadinho",
+        "entity": "Vale S.A.",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "summary": "Ignoraron advertencias técnicas de inestabilidad en una presa de residuos mineros para no detener la exportación de mineral de hierro a las acerías de China.",
+        "hook": "Un tsunami de lodo tóxico enterró a cientos de trabajadores mientras los auditores firmaban informes de seguridad falsificados bajo presión corporativa.",
+        "short_hook": "El colapso de la presa minera más mortífera de la historia de América Latina.",
+        "short_punchline": "El precio de alimentar el apetito insaciable de hierro de la economía global."
+    },
+    {
+        "title_es": "Maersk y el Cártel Marítimo: El Monopolio de los Contenedores",
+        "title_en": "Maersk & The Shipping Cartel: The Container Chokepoint",
+        "entity": "Maersk / MSC / 2M Alliance",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "summary": "Tres alianzas navieras controlan el 80% de la capacidad de transporte de contenedores marítimos del mundo, fijando tarifas conjuntas que dispararon la inflación mundial.",
+        "hook": "Durante la pandemia, el costo de mover un contenedor de Asia a Occidente subió de 2.000 a 20.000 dólares. Tres empresas duplicaron sus ganancias históricas.",
+        "short_hook": "¿Por qué todo subió de precio de golpe? Conoce al cártel de los barcos.",
+        "short_punchline": "Tres alianzas en Copenhague y Ginebra deciden el peaje del comercio mundial."
+    },
+    {
+        "title_es": "Foxconn y la Ciudad iPhone: La Megafábrica del Silicio",
+        "title_en": "Foxconn & iPhone City: The 300,000-Worker Fortress",
+        "entity": "Foxconn / Hon Hai Precision",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "summary": "Una ciudadela de 300.000 trabajadores en Zhengzhou con dormitorios masivos y redes antisuicidio que ensambla medio millón de teléfonos de Apple al día.",
+        "hook": "Si una sola ciudadela en el centro de China cierra sus portones, no hay un solo nuevo teléfono de gama alta en las tiendas del mundo para Navidad.",
+        "short_hook": "La ciudad fortaleza de 300.000 personas donde se fabrica tu teléfono.",
+        "short_punchline": "La cadena de suministro más gigantesca y despiadada jamás construida."
+    },
+    {
+        "title_es": "Samsung y la República de Corea: La Dinastía Intocable",
+        "title_en": "Samsung: The Corporate Republic of South Korea",
+        "entity": "Samsung Group",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "summary": "Generan el 20% del PIB de todo el país: tienen hospitales, aseguradoras, astilleros navales y ciudades universitarias. En Corea dicen que es imposible nacer o morir sin Samsung.",
+        "hook": "En Corea del Sur existe un dicho popular: hay tres cosas inevitables en la vida: la muerte, los impuestos y Samsung.",
+        "short_hook": "La corporación que es dueña del 20% de la economía de un país entero.",
+        "short_punchline": "Un imperio familiar que sobrevive a presidentes y condenas judiciales."
+    },
+
+    # 6. INTELIGENCIA ARTIFICIAL & BIG TECH (Ampliación)
+    {
+        "title_es": "Amazon vs Diapers.com: La Guerra Depredatoria de Precios",
+        "title_en": "Amazon vs Diapers.com: The Predatory Price War",
+        "entity": "Amazon.com",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "summary": "Jeff Bezos bajó el precio de los pañales en Amazon perdiendo 100 millones de dólares en tres meses para asfixiar financieramente a Quidsi hasta obligarla a venderse.",
+        "hook": "Dispuestos a perder cien millones de dólares de sus propios bolsillos con tal de ver a su rival más pequeño quebrar de rodillas.",
+        "short_hook": "Cómo Jeff Bezos perdió 100 millones a propósito para aplastar a un rival.",
+        "short_punchline": "La técnica del precio depredador explicada en el caso de los pañales."
+    },
+    {
+        "title_es": "Apple y el Impuesto del 30%: El Peaje Digital de la App Store",
+        "title_en": "Apple & The 30% Tax: The Walled Garden Toll",
+        "entity": "Apple Inc.",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "summary": "Controlan la única puerta de entrada a mil millones de dispositivos móviles en el mundo, cobrando una comisión del 30% sobre cada suscripción y compra dentro de apps.",
+        "hook": "No puedes vender software en un iPhone sin pagarle un diezmo obligatorio del 30% a la empresa más valiosa del planeta.",
+        "short_hook": "El peaje secreto que pagas en cada aplicación sin darte cuenta.",
+        "short_punchline": "El jardín amurallado de Cupertino genera 80 billones de dólares en comisiones puras."
+    },
+    {
+        "title_es": "Microsoft vs Netscape: La Primera Guerra Sucia de Internet",
+        "title_en": "Microsoft vs Netscape: The Battle for the Web",
+        "entity": "Microsoft Corporation",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "summary": "Bill Gates integró Internet Explorer gratuitamente en Windows para 'cortarle el oxígeno' a Netscape Navigator, desatando el juicio antimonopolio más famoso de los años 90.",
+        "hook": "En los memorandos internos de Microsoft la orden era explícita: 'cortarles el suministro de aire hasta que no puedan respirar'.",
+        "short_hook": "La guerra sucia que casi destruye a Microsoft en los años 90.",
+        "short_punchline": "Aplastaron al primer navegador de la historia integrando el suyo por la fuerza."
+    },
+    {
+        "title_es": "Uber y Greyball: El Algoritmo que Hackeaba a la Policía",
+        "title_en": "Uber & Greyball: The Secret Police Evasion Algorithm",
+        "entity": "Uber Technologies",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "summary": "Travis Kalanick creó un programa informático encubierto que identificaba agentes de tránsito y policías encubiertos en ciudades sin licencia, mostrándoles autos fantasmas en la pantalla.",
+        "hook": "Si un policía encubierto abría la app para multar a un conductor de Uber, la aplicación le mostraba un mapa falso con autos que nunca llegaban.",
+        "short_hook": "El algoritmo secreto con el que Uber engañaba a la policía en todo el mundo.",
+        "short_punchline": "Despliegue tecnológico encubierto para violar regulaciones municipales a escala."
+    },
+    {
+        "title_es": "DeepMind y AlphaFold: El Monopolio del Código de la Vida",
+        "title_en": "DeepMind & AlphaFold: The AI Monopoly on Biology",
+        "entity": "Google DeepMind",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "summary": "Predijeron la estructura tridimensional de más de 200 millones de proteínas en semanas, un hito científico que tardaría milenios en laboratorios convencionales.",
+        "hook": "La inteligencia artificial de Google resolvió en meses el enigma biológico más grande de los últimos cincuenta años.",
+        "short_hook": "La IA que descifró el código de todas las proteínas de la Tierra.",
+        "short_punchline": "El monopolio del descubrimiento de medicamentos ahora corre en servidores de Google."
+    },
+    {
+        "title_es": "Oracle y Larry Ellison: Las Licencias que Financiaron un Imperio",
+        "title_en": "Oracle & Larry Ellison: The Software Audit Trap",
+        "entity": "Oracle Corporation",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "summary": "Venden software para bases de datos gubernamentales y bancarias con cláusulas de auditoría draconianas que imponen multas de decenas de millones si se cambia un servidor.",
+        "hook": "En Silicon Valley dicen que Oracle no es una empresa de software: es un bufete de abogados que casualmente vende bases de datos.",
+        "short_hook": "La empresa de software más temida por los bancos de todo el mundo.",
+        "short_punchline": "Entrar en su ecosistema es fácil; intentar salirte te cuesta millones en multas."
+    },
+
+    # =========================================================================
+    # 7. GUERRAS EMPRESARIALES & RIVALIDADES LEGENDARIAS
+    # =========================================================================
+    {
+        "title_es": "Nike vs Adidas: La Guerra de los Mil Millones de Dólares",
+        "title_en": "Nike vs Adidas: The Billion-Dollar War",
+        "entity": "Nike vs Adidas",
+        "category": "Guerras Empresariales",
+        "pillar": "guerras_empresariales",
+        "summary": "Dos hermanos alemanes enfrentados dieron origen a Adidas y Puma, mientras un profesor y un corredor en Oregón crearon Nike robando a los atletas más famosos del planeta.",
+        "hook": "En 1984, una marca de zapatillas al borde de la bancarrota apostó todo su presupuesto a un novato que ni siquiera quería reunirse con ellos: Michael Jordan.",
+        "short_hook": "La guerra entre Nike y Adidas comenzó con dos hermanos que se odiaban a muerte.",
+        "short_punchline": "Hoy es una guerra de 50.000 millones donde los atletas son soldados."
+    },
+    {
+        "title_es": "Nvidia vs AMD: La Guerra Secreta de los Microchips",
+        "title_en": "Nvidia vs AMD: The Secret Chip War",
+        "entity": "Nvidia vs AMD",
+        "category": "Guerras Empresariales",
+        "pillar": "guerras_empresariales",
+        "summary": "Jensen Huang de Nvidia y Lisa Su de AMD son primos lejanos que dominaron la industria de los semiconductores, compitiendo a muerte por el monopolio del hardware gamer y la inteligencia artificial.",
+        "hook": "Los dos directores ejecutivos más poderosos de la industria de los microchips son primos lejanos, y llevan 20 años en una guerra sin tregua por el cerebro de la tecnología mundial.",
+        "short_hook": "Nvidia y AMD no son solo rivales: sus líderes son familia.",
+        "short_punchline": "Una cena familiar que controla el 99% de la potencia gráfica del planeta."
+    },
+    {
+        "title_es": "Apple vs Microsoft: La Traición que Creó la Computación Moderna",
+        "title_en": "Apple vs Microsoft: The Betrayal That Built Modern Tech",
+        "entity": "Apple vs Microsoft",
+        "category": "Guerras Empresariales",
+        "pillar": "guerras_empresariales",
+        "summary": "Steve Jobs acusó a Bill Gates de robarle la interfaz gráfica de Macintosh, desatando una batalla legal de décadas hasta que Microsoft tuvo que salvar a Apple de la quiebra con 150 millones de dólares en 1997.",
+        "hook": "Steve Jobs le gritó a Bill Gates: '¡Nos robaste!'. Gates respondió con calma: 'Creo que ambos teníamos un vecino rico llamado Xerox y cuando entré a robar el televisor, descubrí que ya te lo habías llevado'.",
+        "short_hook": "El día que Bill Gates salvó a Steve Jobs de la quiebra total.",
+        "short_punchline": "Microsoft le prestó 150 millones a Apple solo para evitar ser considerado un monopolio."
+    },
+    {
+        "title_es": "La Guerra del Streaming: Cómo Netflix, Disney y HBO Destruyeron la Televisión",
+        "title_en": "The Streaming Wars Explained: How Netflix, Disney & HBO Broke TV",
+        "entity": "Netflix vs Disney+ vs HBO",
+        "category": "Guerras Empresariales",
+        "pillar": "guerras_empresariales",
+        "summary": "Gastaron cientos de miles de millones de dólares en contenido para atrapar suscriptores, provocando una saturación brutal que obligó a volver a la publicidad y a cancelar series sin piedad.",
+        "hook": "Las plataformas de streaming gastaron más de 300.000 millones de dólares en una guerra sin cuartel, solo para terminar reinventando exactamente lo que prometieron destruir: la televisión por cable con anuncios.",
+        "short_hook": "La guerra del streaming gastó 300 billones para volver a ponerte anuncios.",
+        "short_punchline": "Destruyeron el cable para cobrarte el triple por 5 suscripciones separadas."
+    },
+    {
+        "title_es": "Coca-Cola vs Pepsi: La Guerra de los Refrescos que Llegó a la Guerra Fría",
+        "title_en": "The Cola Wars: The Secret Battles Behind Global Dominance",
+        "entity": "Coca-Cola vs Pepsi",
+        "category": "Guerras Empresariales",
+        "pillar": "guerras_empresariales",
+        "summary": "Desde el 'Reto Pepsi' y el fiasco suicida de 'New Coke' hasta el día en que la Unión Soviética le pagó a Pepsi con una flota de submarinos de guerra para poder vender refrescos.",
+        "hook": "En 1989, Pepsi se convirtió momentáneamente en la sexta potencia militar del planeta cuando la Unión Soviética le entregó 17 submarinos de guerra a cambio de concentrado de refresco.",
+        "short_hook": "¿Sabías que Pepsi llegó a tener la sexta flota naval militar más grande del mundo?",
+        "short_punchline": "La guerra del azúcar no conoce fronteras ni diplomacia."
+    },
+
+    # =========================================================================
+    # 8. ASCENSO Y CAÍDA DE GIGANTES & MEGA-FRACASOS
+    # =========================================================================
+    {
+        "title_es": "La Caída de Blockbuster: El Error de 50 Millones que los Destruyó",
+        "title_en": "The Rise and Fall of Blockbuster: The $50M Mistake",
+        "entity": "Blockbuster",
+        "category": "Ascenso y Caída de Gigantes",
+        "pillar": "ascenso_caida",
+        "summary": "Tenían 9.000 tiendas y millones de clientes diarios. En el año 2000, un pequeño emprendimiento llamado Netflix les ofreció venderse por 50 millones de dólares y el CEO de Blockbuster se rió en su cara.",
+        "hook": "En el año 2000, los fundadores de Netflix le suplicaron a Blockbuster que los comprara por 50 millones. El director general de Blockbuster los echó de la sala entre risas. Diez años después, Blockbuster estaba en quiebra.",
+        "short_hook": "El mayor error en la historia de los negocios costó 50 millones de dólares.",
+        "short_punchline": "Blockbuster se rió de Netflix; hoy solo queda una tienda en todo el mundo."
+    },
+    {
+        "title_es": "El Ascenso y Caída de WeWork: La Estafa de Humo de 47.000 Millones",
+        "title_en": "The Rise and Fall of WeWork: Adam Neumann's $47 Billion Bubble",
+        "entity": "WeWork",
+        "category": "Ascenso y Caída de Gigantes",
+        "pillar": "ascenso_caida",
+        "summary": "Adam Neumann convenció a SoftBank de que una empresa de alquiler de escritorios compartidos valía 47.000 millones de dólares gracias a 'energía espiritual', antes de un colapso financiero histórico que dejó miles de despidos.",
+        "hook": "Alquilaba oficinas, ponía cerveza gratis en los pasillos y afirmaba que estaba 'elevando la conciencia del mundo'. En realidad, perdía 219.000 dólares cada hora.",
+        "short_hook": "Cómo un hombre vendió humo de oficinas por 47.000 millones de dólares.",
+        "short_punchline": "WeWork quebró, pero Adam Neumann se llevó 1.000 millones en efectivo."
+    },
+    {
+        "title_es": "La Caída de Nokia: Cómo el Monopolio Móvil Perdió el Planeta en 3 Años",
+        "title_en": "The Fall of Nokia: How the Mobile King Lost Everything",
+        "entity": "Nokia",
+        "category": "Ascenso y Caída de Gigantes",
+        "pillar": "ascenso_caida",
+        "summary": "Controlaban más del 40% de todos los teléfonos móviles de la Tierra y tenían presupuestos ilimitados de I+D. La arrogancia interna y el miedo al cambio hicieron que Steve Jobs los borrara del mapa con el iPhone.",
+        "hook": "En 2007, la revista Forbes publicó en portada: 'Nokia tiene mil millones de clientes. ¿Podrá alguien quitarle el trono?'. Ese mismo mes, Steve Jobs presentó el primer iPhone.",
+        "short_hook": "Nokia tenía el 40% del mercado mundial y lo perdió todo por pura arrogancia.",
+        "short_punchline": "El gigante que inventó el teléfono móvil murió por no querer poner pantallas táctiles."
+    },
+    {
+        "title_es": "BlackBerry: El Ascenso y Trágico Fin del Teléfono de los Presidentes",
+        "title_en": "BlackBerry: The Rise and Fall of the Smartphone Pioneer",
+        "entity": "BlackBerry / RIM",
+        "category": "Ascenso y Caída de Gigantes",
+        "pillar": "ascenso_caida",
+        "summary": "Llegó a apodarse 'CrackBerry' por su adicción entre ejecutivos, banqueros y presidentes mundiales. Se negaron a abandonar el teclado físico y su cuota de mercado cayó del 50% al 0%.",
+        "hook": "Barack Obama se negó a entregar su BlackBerry cuando asumió la presidencia de Estados Unidos. Menos de cinco años después, la empresa no valía prácticamente nada.",
+        "short_hook": "El teléfono favorito de Wall Street que desapareció de la noche a la mañana.",
+        "short_punchline": "Juraron que la gente nunca cambiaría los botones físicos por pantallas táctiles."
+    },
+    {
+        "title_es": "Empresas que Perdieron Miles de Millones: Los Mayores Colapsos de Capital",
+        "title_en": "Companies That Lost Billions: The Greatest Capital Destruction in History",
+        "entity": "Mega-Fracasos Corporativos",
+        "category": "Ascenso y Caída de Gigantes",
+        "pillar": "ascenso_caida",
+        "summary": "Casos impactantes como Quibi tirando 1.750 millones en 6 meses, Juicero vendiendo exprimidores por 400 dólares, y AOL Time Warner perdiendo 99.000 millones en una sola fusión.",
+        "hook": "AOL y Time Warner cerraron en el año 2000 la mayor fusión de la historia por 165.000 millones. Dos años después registraron una pérdida histórica de 99.000 millones en un solo trimestre.",
+        "short_hook": "La fusión empresarial que destruyó 100.000 millones de dólares en 24 meses.",
+        "short_punchline": "En Wall Street, la codicia desenfrenada destruye más dinero que cualquier guerra."
+    },
+    {
+        "title_es": "Los Mayores Fracasos Tecnológicos: Los Inventos Millonarios que Nadie Quiso",
+        "title_en": "The Biggest Tech Failures Ever: Billion-Dollar Inventions Nobody Wanted",
+        "entity": "Fracasos Tech Legendarios",
+        "category": "Ascenso y Caída de Gigantes",
+        "pillar": "ascenso_caida",
+        "summary": "Desde el Metaverso de Zuckerberg quemando 50.000 millones hasta las Google Glass, el Segway que prometía rediseñar las ciudades y el Fire Phone de Amazon.",
+        "hook": "Prometieron que cambiarían la forma en que los seres humanos caminan, se comunican y ven la realidad. Los inversores quemaron decenas de miles de millones antes de admitir que eran un fracaso absoluto.",
+        "short_hook": "Mark Zuckerberg quemó 50 billones en el Metaverso y casi nadie lo usa.",
+        "short_punchline": "Ni siquiera los multimillonarios más poderosos pueden obligar a la gente a usar lo que no quiere."
+    },
+
+    # =========================================================================
+    # 9. TITANES, INNOVACIÓN & DINERO
+    # =========================================================================
+    {
+        "title_es": "La Historia de OpenAI y ChatGPT: El Negocio Detrás de la Revolución de la IA",
+        "title_en": "The Story Behind OpenAI & ChatGPT: From Non-Profit to Trillion-Dollar Race",
+        "entity": "OpenAI",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Fundada como una organización sin fines de lucro para proteger a la humanidad, terminó aliada con Microsoft y desatando una guerra despiadada por el monopolio del intelecto artificial.",
+        "hook": "Sam Altman y Elon Musk fundaron OpenAI bajo la promesa solemne de que el código sería abierto y sin afán de lucro. Hoy está valorada en más de 150.000 millones y busca privatizar la mente humana.",
+        "short_hook": "La empresa que prometió salvar al mundo de la IA hoy cobra por controlarla.",
+        "short_punchline": "De laboratorio benéfico a la corporación más codiciada de la Tierra."
+    },
+    {
+        "title_es": "Tesla: La Apuesta Más Arriesgada del Siglo XXI",
+        "title_en": "Tesla: The Riskiest Bet of the 21st Century",
+        "entity": "Tesla / Elon Musk",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Al borde de la bancarrota en 2008 y nuevamente durante la producción del Model 3 en 2018, Elon Musk arriesgó toda su fortuna personal desafiando a los gigantes automotrices de Detroit y Alemania.",
+        "hook": "En 2018, Tesla estuvo a solo tres días de quedarse sin dinero para pagar a sus empleados. Elon Musk dormía en el piso de la fábrica mientras Wall Street apostaba miles de millones a su ruina.",
+        "short_hook": "Tesla estuvo a 72 horas de la bancarrota total antes de cambiar el mundo.",
+        "short_punchline": "Hoy vale más que los 5 fabricantes de autos más grandes del planeta juntos."
+    },
+    {
+        "title_es": "Cómo McDonald's Construyó un Imperio Inmobiliario Secreto",
+        "title_en": "How McDonald's Built a Real Estate Empire: The Truth Behind Fast Food",
+        "entity": "McDonald's Corporation",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Ray Kroc no construyó su fortuna vendiendo hamburguesas con queso, sino convirtiendo a McDonald's en el mayor dueño de terrenos comerciales del planeta, cobrando alquileres obligatorios a sus franquiciados.",
+        "hook": "Si crees que McDonald's está en el negocio de la comida rápida, estás equivocado. En realidad son los mayores terratenientes comerciales del planeta Tierra.",
+        "short_hook": "McDonald's no gana dinero con hamburguesas: es una empresa inmobiliaria.",
+        "short_punchline": "Poseen más de 40.000 propiedades en las esquinas más caras del mundo."
+    },
+    {
+        "title_es": "Por Qué Zara Revolucionó la Moda: El Secreto de Amancio Ortega",
+        "title_en": "The Secret Behind Zara: How Inditex Revolutionized Global Fashion",
+        "entity": "Zara / Inditex",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Mientras los diseñadores tardaban 9 meses en llevar una prenda a las tiendas, Amancio Ortega creó un sistema ultraveloz que diseña, fabrica y distribuye cualquier tendencia en menos de 15 días a todo el planeta.",
+        "hook": "Amancio Ortega empezó como repartidor de camisas en un pueblo de España. Hoy es uno de los hombres más ricos del mundo gracias a un secreto logístico que humilló a la alta costura.",
+        "short_hook": "Zara tarda solo 15 días en copiar una pasarela de París y ponerla en tus manos.",
+        "short_punchline": "El imperio de la moda rápida que convirtió la ropa en un producto desechable."
+    },
+    {
+        "title_es": "La Historia Secreta de Ferrari: De la Quiebra al Mayor Símbolo de Estatus",
+        "title_en": "Ferrari: The Story Behind the Legend and Artificial Scarcity",
+        "entity": "Ferrari",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Enzo Ferrari solo vendía autos de calle para financiar sus autos de carreras. Hoy Ferrari domina el arte de la escasez artificial: si tienes el dinero no puedes comprarlo; ellos eligen a quién le permiten comprar.",
+        "hook": "Ferrari tiene una lista negra de celebridades multimillonarias a las que les tiene prohibido volver a comprar uno de sus autos. No venden velocidad: venden exclusividad extrema.",
+        "short_hook": "Tener millones en el banco no te garantiza poder comprar un Ferrari.",
+        "short_punchline": "La marca que gana más dinero diciendo que 'no' que vendiendo coches."
+    },
+    {
+        "title_es": "Cómo Samsung Superó a Todos: El Conglomerado que Gobierna un País",
+        "title_en": "How Samsung Outsmarted Everyone: The Chaebol That Rules a Nation",
+        "entity": "Samsung Group",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Representa cerca del 20% del PIB de Corea del Sur. Fabrican desde barcos cargueros gigantes y hospitales hasta los microprocesadores y pantallas que Apple necesita para fabricar el iPhone.",
+        "hook": "En Corea del Sur puedes nacer en un hospital de Samsung, vivir en un apartamento construido por Samsung, asegurar tu vida con Samsung y ser velado en una funeraria de Samsung.",
+        "short_hook": "Samsung no es una marca de teléfonos: es el dueño del 20% de un país.",
+        "short_punchline": "Apple compite contra ellos mientras les paga miles de millones por sus pantallas."
+    },
+    {
+        "title_es": "TikTok: La Máquina de Dopamina que Cambió la Economía de Internet",
+        "title_en": "TikTok: The Algorithm That Hijacked Human Attention",
+        "entity": "TikTok / ByteDance",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "El algoritmo de recomendación de ByteDance descifró los deseos inconscientes del cerebro humano en fragmentos de 15 segundos, desatando una guerra geopolítica entre Washington y Pekín.",
+        "hook": "No necesita saber quiénes son tus amigos ni a quién sigues. En solo 40 minutos de uso, el algoritmo de TikTok sabe más sobre tus debilidades psicológicas que tu propia familia.",
+        "short_hook": "El algoritmo más adictivo jamás creado por la mente humana.",
+        "short_punchline": "Un arma de captura de atención que Washington intentó prohibir por ley."
+    },
+    {
+        "title_es": "Cómo Airbnb Cambió los Viajes: De Inflar Colchones a la Crisis de Vivienda",
+        "title_en": "How Airbnb Changed Travel Forever: From Air Mattresses to Housing Crisis",
+        "entity": "Airbnb",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Tres jóvenes sin dinero para pagar el alquiler inflaron tres colchones de aire en su sala. Quince años después, Airbnb provocó la transformación del turismo mundial y la crisis inmobiliaria de las grandes capitales.",
+        "hook": "Para pagar el alquiler de su departamento en San Francisco, compraron tres colchones inflables y cobraron 80 dólares la noche. Hoy controlan más habitaciones que los 5 mayores grupos hoteleros del mundo juntos.",
+        "short_hook": "Tres colchones inflables crearon una empresa de 80.000 millones de dólares.",
+        "short_punchline": "Cambiaron los viajes para siempre, pero encarecieron el alquiler en todo el planeta."
+    },
+    {
+        "title_es": "La Verdad Sobre Bitcoin: El Secreto del Dinero que Nadie Puede Imprimir",
+        "title_en": "The Truth About Bitcoin: The Digital Gold Revolution",
+        "entity": "Bitcoin / Satoshi Nakamoto",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Nació en las cenizas de la crisis bancaria de 2008 firmado por un creador anónimo que desapareció sin dejar rastro. De valer fracciones de centavo a convertirse en reserva de valor de estados y fondos de Wall Street.",
+        "hook": "En 2010, un programador pagó 10.000 bitcoins por dos pizzas familiares. Hoy, ese dinero compraría rascacielos enteros en Nueva York y flotas de aviones privados.",
+        "short_hook": "La historia del hombre que gastó cientos de millones en dos pizzas.",
+        "short_punchline": "El dinero digital que ningún gobierno ni banco central puede devaluar."
+    },
+    {
+        "title_es": "El Hombre Más Rico del Mundo: La Verdad Oculta Tras las Grandes Fortunas",
+        "title_en": "The World's Richest Man: The Hidden Machinery of Extreme Wealth",
+        "entity": "Grandes Fortunas & Dinero Global",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Cómo los magnates más acaudalados de la historia estructuran fideicomisos, préstamos libres de impuestos y acciones corporativas para acumular cientos de miles de millones sin pagar impuestos sobre la renta.",
+        "hook": "Los multimillonarios más ricos del mundo técnicamente no tienen salarios y no pagan impuestos sobre la renta. Viven de una fórmula financiera secreta: comprar, pedir prestado y jamás vender.",
+        "short_hook": "El truco legal con el que los mayores multimillonarios pagan cero impuestos.",
+        "short_punchline": "En la cima del capitalismo, las reglas del dinero son completamente diferentes."
+    },
+    {
+        "title_es": "Las Empresas que Dominarán los Próximos 10 Años: La Carrera por el Futuro",
+        "title_en": "Companies That Will Shape the Next 10 Years: The Battle for the Future",
+        "entity": "Líderes de la Próxima Década",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Desde la fusión nuclear y la computación cuántica hasta los centros de datos espaciales y la biotecnología: los conglomerados que están acaparando las patentes que regirán el siglo XXI.",
+        "hook": "Mientras el mundo discute sobre las redes sociales de hoy, un puñado de corporaciones en la sombra ya patentó las tecnologías que decidirán quién controla la energía, la comida y la vida en 2035.",
+        "short_hook": "Cinco empresas ya son dueñas de las patentes que controlarán el año 2035.",
+        "short_punchline": "El monopolio del futuro no se ganará en la bolsa, sino en los laboratorios secretos."
+    },
+    {
+        "title_es": "Ferrari vs Lamborghini: El Insulto que Creó a una Leyenda",
+        "title_en": "Ferrari vs Lamborghini: The Insult That Created a Supercar Legend",
+        "entity": "Ferrari vs Lamborghini",
+        "category": "Guerras Empresariales",
+        "pillar": "guerras_empresariales",
+        "summary": "Ferruccio Lamborghini era un fabricante de tractores que fue a quejarse personalmente con Enzo Ferrari por el embrague roto de su 250 GT. Enzo lo despidió diciéndole: 'Un campesino no sabe conducir un Ferrari'. Ferruccio juró venganza y construyó el Miura para destronarlo.",
+        "hook": "Enzo Ferrari miró a los ojos a un fabricante de tractores y le dijo: 'El problema no es el auto, el problema eres tú. Vuelve a tus tractores y déjame los deportivos a mí'. Ese insulto dio origen a Lamborghini.",
+        "short_hook": "El insulto de Enzo Ferrari que creó a su peor pesadilla.",
+        "short_punchline": "Nunca insultes a un mecánico terco con millones en el banco."
+    },
+    {
+        "title_es": "La Oscura Biografía de Coca-Cola: Del Elixir con Cocaína al Monopolio del Agua",
+        "title_en": "The Dark History of Coca-Cola: From Cocaine Elixir to Water Monopoly",
+        "entity": "Coca-Cola",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Creada en 1886 por un farmacéutico morfinómano en Atlanta como jarabe con extracto de coca y nuez de cola. La biografía de cómo una bebida local esquivó prohibiciones, inventó la figura moderna de Santa Claus y compró acuíferos en todo el mundo.",
+        "hook": "En 1886, un veterano de guerra adicto a la morfina inventó un jarabe oscuro en una olla de latón para calmar sus dolores. Ciento cuarenta años después, una sola compañía consume más agua limpia que naciones enteras.",
+        "short_hook": "La fórmula de Coca-Cola comenzó como medicina para un adicto a la morfina.",
+        "short_punchline": "Hoy gastan 4.000 millones al año para que nunca olvides su color rojo."
+    },
+    {
+        "title_es": "Ford vs Ferrari: La Venganza de Le Mans 1966",
+        "title_en": "Ford vs Ferrari: The $25 Million Revenge at Le Mans 1966",
+        "entity": "Ford vs Ferrari",
+        "category": "Guerras Empresariales",
+        "pillar": "guerras_empresariales",
+        "summary": "Henry Ford II gastó millones auditando a Ferrari para comprarla en 1963. En el último segundo, Enzo Ferrari canceló el trato por no ceder el control de las carreras. Furioso, Ford ordenó crear el GT40 con un único objetivo: humillar a Ferrari en Le Mans.",
+        "hook": "Enzo Ferrari hizo esperar semanas a los abogados de Ford en Módena, solo para rechazar una oferta de 18 millones de dólares con una sola palabra en tinta morada. Henry Ford II juró venganza cueste lo que cueste.",
+        "short_hook": "El hombre que gastó 25 millones de dólares solo para vengarse de Enzo Ferrari.",
+        "short_punchline": "Le Mans 1966 no fue una carrera de autos: fue una vendetta personal entre dos imperios."
+    },
+    {
+        "title_es": "Nike y Phil Knight: El Maletero que Conquistó el Deporte Mundial",
+        "title_en": "Shoe Dog: How Phil Knight Built the $150 Billion Nike Empire",
+        "entity": "Nike / Phil Knight",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Phil Knight vendía zapatillas japonesas Onitsuka Tiger desde el maletero de su automóvil Plymouth verde. Su entrenador Bill Bowerman arruinó la plancha de waffles de su esposa para inventar la suela de goma que cambió el calzado para siempre.",
+        "hook": "En 1964, un contador tímido de Oregón empezó a vender zapatillas desde la cajuela de su coche en pistas de atletismo polvorientas. Cuarenta años después, el logo de 35 dólares que diseñó una estudiante era el símbolo más reconocido del planeta.",
+        "short_hook": "El hombre que creó un imperio de 150.000 millones vendiendo zapatos desde su cajuela.",
+        "short_punchline": "Pagaron solo 35 dólares por el logo del Swoosh de Nike."
+    },
+    {
+        "title_es": "Adidas vs Puma: La Guerra a Muerte de los Hermanos Dassler",
+        "title_en": "Adidas vs Puma: The Fratricidal Hatred That Split a Town in Two",
+        "entity": "Adidas vs Puma",
+        "category": "Guerras Empresariales",
+        "pillar": "guerras_empresariales",
+        "summary": "Adolf y Rudolf Dassler comenzaron fabricando calzado deportivo en la lavandería de su madre en Baviera. Durante la Segunda Guerra Mundial el odio personal y las acusaciones mutuas quebraron a la familia, dividiendo al pueblo de Herzogenaurach en dos bandos irreconciliables.",
+        "hook": "Un río dividía el pueblo alemán de Herzogenaurach. Si cruzabas el puente con zapatillas Adidas a la orilla de Puma, los camareros se negaban a servirte y las familias desheredaban a sus hijos por casarse con el rival.",
+        "short_hook": "La guerra entre dos hermanos que dividió una ciudad entera por la mitad.",
+        "short_punchline": "Están enterrados en el mismo cementerio, pero en extremos opuestos para no verse jamás."
+    },
+    {
+        "title_es": "Red Bull: La Empresa que No Fabrica Bebidas",
+        "title_en": "Red Bull: The Marketing Machine That Doesn't Make Drinks",
+        "entity": "Red Bull / Dietrich Mateschitz",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Dietrich Mateschitz descubrió una bebida dulce tailandesa para camioneros llamada Krating Daeng. No construyó fábricas ni embotelladoras: subcontrató todo y destinó un tercio de cada lata a financiar aviones acrobáticos, saltos desde la estratosfera y escuderías de Fórmula 1.",
+        "hook": "Red Bull no posee una sola fábrica de refrescos en todo el planeta. Es una empresa de medios de comunicación y deportes extremos que financia su imperio vendiendo latas de aluminio con cafeína.",
+        "short_hook": "La empresa de bebidas más famosa del mundo no tiene ni una sola fábrica.",
+        "short_punchline": "Un tercio de cada lata que compras va directo a financiar autos de carreras y paracaidistas."
+    },
+    {
+        "title_es": "Nintendo: De la Yakuza a Super Mario (El Secreto de 1889)",
+        "title_en": "Nintendo's Secret 1889 Origins: From Yakuza Cards to Global Domination",
+        "entity": "Nintendo",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Fundada en Kioto en 1889 por Fusajiro Yamauchi fabricando barajas artesanales de Hanafuda usadas en los garitos ilegales de juego de la Yakuza. Pasaron por hoteles del amor y taxis antes de que un conserje cambiara el destino de la empresa inventando juguetes electrónicos.",
+        "hook": "Cien años antes de que existiera Super Mario, Nintendo era un negocio clandestino en los callejones de Kioto que proveía cartas de juego a los jefes de la mafia japonesa Yakuza.",
+        "short_hook": "Nintendo se fundó en 1889 para abastecer a la mafia japonesa.",
+        "short_punchline": "De garitos ilegales de juego a controlar la infancia de tres generaciones."
+    },
+    {
+        "title_es": "Porsche: El Pacto Secreto y la Dinastía que Gobierna Volkswagen",
+        "title_en": "Porsche: The Secret Pact, Hitler's Beetle & The Family Ruling Europe",
+        "entity": "Porsche / Familia Piëch",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Ferdinand Porsche diseñó el 'Auto del Pueblo' (Käfer) bajo encargo directo del régimen nazi. Décadas después, en 2008, su nieto Wolfgang Porsche intentó comprar en secreto al gigante Volkswagen mediante opciones financieras, desatando una guerra dinástica que casi quiebra a Alemania.",
+        "hook": "En 2008, un pequeño fabricante de deportivos de lujo llamado Porsche casi compra en secreto a Volkswagen, una empresa diez veces más grande, en la jugada financiera más audaz y peligrosa de la historia del automóvil.",
+        "short_hook": "El día que Porsche intentó comprar al gigante Volkswagen en secreto.",
+        "short_punchline": "Una dinastía familiar que controla los mayores fabricantes de autos de Europa."
+    },
+    {
+        "title_es": "Lego: El Carpintero que Sobrevivió a 3 Incendios para Dominar el Planeta",
+        "title_en": "Lego: How a Bankrupt Danish Carpenter Built the Toy Kingdom",
+        "entity": "Lego / Ole Kirk Christiansen",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Ole Kirk Christiansen perdió su taller en tres incendios catastróficos y vio morir a su esposa en plena Gran Depresión. Se negó a rendirse, cambió la madera por máquinas de inyección de plástico británicas y diseñó el sistema de tubos entrelazados con tolerancia de 0,002 milímetros.",
+        "hook": "Su carpintería se quemó tres veces hasta los cimientos. Sus vecinos le dijeron que estaba loco por fabricar bloques de plástico baratos. Hoy se fabrican más de 100.000 piezas de Lego cada minuto.",
+        "short_hook": "El hombre que vio quemarse su negocio 3 veces y terminó creando Lego.",
+        "short_punchline": "Hay más de 80 bloques de Lego por cada habitante del planeta Tierra."
+    },
+    {
+        "title_es": "Rolex: El Huérfano que Inventó el Lujo y la Fundación Secreta de Ginebra",
+        "title_en": "Rolex: The Orphan Who Invented the Modern Luxury Watch",
+        "entity": "Rolex / Hans Wilsdorf",
+        "category": "Titanes & Innovación",
+        "pillar": "titanes_innovacion",
+        "summary": "Hans Wilsdorf quedó huérfano a los 12 años en Baviera. Inventó el primer reloj de pulsera resistente al agua (Oyster) y cruzó el Canal de la Mancha en la muñeca de Mercedes Gleitze para demostrarlo. Tras la muerte de su esposa, donó el 100% de Rolex a una fundación benéfica secreta que no tiene dueños ni paga dividendos.",
+        "hook": "La marca de lujo más deseada de la Tierra no cotiza en bolsa, no tiene accionistas y no le pertenece a nadie: es propiedad de una fundación privada que dona sus beneficios en secreto.",
+        "short_hook": "Rolex no tiene accionistas y no reparte dividendos a nadie.",
+        "short_punchline": "Un huérfano de 12 años creó un imperio blindado que nadie puede comprar."
+    }
+]
+
+
+
+def _norm_str(s: str) -> str:
+    """Normaliza texto eliminando acentos/diacríticos y espacios sobrantes."""
+    if not s:
+        return ""
+    norm = unicodedata.normalize("NFD", str(s))
+    return "".join(c for c in norm if unicodedata.category(c) != "Mn").lower().strip()
+
+
+def get_all_catalog_topics(category: str = None) -> list[dict]:
+    """Retorna los temas del catálogo maestro, opcionalmente filtrados por categoría.
+    Mapea inteligentemente las consultas del panel web a las ramas estratégicas.
+    """
+    if not category or category.strip().lower() in ("todos", "all", ""):
+        return list(CATALOG_TOPICS)
+
+    cn = _norm_str(category)
+    words = set(re.findall(r"[a-z0-9]+", cn))
+
+    # Identificar pilar objetivo de manera semántica
+    target_pillar = None
+    pillar_slugs = ["guerras_empresariales", "ascenso_caida", "titanes_innovacion", "cotidianos", "true_crime", "dinastias", "adiccion", "geopolitica", "ia_tech"]
+    for ps in pillar_slugs:
+        if ps == cn or ps in cn:
+            target_pillar = ps
+            break
+
+    if not target_pillar:
+        if any(k in cn for k in ("guerra empresarial", "guerras empresariales", "rival", "versus", "vs", "nike", "adidas", "pepsi", "guerras")):
+            target_pillar = "guerras_empresariales"
+        elif any(k in cn for k in ("caida", "ascenso", "fracaso", "blockbuster", "wework", "nokia", "blackberry", "quiebra")):
+            target_pillar = "ascenso_caida"
+        elif any(k in cn for k in ("titan", "innovacion", "tesla", "mcdonald", "zara", "ferrari", "samsung", "tiktok", "airbnb", "bitcoin", "rico")):
+            target_pillar = "titanes_innovacion"
+        elif any(k in cn for k in ("cotidiano", "cerveza", "lentes", "boleto", "ticket", "bombilla", "sabor", "grano", "comida")):
+            target_pillar = "cotidianos"
+        elif any(k in cn for k in ("crime", "fraude", "estafa", "theranos", "wirecard", "enron", "fentanilo", "ftx")):
+            target_pillar = "true_crime"
+        elif any(k in cn for k in ("dinastia", "sombra", "diamante", "sackler", "mckinsey", "blackrock", "nestle", "vitol")):
+            target_pillar = "dinastias"
+        elif any(k in cn for k in ("adiccion", "psicolog", "tinder", "match", "rolex", "apuesta", "azucar", "meta", "instagram")):
+            target_pillar = "adiccion"
+        elif any(k in cn for k in ("geopolitica", "congo", "cobalto", "tsmc", "asml", "estrecho", "malaca", "uranio", "cable")):
+            target_pillar = "geopolitica"
+        elif "ia" in words or any(k in cn for k in ("inteligencia", "artificial", "datacenter", "palantir", "crowdstrike")):
+            target_pillar = "ia_tech"
+
+    if target_pillar:
+        return [t for t in CATALOG_TOPICS if t.get("pillar") == target_pillar]
+
+    results = []
+    for t in CATALOG_TOPICS:
+        # Fallback a coincidencia léxica en categoría, entidad o título
+        t_cat = _norm_str(t.get("category", ""))
+        t_title = _norm_str(t.get("title_es", ""))
+        t_entity = _norm_str(t.get("entity", ""))
+        if cn in t_cat or cn in t_title or cn in t_entity:
+            results.append(t)
+
+    return results
+
+
+
+def get_categories_list() -> list[str]:
+    """Retorna la lista de categorías únicas disponibles."""
+    cats = []
+    for t in CATALOG_TOPICS:
+        c = t["category"]
+        if c not in cats:
+            cats.append(c)
+    return cats

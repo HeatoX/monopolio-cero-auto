@@ -1,0 +1,34 @@
+# --- Secretos (NUNCA subir) ---
+config/.env
+*.env
+!config/.env.example
+
+# --- Salidas pesadas y regenerables ---
+LISTOS_PARA_SUBIR/
+work/
+logs/
+scratch/
+__pycache__/
+*.pyc
+
+# --- Media generada / pruebas ---
+*.mp4
+*.mov
+*.mp3
+*.wav
+*.aac
+*.m4a
+test_*.jpg
+test_*.png
+
+# --- Bases de datos y estado runtime ---
+*.db
+*.db-journal
+brain/*.db
+config/hf_video_state.json
+config/music_history.json
+
+# --- Entornos ---
+.venv/
+venv/
+.antigravity/

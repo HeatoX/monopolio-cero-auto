@@ -1,0 +1,1702 @@
+[
+  {
+    "id": "aftermath_acoustic_requiem",
+    "filename": "aftermath_acoustic_requiem.mp3",
+    "category": "aftermath_reflection",
+    "title": "Aftermath Acoustic Requiem",
+    "relative_path": "aftermath_reflection/aftermath_acoustic_requiem.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\aftermath_reflection\\aftermath_acoustic_requiem.mp3",
+    "duration_sec": 278.07,
+    "duration_formatted": "4:38",
+    "filesize_mb": 10.73,
+    "tags": [
+      "aftermath_reflection",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Consecuencias morales, el costo humano, secuelas y reflexiones éticas"
+  },
+  {
+    "id": "aftermath_piano_contemplativo",
+    "filename": "aftermath_piano_contemplativo.mp3",
+    "category": "aftermath_reflection",
+    "title": "Aftermath Piano Contemplativo",
+    "relative_path": "aftermath_reflection/aftermath_piano_contemplativo.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\aftermath_reflection\\aftermath_piano_contemplativo.mp3",
+    "duration_sec": 1494.07,
+    "duration_formatted": "24:54",
+    "filesize_mb": 45.6,
+    "tags": [
+      "aftermath_reflection",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Consecuencias morales, el costo humano, secuelas y reflexiones éticas"
+  },
+  {
+    "id": "aftermath_serene_view",
+    "filename": "aftermath_serene_view.mp3",
+    "category": "aftermath_reflection",
+    "title": "Aftermath Serene View",
+    "relative_path": "aftermath_reflection/aftermath_serene_view.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\aftermath_reflection\\aftermath_serene_view.mp3",
+    "duration_sec": 113.93,
+    "duration_formatted": "1:53",
+    "filesize_mb": 3.48,
+    "tags": [
+      "aftermath_reflection",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Consecuencias morales, el costo humano, secuelas y reflexiones éticas"
+  },
+  {
+    "id": "clim_epical_drums_02",
+    "filename": "clim_epical_drums_02.mp3",
+    "category": "climax_crisis_fall",
+    "title": "Clim Epical Drums 02",
+    "relative_path": "climax_crisis_fall/clim_epical_drums_02.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\climax_crisis_fall\\clim_epical_drums_02.mp3",
+    "duration_sec": 123.0,
+    "duration_formatted": "2:03",
+    "filesize_mb": 3.76,
+    "tags": [
+      "climax_crisis_fall",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Caída corporativa, redadas, juicios, quiebra y percusión dramática pesada"
+  },
+  {
+    "id": "clim_i_wont_surrender",
+    "filename": "clim_i_wont_surrender.mp3",
+    "category": "climax_crisis_fall",
+    "title": "Clim I Wont Surrender",
+    "relative_path": "climax_crisis_fall/clim_i_wont_surrender.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\climax_crisis_fall\\clim_i_wont_surrender.mp3",
+    "duration_sec": 114.43,
+    "duration_formatted": "1:54",
+    "filesize_mb": 3.86,
+    "tags": [
+      "climax_crisis_fall",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Caída corporativa, redadas, juicios, quiebra y percusión dramática pesada"
+  },
+  {
+    "id": "climax_epic_drums_assault",
+    "filename": "climax_epic_drums_assault.mp3",
+    "category": "climax_crisis_fall",
+    "title": "Climax Epic Drums Assault",
+    "relative_path": "climax_crisis_fall/climax_epic_drums_assault.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\climax_crisis_fall\\climax_epic_drums_assault.mp3",
+    "duration_sec": 102.62,
+    "duration_formatted": "1:42",
+    "filesize_mb": 3.13,
+    "tags": [
+      "climax_crisis_fall",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Caída corporativa, redadas, juicios, quiebra y percusión dramática pesada"
+  },
+  {
+    "id": "climax_epic_drums_heavy",
+    "filename": "climax_epic_drums_heavy.mp3",
+    "category": "climax_crisis_fall",
+    "title": "Climax Epic Drums Heavy",
+    "relative_path": "climax_crisis_fall/climax_epic_drums_heavy.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\climax_crisis_fall\\climax_epic_drums_heavy.mp3",
+    "duration_sec": 183.0,
+    "duration_formatted": "3:03",
+    "filesize_mb": 5.59,
+    "tags": [
+      "climax_crisis_fall",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Caída corporativa, redadas, juicios, quiebra y percusión dramática pesada"
+  },
+  {
+    "id": "climax_epic_drums_march",
+    "filename": "climax_epic_drums_march.mp3",
+    "category": "climax_crisis_fall",
+    "title": "Climax Epic Drums March",
+    "relative_path": "climax_crisis_fall/climax_epic_drums_march.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\climax_crisis_fall\\climax_epic_drums_march.mp3",
+    "duration_sec": 120.96,
+    "duration_formatted": "2:00",
+    "filesize_mb": 3.69,
+    "tags": [
+      "climax_crisis_fall",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Caída corporativa, redadas, juicios, quiebra y percusión dramática pesada"
+  },
+  {
+    "id": "climax_epic_drums_strike",
+    "filename": "climax_epic_drums_strike.mp3",
+    "category": "climax_crisis_fall",
+    "title": "Climax Epic Drums Strike",
+    "relative_path": "climax_crisis_fall/climax_epic_drums_strike.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\climax_crisis_fall\\climax_epic_drums_strike.mp3",
+    "duration_sec": 105.93,
+    "duration_formatted": "1:45",
+    "filesize_mb": 3.24,
+    "tags": [
+      "climax_crisis_fall",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Caída corporativa, redadas, juicios, quiebra y percusión dramática pesada"
+  },
+  {
+    "id": "climax_epic_drums_thunder",
+    "filename": "climax_epic_drums_thunder.mp3",
+    "category": "climax_crisis_fall",
+    "title": "Climax Epic Drums Thunder",
+    "relative_path": "climax_crisis_fall/climax_epic_drums_thunder.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\climax_crisis_fall\\climax_epic_drums_thunder.mp3",
+    "duration_sec": 102.4,
+    "duration_formatted": "1:42",
+    "filesize_mb": 3.13,
+    "tags": [
+      "climax_crisis_fall",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Caída corporativa, redadas, juicios, quiebra y percusión dramática pesada"
+  },
+  {
+    "id": "climax_epic_drums_tribal",
+    "filename": "climax_epic_drums_tribal.mp3",
+    "category": "climax_crisis_fall",
+    "title": "Climax Epic Drums Tribal",
+    "relative_path": "climax_crisis_fall/climax_epic_drums_tribal.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\climax_crisis_fall\\climax_epic_drums_tribal.mp3",
+    "duration_sec": 123.0,
+    "duration_formatted": "2:03",
+    "filesize_mb": 3.76,
+    "tags": [
+      "climax_crisis_fall",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Caída corporativa, redadas, juicios, quiebra y percusión dramática pesada"
+  },
+  {
+    "id": "climax_fatal_blow",
+    "filename": "climax_fatal_blow.mp3",
+    "category": "climax_crisis_fall",
+    "title": "Climax Fatal Blow",
+    "relative_path": "climax_crisis_fall/climax_fatal_blow.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\climax_crisis_fall\\climax_fatal_blow.mp3",
+    "duration_sec": 101.05,
+    "duration_formatted": "1:41",
+    "filesize_mb": 3.09,
+    "tags": [
+      "climax_crisis_fall",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Caída corporativa, redadas, juicios, quiebra y percusión dramática pesada"
+  },
+  {
+    "id": "climax_game_over",
+    "filename": "climax_game_over.mp3",
+    "category": "climax_crisis_fall",
+    "title": "Climax Game Over",
+    "relative_path": "climax_crisis_fall/climax_game_over.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\climax_crisis_fall\\climax_game_over.mp3",
+    "duration_sec": 98.57,
+    "duration_formatted": "1:38",
+    "filesize_mb": 3.01,
+    "tags": [
+      "climax_crisis_fall",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Caída corporativa, redadas, juicios, quiebra y percusión dramática pesada"
+  },
+  {
+    "id": "climax_the_crash",
+    "filename": "climax_the_crash.mp3",
+    "category": "climax_crisis_fall",
+    "title": "Climax The Crash",
+    "relative_path": "climax_crisis_fall/climax_the_crash.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\climax_crisis_fall\\climax_the_crash.mp3",
+    "duration_sec": 103.85,
+    "duration_formatted": "1:43",
+    "filesize_mb": 3.17,
+    "tags": [
+      "climax_crisis_fall",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Caída corporativa, redadas, juicios, quiebra y percusión dramática pesada"
+  },
+  {
+    "id": "climax_vertigo_fall",
+    "filename": "climax_vertigo_fall.mp3",
+    "category": "climax_crisis_fall",
+    "title": "Climax Vertigo Fall",
+    "relative_path": "climax_crisis_fall/climax_vertigo_fall.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\climax_crisis_fall\\climax_vertigo_fall.mp3",
+    "duration_sec": 190.55,
+    "duration_formatted": "3:10",
+    "filesize_mb": 5.82,
+    "tags": [
+      "climax_crisis_fall",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Caída corporativa, redadas, juicios, quiebra y percusión dramática pesada"
+  },
+  {
+    "id": "climax_volatile_reaction",
+    "filename": "climax_volatile_reaction.mp3",
+    "category": "climax_crisis_fall",
+    "title": "Climax Volatile Reaction",
+    "relative_path": "climax_crisis_fall/climax_volatile_reaction.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\climax_crisis_fall\\climax_volatile_reaction.mp3",
+    "duration_sec": 165.36,
+    "duration_formatted": "2:45",
+    "filesize_mb": 5.05,
+    "tags": [
+      "climax_crisis_fall",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Caída corporativa, redadas, juicios, quiebra y percusión dramática pesada"
+  },
+  {
+    "id": "inve_cyberpunk_city_2",
+    "filename": "inve_cyberpunk_city_2.mp3",
+    "category": "investigation_mystery",
+    "title": "Inve Cyberpunk City 2",
+    "relative_path": "investigation_mystery/inve_cyberpunk_city_2.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\inve_cyberpunk_city_2.mp3",
+    "duration_sec": 115.2,
+    "duration_formatted": "1:55",
+    "filesize_mb": 3.52,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "inve_echoes",
+    "filename": "inve_echoes.mp3",
+    "category": "investigation_mystery",
+    "title": "Inve Echoes",
+    "relative_path": "investigation_mystery/inve_echoes.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\inve_echoes.mp3",
+    "duration_sec": 226.3,
+    "duration_formatted": "3:46",
+    "filesize_mb": 8.63,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "inve_fallen_asper",
+    "filename": "inve_fallen_asper.mp3",
+    "category": "investigation_mystery",
+    "title": "Inve Fallen Asper",
+    "relative_path": "investigation_mystery/inve_fallen_asper.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\inve_fallen_asper.mp3",
+    "duration_sec": 294.9,
+    "duration_formatted": "4:54",
+    "filesize_mb": 9.0,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "inve_feedback_dreams",
+    "filename": "inve_feedback_dreams.mp3",
+    "category": "investigation_mystery",
+    "title": "Inve Feedback Dreams",
+    "relative_path": "investigation_mystery/inve_feedback_dreams.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\inve_feedback_dreams.mp3",
+    "duration_sec": 149.31,
+    "duration_formatted": "2:29",
+    "filesize_mb": 4.56,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "inve_focus_on_yourself",
+    "filename": "inve_focus_on_yourself.mp3",
+    "category": "investigation_mystery",
+    "title": "Inve Focus On Yourself",
+    "relative_path": "investigation_mystery/inve_focus_on_yourself.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\inve_focus_on_yourself.mp3",
+    "duration_sec": 285.92,
+    "duration_formatted": "4:45",
+    "filesize_mb": 8.73,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "inve_fragments_of_bangkok",
+    "filename": "inve_fragments_of_bangkok.mp3",
+    "category": "investigation_mystery",
+    "title": "Inve Fragments Of Bangkok",
+    "relative_path": "investigation_mystery/inve_fragments_of_bangkok.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\inve_fragments_of_bangkok.mp3",
+    "duration_sec": 299.77,
+    "duration_formatted": "4:59",
+    "filesize_mb": 9.15,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "inve_shame",
+    "filename": "inve_shame.mp3",
+    "category": "investigation_mystery",
+    "title": "Inve Shame",
+    "relative_path": "investigation_mystery/inve_shame.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\inve_shame.mp3",
+    "duration_sec": 128.0,
+    "duration_formatted": "2:08",
+    "filesize_mb": 3.91,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "inve_slow_rain",
+    "filename": "inve_slow_rain.mp3",
+    "category": "investigation_mystery",
+    "title": "Inve Slow Rain",
+    "relative_path": "investigation_mystery/inve_slow_rain.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\inve_slow_rain.mp3",
+    "duration_sec": 129.22,
+    "duration_formatted": "2:09",
+    "filesize_mb": 3.94,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "inve_tapis",
+    "filename": "inve_tapis.mp3",
+    "category": "investigation_mystery",
+    "title": "Inve Tapis",
+    "relative_path": "investigation_mystery/inve_tapis.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\inve_tapis.mp3",
+    "duration_sec": 163.15,
+    "duration_formatted": "2:43",
+    "filesize_mb": 4.98,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "inve_the_farewell",
+    "filename": "inve_the_farewell.mp3",
+    "category": "investigation_mystery",
+    "title": "Inve The Farewell",
+    "relative_path": "investigation_mystery/inve_the_farewell.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\inve_the_farewell.mp3",
+    "duration_sec": 104.0,
+    "duration_formatted": "1:44",
+    "filesize_mb": 3.18,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "inve_torn_threads",
+    "filename": "inve_torn_threads.mp3",
+    "category": "investigation_mystery",
+    "title": "Inve Torn Threads",
+    "relative_path": "investigation_mystery/inve_torn_threads.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\inve_torn_threads.mp3",
+    "duration_sec": 115.99,
+    "duration_formatted": "1:55",
+    "filesize_mb": 3.54,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "inve_vampires_in_the_city",
+    "filename": "inve_vampires_in_the_city.mp3",
+    "category": "investigation_mystery",
+    "title": "Inve Vampires In The City",
+    "relative_path": "investigation_mystery/inve_vampires_in_the_city.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\inve_vampires_in_the_city.mp3",
+    "duration_sec": 99.56,
+    "duration_formatted": "1:39",
+    "filesize_mb": 3.04,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "inve_vertigo",
+    "filename": "inve_vertigo.mp3",
+    "category": "investigation_mystery",
+    "title": "Inve Vertigo",
+    "relative_path": "investigation_mystery/inve_vertigo.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\inve_vertigo.mp3",
+    "duration_sec": 190.55,
+    "duration_formatted": "3:10",
+    "filesize_mb": 5.82,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "investigation_deep_haze",
+    "filename": "investigation_deep_haze.mp3",
+    "category": "investigation_mystery",
+    "title": "Investigation Deep Haze",
+    "relative_path": "investigation_mystery/investigation_deep_haze.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\investigation_deep_haze.mp3",
+    "duration_sec": 122.07,
+    "duration_formatted": "2:02",
+    "filesize_mb": 4.66,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "investigation_deep_space",
+    "filename": "investigation_deep_space.mp3",
+    "category": "investigation_mystery",
+    "title": "Investigation Deep Space",
+    "relative_path": "investigation_mystery/investigation_deep_space.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\investigation_deep_space.mp3",
+    "duration_sec": 391.26,
+    "duration_formatted": "6:31",
+    "filesize_mb": 11.94,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "investigation_echoes_of_truth",
+    "filename": "investigation_echoes_of_truth.mp3",
+    "category": "investigation_mystery",
+    "title": "Investigation Echoes Of Truth",
+    "relative_path": "investigation_mystery/investigation_echoes_of_truth.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\investigation_echoes_of_truth.mp3",
+    "duration_sec": 226.3,
+    "duration_formatted": "3:46",
+    "filesize_mb": 8.63,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "investigation_fallen_asper",
+    "filename": "investigation_fallen_asper.mp3",
+    "category": "investigation_mystery",
+    "title": "Investigation Fallen Asper",
+    "relative_path": "investigation_mystery/investigation_fallen_asper.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\investigation_fallen_asper.mp3",
+    "duration_sec": 294.9,
+    "duration_formatted": "4:54",
+    "filesize_mb": 9.0,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "investigation_feedback_wire",
+    "filename": "investigation_feedback_wire.mp3",
+    "category": "investigation_mystery",
+    "title": "Investigation Feedback Wire",
+    "relative_path": "investigation_mystery/investigation_feedback_wire.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\investigation_feedback_wire.mp3",
+    "duration_sec": 149.31,
+    "duration_formatted": "2:29",
+    "filesize_mb": 4.56,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "investigation_forensic_audit",
+    "filename": "investigation_forensic_audit.mp3",
+    "category": "investigation_mystery",
+    "title": "Investigation Forensic Audit",
+    "relative_path": "investigation_mystery/investigation_forensic_audit.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\investigation_forensic_audit.mp3",
+    "duration_sec": 163.15,
+    "duration_formatted": "2:43",
+    "filesize_mb": 4.98,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "investigation_hidden_vault",
+    "filename": "investigation_hidden_vault.mp3",
+    "category": "investigation_mystery",
+    "title": "Investigation Hidden Vault",
+    "relative_path": "investigation_mystery/investigation_hidden_vault.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\investigation_hidden_vault.mp3",
+    "duration_sec": 104.05,
+    "duration_formatted": "1:44",
+    "filesize_mb": 3.18,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "investigation_quiet_secrets",
+    "filename": "investigation_quiet_secrets.mp3",
+    "category": "investigation_mystery",
+    "title": "Investigation Quiet Secrets",
+    "relative_path": "investigation_mystery/investigation_quiet_secrets.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\investigation_quiet_secrets.mp3",
+    "duration_sec": 113.21,
+    "duration_formatted": "1:53",
+    "filesize_mb": 3.46,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "investigation_relent",
+    "filename": "investigation_relent.mp3",
+    "category": "investigation_mystery",
+    "title": "Investigation Relent",
+    "relative_path": "investigation_mystery/investigation_relent.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\investigation_relent.mp3",
+    "duration_sec": 175.28,
+    "duration_formatted": "2:55",
+    "filesize_mb": 6.69,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "investigation_vast_depths",
+    "filename": "investigation_vast_depths.mp3",
+    "category": "investigation_mystery",
+    "title": "Investigation Vast Depths",
+    "relative_path": "investigation_mystery/investigation_vast_depths.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\investigation_vast_depths.mp3",
+    "duration_sec": 229.82,
+    "duration_formatted": "3:49",
+    "filesize_mb": 7.02,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "investigation_voxscape_drone",
+    "filename": "investigation_voxscape_drone.mp3",
+    "category": "investigation_mystery",
+    "title": "Investigation Voxscape Drone",
+    "relative_path": "investigation_mystery/investigation_voxscape_drone.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\investigation_mystery\\investigation_voxscape_drone.mp3",
+    "duration_sec": 299.47,
+    "duration_formatted": "4:59",
+    "filesize_mb": 9.14,
+    "tags": [
+      "investigation_mystery",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Investigación forense, pistas ocultas, expedientes judiciales y secretos de Estado"
+  },
+  {
+    "id": "power_billion_dollar_dream",
+    "filename": "power_billion_dollar_dream.mp3",
+    "category": "power_rise_luxury",
+    "title": "Power Billion Dollar Dream",
+    "relative_path": "power_rise_luxury/power_billion_dollar_dream.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\power_rise_luxury\\power_billion_dollar_dream.mp3",
+    "duration_sec": 110.38,
+    "duration_formatted": "1:50",
+    "filesize_mb": 3.37,
+    "tags": [
+      "power_rise_luxury",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Dinastías empresariales, monopolios implacables, adquisiciones y riqueza extrema"
+  },
+  {
+    "id": "power_conquering_markets",
+    "filename": "power_conquering_markets.mp3",
+    "category": "power_rise_luxury",
+    "title": "Power Conquering Markets",
+    "relative_path": "power_rise_luxury/power_conquering_markets.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\power_rise_luxury\\power_conquering_markets.mp3",
+    "duration_sec": 206.54,
+    "duration_formatted": "3:26",
+    "filesize_mb": 6.31,
+    "tags": [
+      "power_rise_luxury",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Dinastías empresariales, monopolios implacables, adquisiciones y riqueza extrema"
+  },
+  {
+    "id": "power_corporate_titan",
+    "filename": "power_corporate_titan.mp3",
+    "category": "power_rise_luxury",
+    "title": "Power Corporate Titan",
+    "relative_path": "power_rise_luxury/power_corporate_titan.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\power_rise_luxury\\power_corporate_titan.mp3",
+    "duration_sec": 95.11,
+    "duration_formatted": "1:35",
+    "filesize_mb": 2.9,
+    "tags": [
+      "power_rise_luxury",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Dinastías empresariales, monopolios implacables, adquisiciones y riqueza extrema"
+  },
+  {
+    "id": "power_dark_empire",
+    "filename": "power_dark_empire.mp3",
+    "category": "power_rise_luxury",
+    "title": "Power Dark Empire",
+    "relative_path": "power_rise_luxury/power_dark_empire.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\power_rise_luxury\\power_dark_empire.mp3",
+    "duration_sec": 175.28,
+    "duration_formatted": "2:55",
+    "filesize_mb": 6.69,
+    "tags": [
+      "power_rise_luxury",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Dinastías empresariales, monopolios implacables, adquisiciones y riqueza extrema"
+  },
+  {
+    "id": "power_driving_ambition",
+    "filename": "power_driving_ambition.mp3",
+    "category": "power_rise_luxury",
+    "title": "Power Driving Ambition",
+    "relative_path": "power_rise_luxury/power_driving_ambition.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\power_rise_luxury\\power_driving_ambition.mp3",
+    "duration_sec": 102.15,
+    "duration_formatted": "1:42",
+    "filesize_mb": 3.12,
+    "tags": [
+      "power_rise_luxury",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Dinastías empresariales, monopolios implacables, adquisiciones y riqueza extrema"
+  },
+  {
+    "id": "power_fuerza_epica",
+    "filename": "power_fuerza_epica.mp3",
+    "category": "power_rise_luxury",
+    "title": "Power Fuerza Epica",
+    "relative_path": "power_rise_luxury/power_fuerza_epica.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\power_rise_luxury\\power_fuerza_epica.mp3",
+    "duration_sec": 111.84,
+    "duration_formatted": "1:51",
+    "filesize_mb": 4.36,
+    "tags": [
+      "power_rise_luxury",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Dinastías empresariales, monopolios implacables, adquisiciones y riqueza extrema"
+  },
+  {
+    "id": "power_heroic_age",
+    "filename": "power_heroic_age.mp3",
+    "category": "power_rise_luxury",
+    "title": "Power Heroic Age",
+    "relative_path": "power_rise_luxury/power_heroic_age.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\power_rise_luxury\\power_heroic_age.mp3",
+    "duration_sec": 97.46,
+    "duration_formatted": "1:37",
+    "filesize_mb": 3.72,
+    "tags": [
+      "power_rise_luxury",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Dinastías empresariales, monopolios implacables, adquisiciones y riqueza extrema"
+  },
+  {
+    "id": "power_ley_del_poder",
+    "filename": "power_ley_del_poder.mp3",
+    "category": "power_rise_luxury",
+    "title": "Power Ley Del Poder",
+    "relative_path": "power_rise_luxury/power_ley_del_poder.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\power_rise_luxury\\power_ley_del_poder.mp3",
+    "duration_sec": 56.76,
+    "duration_formatted": "0:56",
+    "filesize_mb": 2.26,
+    "tags": [
+      "power_rise_luxury",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Dinastías empresariales, monopolios implacables, adquisiciones y riqueza extrema"
+  },
+  {
+    "id": "power_new_dynasty",
+    "filename": "power_new_dynasty.mp3",
+    "category": "power_rise_luxury",
+    "title": "Power New Dynasty",
+    "relative_path": "power_rise_luxury/power_new_dynasty.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\power_rise_luxury\\power_new_dynasty.mp3",
+    "duration_sec": 99.37,
+    "duration_formatted": "1:39",
+    "filesize_mb": 3.04,
+    "tags": [
+      "power_rise_luxury",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Dinastías empresariales, monopolios implacables, adquisiciones y riqueza extrema"
+  },
+  {
+    "id": "power_ruthless_growth",
+    "filename": "power_ruthless_growth.mp3",
+    "category": "power_rise_luxury",
+    "title": "Power Ruthless Growth",
+    "relative_path": "power_rise_luxury/power_ruthless_growth.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\power_rise_luxury\\power_ruthless_growth.mp3",
+    "duration_sec": 109.8,
+    "duration_formatted": "1:49",
+    "filesize_mb": 3.35,
+    "tags": [
+      "power_rise_luxury",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Dinastías empresariales, monopolios implacables, adquisiciones y riqueza extrema"
+  },
+  {
+    "id": "power_the_rise",
+    "filename": "power_the_rise.mp3",
+    "category": "power_rise_luxury",
+    "title": "Power The Rise",
+    "relative_path": "power_rise_luxury/power_the_rise.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\power_rise_luxury\\power_the_rise.mp3",
+    "duration_sec": 108.17,
+    "duration_formatted": "1:48",
+    "filesize_mb": 3.3,
+    "tags": [
+      "power_rise_luxury",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Dinastías empresariales, monopolios implacables, adquisiciones y riqueza extrema"
+  },
+  {
+    "id": "short_digital_clouds_pulse",
+    "filename": "short_digital_clouds_pulse.mp3",
+    "category": "shorts_dynamic",
+    "title": "Short Digital Clouds Pulse",
+    "relative_path": "shorts_dynamic/short_digital_clouds_pulse.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\shorts_dynamic\\short_digital_clouds_pulse.mp3",
+    "duration_sec": 101.02,
+    "duration_formatted": "1:41",
+    "filesize_mb": 3.08,
+    "tags": [
+      "shorts_dynamic",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Impacto cinematográfico condensado y de alta retención para formato vertical"
+  },
+  {
+    "id": "short_drums_assault",
+    "filename": "short_drums_assault.mp3",
+    "category": "shorts_dynamic",
+    "title": "Short Drums Assault",
+    "relative_path": "shorts_dynamic/short_drums_assault.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\shorts_dynamic\\short_drums_assault.mp3",
+    "duration_sec": 102.62,
+    "duration_formatted": "1:42",
+    "filesize_mb": 3.13,
+    "tags": [
+      "shorts_dynamic",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Impacto cinematográfico condensado y de alta retención para formato vertical"
+  },
+  {
+    "id": "short_drums_strike",
+    "filename": "short_drums_strike.mp3",
+    "category": "shorts_dynamic",
+    "title": "Short Drums Strike",
+    "relative_path": "shorts_dynamic/short_drums_strike.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\shorts_dynamic\\short_drums_strike.mp3",
+    "duration_sec": 105.93,
+    "duration_formatted": "1:45",
+    "filesize_mb": 3.24,
+    "tags": [
+      "shorts_dynamic",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Impacto cinematográfico condensado y de alta retención para formato vertical"
+  },
+  {
+    "id": "short_fright_night_hook",
+    "filename": "short_fright_night_hook.mp3",
+    "category": "shorts_dynamic",
+    "title": "Short Fright Night Hook",
+    "relative_path": "shorts_dynamic/short_fright_night_hook.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\shorts_dynamic\\short_fright_night_hook.mp3",
+    "duration_sec": 101.29,
+    "duration_formatted": "1:41",
+    "filesize_mb": 3.09,
+    "tags": [
+      "shorts_dynamic",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Impacto cinematográfico condensado y de alta retención para formato vertical"
+  },
+  {
+    "id": "short_heroic_rise",
+    "filename": "short_heroic_rise.mp3",
+    "category": "shorts_dynamic",
+    "title": "Short Heroic Rise",
+    "relative_path": "shorts_dynamic/short_heroic_rise.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\shorts_dynamic\\short_heroic_rise.mp3",
+    "duration_sec": 97.46,
+    "duration_formatted": "1:37",
+    "filesize_mb": 3.72,
+    "tags": [
+      "shorts_dynamic",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Impacto cinematográfico condensado y de alta retención para formato vertical"
+  },
+  {
+    "id": "short_tech_cyberpunk",
+    "filename": "short_tech_cyberpunk.mp3",
+    "category": "shorts_dynamic",
+    "title": "Short Tech Cyberpunk",
+    "relative_path": "shorts_dynamic/short_tech_cyberpunk.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\shorts_dynamic\\short_tech_cyberpunk.mp3",
+    "duration_sec": 99.74,
+    "duration_formatted": "1:39",
+    "filesize_mb": 3.04,
+    "tags": [
+      "shorts_dynamic",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Impacto cinematográfico condensado y de alta retención para formato vertical"
+  },
+  {
+    "id": "short_torn_threads_noir",
+    "filename": "short_torn_threads_noir.mp3",
+    "category": "shorts_dynamic",
+    "title": "Short Torn Threads Noir",
+    "relative_path": "shorts_dynamic/short_torn_threads_noir.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\shorts_dynamic\\short_torn_threads_noir.mp3",
+    "duration_sec": 115.99,
+    "duration_formatted": "1:55",
+    "filesize_mb": 3.54,
+    "tags": [
+      "shorts_dynamic",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Impacto cinematográfico condensado y de alta retención para formato vertical"
+  },
+  {
+    "id": "tech_algorithmic_focus",
+    "filename": "tech_algorithmic_focus.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Algorithmic Focus",
+    "relative_path": "tech_cyber_power/tech_algorithmic_focus.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_algorithmic_focus.mp3",
+    "duration_sec": 285.92,
+    "duration_formatted": "4:45",
+    "filesize_mb": 8.73,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_autofahren_grid",
+    "filename": "tech_autofahren_grid.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Autofahren Grid",
+    "relative_path": "tech_cyber_power/tech_autofahren_grid.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_autofahren_grid.mp3",
+    "duration_sec": 284.06,
+    "duration_formatted": "4:44",
+    "filesize_mb": 8.67,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_crypto_ambient",
+    "filename": "tech_crypto_ambient.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Crypto Ambient",
+    "relative_path": "tech_cyber_power/tech_crypto_ambient.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_crypto_ambient.mp3",
+    "duration_sec": 204.07,
+    "duration_formatted": "3:24",
+    "filesize_mb": 6.23,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_cyber_haze",
+    "filename": "tech_cyber_haze.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Cyber Haze",
+    "relative_path": "tech_cyber_power/tech_cyber_haze.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_cyber_haze.mp3",
+    "duration_sec": 127.22,
+    "duration_formatted": "2:07",
+    "filesize_mb": 3.88,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_cyberpunk_city",
+    "filename": "tech_cyberpunk_city.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Cyberpunk City",
+    "relative_path": "tech_cyber_power/tech_cyberpunk_city.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_cyberpunk_city.mp3",
+    "duration_sec": 99.74,
+    "duration_formatted": "1:39",
+    "filesize_mb": 3.04,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_digital_clouds",
+    "filename": "tech_digital_clouds.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Digital Clouds",
+    "relative_path": "tech_cyber_power/tech_digital_clouds.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_digital_clouds.mp3",
+    "duration_sec": 101.02,
+    "duration_formatted": "1:41",
+    "filesize_mb": 3.08,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_digital_depths",
+    "filename": "tech_digital_depths.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Digital Depths",
+    "relative_path": "tech_cyber_power/tech_digital_depths.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_digital_depths.mp3",
+    "duration_sec": 299.77,
+    "duration_formatted": "4:59",
+    "filesize_mb": 9.15,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_focus_on_yourself",
+    "filename": "tech_focus_on_yourself.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Focus On Yourself",
+    "relative_path": "tech_cyber_power/tech_focus_on_yourself.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_focus_on_yourself.mp3",
+    "duration_sec": 285.92,
+    "duration_formatted": "4:45",
+    "filesize_mb": 8.73,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_hazy_after_hours",
+    "filename": "tech_hazy_after_hours.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Hazy After Hours",
+    "relative_path": "tech_cyber_power/tech_hazy_after_hours.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_hazy_after_hours.mp3",
+    "duration_sec": 127.22,
+    "duration_formatted": "2:07",
+    "filesize_mb": 3.88,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_opalescent",
+    "filename": "tech_opalescent.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Opalescent",
+    "relative_path": "tech_cyber_power/tech_opalescent.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_opalescent.mp3",
+    "duration_sec": 284.08,
+    "duration_formatted": "4:44",
+    "filesize_mb": 8.67,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_opalescent_future",
+    "filename": "tech_opalescent_future.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Opalescent Future",
+    "relative_path": "tech_cyber_power/tech_opalescent_future.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_opalescent_future.mp3",
+    "duration_sec": 284.08,
+    "duration_formatted": "4:44",
+    "filesize_mb": 8.67,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_rest_now",
+    "filename": "tech_rest_now.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Rest Now",
+    "relative_path": "tech_cyber_power/tech_rest_now.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_rest_now.mp3",
+    "duration_sec": 299.77,
+    "duration_formatted": "4:59",
+    "filesize_mb": 9.15,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_slow_rain",
+    "filename": "tech_slow_rain.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Slow Rain",
+    "relative_path": "tech_cyber_power/tech_slow_rain.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_slow_rain.mp3",
+    "duration_sec": 129.22,
+    "duration_formatted": "2:09",
+    "filesize_mb": 3.94,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_sonor_2",
+    "filename": "tech_sonor_2.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Sonor 2",
+    "relative_path": "tech_cyber_power/tech_sonor_2.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_sonor_2.mp3",
+    "duration_sec": 261.92,
+    "duration_formatted": "4:21",
+    "filesize_mb": 8.0,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_sonor_precision",
+    "filename": "tech_sonor_precision.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Sonor Precision",
+    "relative_path": "tech_cyber_power/tech_sonor_precision.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_sonor_precision.mp3",
+    "duration_sec": 261.92,
+    "duration_formatted": "4:21",
+    "filesize_mb": 8.0,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tech_spiritual_moment",
+    "filename": "tech_spiritual_moment.mp3",
+    "category": "tech_cyber_power",
+    "title": "Tech Spiritual Moment",
+    "relative_path": "tech_cyber_power/tech_spiritual_moment.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tech_cyber_power\\tech_spiritual_moment.mp3",
+    "duration_sec": 118.81,
+    "duration_formatted": "1:58",
+    "filesize_mb": 3.63,
+    "tags": [
+      "tech_cyber_power",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Poder tecnológico, centros de datos, microchips, silicio y energía fría"
+  },
+  {
+    "id": "tens_cyberpunk_city",
+    "filename": "tens_cyberpunk_city.mp3",
+    "category": "tension_suspense",
+    "title": "Tens Cyberpunk City",
+    "relative_path": "tension_suspense/tens_cyberpunk_city.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tens_cyberpunk_city.mp3",
+    "duration_sec": 99.74,
+    "duration_formatted": "1:39",
+    "filesize_mb": 3.04,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tens_delirium",
+    "filename": "tens_delirium.mp3",
+    "category": "tension_suspense",
+    "title": "Tens Delirium",
+    "relative_path": "tension_suspense/tens_delirium.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tens_delirium.mp3",
+    "duration_sec": 289.62,
+    "duration_formatted": "4:49",
+    "filesize_mb": 8.84,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tens_echoes",
+    "filename": "tens_echoes.mp3",
+    "category": "tension_suspense",
+    "title": "Tens Echoes",
+    "relative_path": "tension_suspense/tens_echoes.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tens_echoes.mp3",
+    "duration_sec": 226.3,
+    "duration_formatted": "3:46",
+    "filesize_mb": 8.63,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tens_epical_drums_01",
+    "filename": "tens_epical_drums_01.mp3",
+    "category": "tension_suspense",
+    "title": "Tens Epical Drums 01",
+    "relative_path": "tension_suspense/tens_epical_drums_01.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tens_epical_drums_01.mp3",
+    "duration_sec": 105.93,
+    "duration_formatted": "1:45",
+    "filesize_mb": 3.24,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tens_epical_drums_06",
+    "filename": "tens_epical_drums_06.mp3",
+    "category": "tension_suspense",
+    "title": "Tens Epical Drums 06",
+    "relative_path": "tension_suspense/tens_epical_drums_06.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tens_epical_drums_06.mp3",
+    "duration_sec": 102.62,
+    "duration_formatted": "1:42",
+    "filesize_mb": 3.13,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tens_fallen_asper",
+    "filename": "tens_fallen_asper.mp3",
+    "category": "tension_suspense",
+    "title": "Tens Fallen Asper",
+    "relative_path": "tension_suspense/tens_fallen_asper.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tens_fallen_asper.mp3",
+    "duration_sec": 294.9,
+    "duration_formatted": "4:54",
+    "filesize_mb": 9.0,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tens_fragments_of_bangkok",
+    "filename": "tens_fragments_of_bangkok.mp3",
+    "category": "tension_suspense",
+    "title": "Tens Fragments Of Bangkok",
+    "relative_path": "tension_suspense/tens_fragments_of_bangkok.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tens_fragments_of_bangkok.mp3",
+    "duration_sec": 299.77,
+    "duration_formatted": "4:59",
+    "filesize_mb": 9.15,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tens_fright_night",
+    "filename": "tens_fright_night.mp3",
+    "category": "tension_suspense",
+    "title": "Tens Fright Night",
+    "relative_path": "tension_suspense/tens_fright_night.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tens_fright_night.mp3",
+    "duration_sec": 101.29,
+    "duration_formatted": "1:41",
+    "filesize_mb": 3.09,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tens_i_wont_surrender",
+    "filename": "tens_i_wont_surrender.mp3",
+    "category": "tension_suspense",
+    "title": "Tens I Wont Surrender",
+    "relative_path": "tension_suspense/tens_i_wont_surrender.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tens_i_wont_surrender.mp3",
+    "duration_sec": 114.43,
+    "duration_formatted": "1:54",
+    "filesize_mb": 3.86,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tens_piano_horror",
+    "filename": "tens_piano_horror.mp3",
+    "category": "tension_suspense",
+    "title": "Tens Piano Horror",
+    "relative_path": "tension_suspense/tens_piano_horror.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tens_piano_horror.mp3",
+    "duration_sec": 113.0,
+    "duration_formatted": "1:53",
+    "filesize_mb": 3.45,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tens_selpan",
+    "filename": "tens_selpan.mp3",
+    "category": "tension_suspense",
+    "title": "Tens Selpan",
+    "relative_path": "tension_suspense/tens_selpan.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tens_selpan.mp3",
+    "duration_sec": 193.62,
+    "duration_formatted": "3:13",
+    "filesize_mb": 5.91,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tens_vampires_in_the_city",
+    "filename": "tens_vampires_in_the_city.mp3",
+    "category": "tension_suspense",
+    "title": "Tens Vampires In The City",
+    "relative_path": "tension_suspense/tens_vampires_in_the_city.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tens_vampires_in_the_city.mp3",
+    "duration_sec": 99.56,
+    "duration_formatted": "1:39",
+    "filesize_mb": 3.04,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tens_vertigo",
+    "filename": "tens_vertigo.mp3",
+    "category": "tension_suspense",
+    "title": "Tens Vertigo",
+    "relative_path": "tension_suspense/tens_vertigo.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tens_vertigo.mp3",
+    "duration_sec": 190.55,
+    "duration_formatted": "3:10",
+    "filesize_mb": 5.82,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tension_conspiracy_dossier",
+    "filename": "tension_conspiracy_dossier.mp3",
+    "category": "tension_suspense",
+    "title": "Tension Conspiracy Dossier",
+    "relative_path": "tension_suspense/tension_conspiracy_dossier.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tension_conspiracy_dossier.mp3",
+    "duration_sec": 299.77,
+    "duration_formatted": "4:59",
+    "filesize_mb": 9.15,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tension_dark_pulse",
+    "filename": "tension_dark_pulse.mp3",
+    "category": "tension_suspense",
+    "title": "Tension Dark Pulse",
+    "relative_path": "tension_suspense/tension_dark_pulse.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tension_dark_pulse.mp3",
+    "duration_sec": 193.62,
+    "duration_formatted": "3:13",
+    "filesize_mb": 5.91,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tension_deep_shadows",
+    "filename": "tension_deep_shadows.mp3",
+    "category": "tension_suspense",
+    "title": "Tension Deep Shadows",
+    "relative_path": "tension_suspense/tension_deep_shadows.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tension_deep_shadows.mp3",
+    "duration_sec": 295.69,
+    "duration_formatted": "4:55",
+    "filesize_mb": 9.03,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tension_delirium_noir",
+    "filename": "tension_delirium_noir.mp3",
+    "category": "tension_suspense",
+    "title": "Tension Delirium Noir",
+    "relative_path": "tension_suspense/tension_delirium_noir.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tension_delirium_noir.mp3",
+    "duration_sec": 289.62,
+    "duration_formatted": "4:49",
+    "filesize_mb": 8.84,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tension_fright_night",
+    "filename": "tension_fright_night.mp3",
+    "category": "tension_suspense",
+    "title": "Tension Fright Night",
+    "relative_path": "tension_suspense/tension_fright_night.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tension_fright_night.mp3",
+    "duration_sec": 101.29,
+    "duration_formatted": "1:41",
+    "filesize_mb": 3.09,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tension_night_stalker",
+    "filename": "tension_night_stalker.mp3",
+    "category": "tension_suspense",
+    "title": "Tension Night Stalker",
+    "relative_path": "tension_suspense/tension_night_stalker.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tension_night_stalker.mp3",
+    "duration_sec": 99.56,
+    "duration_formatted": "1:39",
+    "filesize_mb": 3.04,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tension_noir_drone",
+    "filename": "tension_noir_drone.mp3",
+    "category": "tension_suspense",
+    "title": "Tension Noir Drone",
+    "relative_path": "tension_suspense/tension_noir_drone.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tension_noir_drone.mp3",
+    "duration_sec": 180.0,
+    "duration_formatted": "3:00",
+    "filesize_mb": 4.12,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tension_ossuary_resolve",
+    "filename": "tension_ossuary_resolve.mp3",
+    "category": "tension_suspense",
+    "title": "Tension Ossuary Resolve",
+    "relative_path": "tension_suspense/tension_ossuary_resolve.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tension_ossuary_resolve.mp3",
+    "duration_sec": 258.06,
+    "duration_formatted": "4:18",
+    "filesize_mb": 7.88,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tension_ossuary_words",
+    "filename": "tension_ossuary_words.mp3",
+    "category": "tension_suspense",
+    "title": "Tension Ossuary Words",
+    "relative_path": "tension_suspense/tension_ossuary_words.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tension_ossuary_words.mp3",
+    "duration_sec": 236.83,
+    "duration_formatted": "3:56",
+    "filesize_mb": 7.23,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tension_piano_horror",
+    "filename": "tension_piano_horror.mp3",
+    "category": "tension_suspense",
+    "title": "Tension Piano Horror",
+    "relative_path": "tension_suspense/tension_piano_horror.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tension_piano_horror.mp3",
+    "duration_sec": 113.0,
+    "duration_formatted": "1:53",
+    "filesize_mb": 3.45,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tension_silent_descent",
+    "filename": "tension_silent_descent.mp3",
+    "category": "tension_suspense",
+    "title": "Tension Silent Descent",
+    "relative_path": "tension_suspense/tension_silent_descent.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tension_silent_descent.mp3",
+    "duration_sec": 160.38,
+    "duration_formatted": "2:40",
+    "filesize_mb": 4.9,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tension_sub_drone",
+    "filename": "tension_sub_drone.mp3",
+    "category": "tension_suspense",
+    "title": "Tension Sub Drone",
+    "relative_path": "tension_suspense/tension_sub_drone.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tension_sub_drone.mp3",
+    "duration_sec": 212.08,
+    "duration_formatted": "3:32",
+    "filesize_mb": 6.47,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  },
+  {
+    "id": "tension_torn_threads",
+    "filename": "tension_torn_threads.mp3",
+    "category": "tension_suspense",
+    "title": "Tension Torn Threads",
+    "relative_path": "tension_suspense/tension_torn_threads.mp3",
+    "full_path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\assets\\music_library\\tension_suspense\\tension_torn_threads.mp3",
+    "duration_sec": 115.99,
+    "duration_formatted": "1:55",
+    "filesize_mb": 3.54,
+    "tags": [
+      "tension_suspense",
+      "cinematic",
+      "documentary"
+    ],
+    "description": "Tensión psicológica, sub-graves opresivos, peligro inminente y conspiraciones"
+  }
+]

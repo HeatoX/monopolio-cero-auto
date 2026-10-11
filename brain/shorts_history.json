@@ -1,0 +1,119 @@
+[
+  {
+    "topic_es": "El Cártel de la Cerveza: El Conglomerado que Controla lo que Bebes",
+    "topic_en": "The Beer Cartel: The Giant That Controls What You Drink",
+    "entity": "AB InBev",
+    "category": "Monopolios Cotidianos",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-10-06 19:50:16"
+  },
+  {
+    "topic_es": "Theranos y Elizabeth Holmes: La Mayor Estafa de Silicon Valley",
+    "topic_en": "Theranos & Elizabeth Holmes: Silicon Valley's Greatest Fraud",
+    "entity": "Theranos",
+    "category": "True Crime & Fraudes Corporativos",
+    "slug": "",
+    "day": "Martes",
+    "completed_at": "2026-10-06 19:59:31"
+  },
+  {
+    "topic_es": "El Monopolio del Amor: Por Qué Match Group Quiere que Sigas Soltero",
+    "topic_en": "The Love Monopoly: Why Match Group Keeps You Single",
+    "entity": "Match Group (Tinder, Hinge, OkCupid)",
+    "category": "Guerra Psicológica & Adicción",
+    "slug": "",
+    "day": "Jueves",
+    "completed_at": "2026-10-06 20:07:24"
+  },
+  {
+    "topic_es": "La Maldición del Cobalto: La Guerra Sucia en las Minas del Congo",
+    "topic_en": "The Cobalt Curse: The Dirty War in Congolese Mines",
+    "entity": "Minas de Cobalto del Congo / Glencore",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "",
+    "day": "Viernes",
+    "completed_at": "2026-10-06 20:15:15"
+  },
+  {
+    "topic_es": "Nvidia: El Cártel de los Microchips de Inteligencia Artificial",
+    "topic_en": "Nvidia: The Microchip Cartel That Controls AI",
+    "entity": "Nvidia",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "",
+    "day": "Sábado",
+    "completed_at": "2026-10-06 20:22:33"
+  },
+  {
+    "topic_es": "Por Qué Rolex Destruye sus Relojes sin Vender",
+    "topic_en": "Why Rolex Destroys Its Own Brand New Watches",
+    "entity": "Rolex Foundation",
+    "category": "Misterios Corporativos & Obsolescencia",
+    "slug": "",
+    "day": "Domingo",
+    "completed_at": "2026-10-06 20:28:52"
+  },
+  {
+    "topic_es": "El Monopolio de la Vista: Por Qué Luxottica Cobra un 1.000% Más por tus Lentes",
+    "topic_en": "The Eye Monopoly: Why Luxottica Overcharges 1,000% for Eyeglasses",
+    "entity": "Luxottica",
+    "category": "Monopolios Cotidianos",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-10-06 22:04:25"
+  },
+  {
+    "topic_es": "Wirecard: El Monstruo Financiero que Engañó a Alemania y a los Espías",
+    "topic_en": "Wirecard: The German Financial Fraud and the Fugitive COO",
+    "entity": "Wirecard",
+    "category": "True Crime & Fraudes Corporativos",
+    "slug": "",
+    "day": "Martes",
+    "completed_at": "2026-10-06 22:17:22"
+  },
+  {
+    "topic_es": "De Beers y la Gran Mentira de los Diamantes",
+    "topic_en": "De Beers and the Great Diamond Illusion",
+    "entity": "De Beers Cartel",
+    "category": "Poder en la Sombra & Dinastías",
+    "slug": "",
+    "day": "Miércoles",
+    "completed_at": "2026-10-06 22:26:30"
+  },
+  {
+    "topic_es": "Casinos Online y Apuestas: La Trampa de Dopamina en el Teléfono",
+    "topic_en": "Online Gambling & Sports Betting: The Brain Hijack",
+    "entity": "Bet365 / Flutter Entertainment",
+    "category": "Guerra Psicológica & Adicción",
+    "slug": "",
+    "day": "Jueves",
+    "completed_at": "2026-10-06 22:35:04"
+  },
+  {
+    "topic_es": "TSMC: La Isla de Silicio que Puede Detener la Civilización",
+    "topic_en": "TSMC: The Silicon Island That Could Freeze Civilization",
+    "entity": "TSMC",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "",
+    "day": "Viernes",
+    "completed_at": "2026-10-06 22:42:38"
+  },
+  {
+    "topic_es": "La Sed Secreta de la IA: Los Servidores que Secan los Ríos",
+    "topic_en": "The Hidden Thirst of AI: Data Centers Draining Power & Water",
+    "entity": "Centros de Datos de IA",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "",
+    "day": "Sábado",
+    "completed_at": "2026-10-06 22:50:51"
+  },
+  {
+    "topic_es": "Ticketmaster y Live Nation: La Mafia Legal de la Música en Vivo",
+    "topic_en": "Ticketmaster and Live Nation: The Live Music Cartel",
+    "entity": "Ticketmaster / Live Nation",
+    "category": "Misterios Corporativos & Obsolescencia",
+    "slug": "",
+    "day": "Domingo",
+    "completed_at": "2026-10-06 22:59:09"
+  }
+]

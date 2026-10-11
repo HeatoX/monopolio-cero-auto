@@ -1,0 +1,59 @@
+# ==============================================================================
+# BIBLIA DE ESTILO CINEMATOGRÁFICO — MONOPOLIO CERO / MONOPOLY ZERO
+# Nivel de referencia: Documentales A24 / Netflix / David Fincher / Christopher Nolan
+# ==============================================================================
+
+aesthetic:
+  genre: "Financial True Crime / Corporate Noir Thriller"
+  aspect_ratio: "2.39:1 Anamorphic (Letterbox en master 16:9)"
+  target_resolution: "1920x1080 @ 24.0 fps"
+  film_look:
+    shutter_angle: 180           # movimiento natural 1/48s
+    film_grain: "35mm fine grain Kodak 5219 (sutil, da textura orgánica, mata lo sintético de la IA)"
+    vignette: "Suave, oscura en bordes (-0.25)"
+    chromatic_aberration: "Micro-dispersión en bordes (0.001) para emular lentes anamórficos reales"
+
+color_grade:
+  palette_name: "Obsidian & Gold Noir"
+  blacks: "Profundos, aplastados con leve tinte cian/frío (#0A0E14)"
+  midtones: "Desaturados (-15%), contraste agresivo en curvas en S"
+  highlights: "Dorado cálido cepillado (#E5B842) y ámbar (#C88A2C) reservados para poder y dinero"
+  accents: "Rojo carmesí de alerta (#B31B1B) solo para caídas, fraudes, arrestos y pérdidas"
+
+forbidden_visual_cliches: # PROHIBIDO en prompts (evita el "slop" de IA genérica)
+  - "Gente sonriendo en oficinas iluminadas con luz blanca"
+  - "Gráficos de barras 3D flotando en el aire estilo corporativo genérico"
+  - "Rascacielos azules genéricos con cielo soleado de banco de stock"
+  - "Monedas de oro gigantes flotando"
+  - "Personas con manos deformadas o caras simétricas plásticas"
+  - "Iluminación plana de estudio"
+
+prompt_master_dna: |
+  Cinematic documentary still, 35mm anamorphic lens, Panavision, Kodak Vision3 film stock.
+  Direction by David Fincher, cinematography by Roger Deakins.
+  Dramatic low-key chiaroscuro lighting, deep shadows, volumetric smoke, wet atmospheric textures.
+  Color palette: deep obsidian, cold cyan shadows, muted tones with targeted brushed gold highlights.
+  Realistic textures, dust motes in volumetric light rays, hyper-detailed, photorealistic, 8k, award-winning cinematography. No text, no cartoon, no CGI render look.
+
+audio_design:
+  mix_target: "-14.0 LUFS integrated (estándar broadcast YouTube)"
+  true_peak: "-1.0 dBFS"
+  voice:
+    character: "Grave, pausado, íntimo, revelador, con autoridad periodística fría (sin tono youtuber enérgico)"
+    eq: "Corte de graves <80Hz, presencia en 3.5kHz, de-esser sutil, compresión óptica suave"
+  music:
+    style: "Tensión minimalista, pulsos electrónicos oscuros, cuerdas lamentosas, sub-graves de impacto (estilo Trent Reznor / Hildur Guðnadóttir)"
+    ducking: "-22 dB mientras el narrador habla, sube en las pausas dramáticas"
+  foley_sfx:
+    mandatory:
+      - "Clicks mecánicos pesados (cajas fuertes, interruptores)"
+      - "Sonido de papel viejo o contratos rasgándose"
+      - "Goteo de agua / lluvia lejana para aislamiento"
+      - "Impacto de sub-grave (braam / boom de cine) en giros dramáticos"
+      - "Flashes de cámara retro en momentos de escándalo público"
+
+script_pacing:
+  cold_open_seconds: 35        # Empieza en el segundo de máxima crisis, sin saludo
+  open_loops_interval: 75      # Cada 75 segundos se siembra una pregunta no resuelta
+  hero_reveals_interval: 120   # Giro o revelación cada 2 minutos
+  outro_seconds: 6             # Logo reveal + SFX de impacto + "Suscríbete"

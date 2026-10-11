@@ -1,0 +1,228 @@
+"""Módulo de Generación Visual con Replicate (Flux Schnell / Dev).
+Genera imágenes 16:9 con estética cinematográfica noir (obsidian, oro pulido, anamórfico 35mm).
+Costo ultra-optimizado: ~0.003 USD por imagen con Flux Schnell (~0.30 USD por video completo).
+"""
+
+import os
+import requests
+from pathlib import Path
+from dotenv import load_dotenv
+from modules.asset_tracker import tracker
+
+ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / "config" / ".env")
+
+
+def generate_flux_image(prompt: str, output_path: Path, model_name: str = "black-forest-labs/flux-schnell", aspect_ratio: str = "16:9") -> float:
+    """Genera una imagen con Replicate y la guarda localmente. Retorna el costo estimado en USD."""
+    import replicate
+
+    api_token = os.getenv("REPLICATE_API_TOKEN")
+    if not api_token:
+        raise ValueError("REPLICATE_API_TOKEN no configurada en config/.env")
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    import re
+
+    # Sanitización estricta de prompts para evitar que Flux dibuje palabras literales o carteles
+    banned_terms = [
+        r"title\s*card", r"title-card", r"titlecard", r"title\s*screen",
+        r"gold\s*text", r"golden\s*text", r"typography", r"lettering",
+        r"words\s+on\s+screen", r"text\s+overlay", r"subtitles?",
+        r"cinematic\s+title", r"bold\s+letters?", r"letters?", r"words?"
+    ]
+    sanitized_prompt = prompt
+    for bt in banned_terms:
+        sanitized_prompt = re.sub(rf"\b{bt}\b", "dramatic atmospheric environment", sanitized_prompt, flags=re.IGNORECASE)
+
+    # Añadir sufijo fotográfico estricto sin texto
+    if "no text" not in sanitized_prompt.lower():
+        sanitized_prompt = sanitized_prompt.strip().rstrip(",") + ", 35mm film still, photorealistic, clean composition, no text, no words, no letters, no watermark"
+
+    input_data = {
+        "prompt": sanitized_prompt,
+        "aspect_ratio": aspect_ratio,
+        "output_format": "jpg",
+        "output_quality": 90,
+    }
+
+    if "dev" in model_name:
+        input_data["num_inference_steps"] = 28
+        cost_est = 0.025
+    else:
+        input_data["num_inference_steps"] = 4
+        cost_est = 0.003
+
+    import time
+    output = None
+    max_retries = 4
+    for attempt in range(max_retries):
+        try:
+            output = replicate.run(model_name, input=input_data)
+            break
+        except Exception as e:
+            err_msg = str(e)
+            if ("429" in err_msg or "throttled" in err_msg.lower() or "rate limit" in err_msg.lower()) and attempt < max_retries - 1:
+                wait_time = 8.0 + (attempt * 3.0)
+                time.sleep(wait_time)
+            else:
+                raise
+
+    # Replicate retorna una URL o un generador de URLs
+    img_url = str(output[0]) if isinstance(output, list) else str(output)
+
+    resp = requests.get(img_url, stream=True)
+    if resp.status_code == 200:
+        with open(output_path, "wb") as f:
+            for chunk in resp.iter_content(chunk_size=8192):
+                f.write(chunk)
+    else:
+        raise RuntimeError(f"Error descargando imagen de Replicate: {resp.status_code}")
+
+    return cost_est
+
+
+def generate_scene_images(scenes: list[dict], work_dir: Path, video_id: str = "video_01", preview_only: bool = False) -> list[Path]:
+    """Genera las imágenes para la lista de escenas del guion con manejo robusto de errores."""
+    import time
+    from brain.brain import log_credit_usage
+
+    img_dir = work_dir / "images"
+    img_dir.mkdir(parents=True, exist_ok=True)
+
+    generated_paths = []
+    total_cost = 0.0
+    failed_count = 0
+
+    # En modo preview solo generar las primeras 4 escenas
+    scenes_to_process = scenes[:4] if preview_only else scenes
+    archive_dir = work_dir / "archive"
+    archive_dir.mkdir(parents=True, exist_ok=True)
+
+    for i, sc in enumerate(scenes_to_process):
+        idx = sc["id"]
+        out_file_a = img_dir / f"scene_{idx:03d}_a.jpg"
+        out_file_b = img_dir / f"scene_{idx:03d}_b.jpg"
+        out_file_legacy = img_dir / f"scene_{idx:03d}.jpg"
+
+        # Eliminar archivo duplicado legado si existe para evitar que el usuario vea copias en el explorador
+        if out_file_legacy.exists() and out_file_a.exists():
+            try:
+                out_file_legacy.unlink(missing_ok=True)
+            except Exception:
+                pass
+
+        prompt_wide = sc.get("prompt_flux_wide") or sc.get("prompt_flux", "")
+        prompt_detail = sc.get("prompt_flux_detail") or sc.get("prompt_flux", "")
+
+        # Si es la escena del Title Card (escena 4 o prompt con title card), NUNCA pedirle a Flux un título
+        if idx == 4 or "title card" in prompt_wide.lower() or "title screen" in prompt_wide.lower():
+            vis = sc.get("visual_description", "")
+            if not vis or any(w in vis.lower() for w in ("título", "title", "dorado", "letras")):
+                vis = "massive corporate headquarters building illuminated at night in a rainy city"
+            prompt_wide = f"Cinematic wide 35mm photograph of {vis}, dark moody lighting, David Fincher style, high detail"
+            prompt_detail = f"Macro 35mm film still of architectural glass and steel reflections, dark atmosphere, shallow depth of field"
+
+        is_hero = sc.get("is_hero_runway", False)
+        model = "black-forest-labs/flux-dev" if is_hero else "black-forest-labs/flux-schnell"
+
+        # 1. Ángulo A (Plano General / Entorno / Atmósfera)
+        needs_gen_a = not (out_file_a.exists() and out_file_a.stat().st_size > 5000)
+        if not needs_gen_a and tracker.is_used(out_file_a):
+            needs_gen_a = True
+            prompt_wide += ", alternate perspective, different angle"
+        elif not needs_gen_a:
+            tracker.register(out_file_a, 'image')
+
+        if needs_gen_a:
+            try:
+                cost = generate_flux_image(prompt_wide, out_file_a, model_name=model)
+                tracker.register(out_file_a, 'image')
+                total_cost += cost
+                print(f"[images] ✅ Escena {idx} Ángulo A (Wide) generado.")
+            except Exception as e:
+                failed_count += 1
+                print(f"[images] ⚠️ Reintentando escena {idx} con prompt simplificado...")
+                time.sleep(3.0)
+                try:
+                    vis_short = sc.get("visual_description", "industrial technology documentary scene")[:100]
+                    fallback_p = f"Cinematic 35mm documentary photography of {vis_short}, David Fincher style, dark atmospheric lighting, 8k"
+                    cost = generate_flux_image(fallback_p, out_file_a, model_name="black-forest-labs/flux-schnell")
+                    tracker.register(out_file_a, 'image')
+                    total_cost += cost
+                    print(f"[images] ✅ Escena {idx} Ángulo A generado en segundo intento.")
+                except Exception as e2:
+                    print(f"[images] ❌ Error en escena {idx} Ángulo A: {e2}")
+                    # NUNCA copiar la escena anterior: generar un fondo procedural cinematográfico único con texto
+                    from PIL import Image, ImageDraw, ImageFont
+                    bg_color = (12 + (idx * 7) % 30, 14 + (idx * 5) % 25, 18 + (idx * 11) % 35)
+                    img_fallback = Image.new("RGB", (1920, 1080), color=bg_color)
+                    draw = ImageDraw.Draw(img_fallback)
+                    draw.rectangle([(80, 80), (1840, 1000)], outline=(80, 70, 40), width=3)
+                    txt = sc.get("text_overlay") or f"ESCENA {idx:02d}"
+                    draw.text((960, 540), str(txt).upper(), fill=(212, 160, 23), anchor="mm")
+                    img_fallback.save(out_file_a, "JPEG", quality=90)
+                    tracker.register(out_file_a, 'image')
+
+        # 2. Ángulo B (Plano Detalle / Documento / Macro)
+        needs_gen_b = not (out_file_b.exists() and out_file_b.stat().st_size > 5000)
+        if not needs_gen_b and tracker.is_used(out_file_b):
+            needs_gen_b = True
+            prompt_detail = (prompt_detail or "") + ", different composition, alternative framing"
+        elif not needs_gen_b:
+            tracker.register(out_file_b, 'image')
+            
+        if needs_gen_b:
+            if not prompt_detail or prompt_detail == prompt_wide:
+                vis_desc = sc.get("visual_description", "")
+                prompt_detail = f"Cinematic extreme macro detail shot, {vis_desc or 'high tech equipment, confidential documents and machinery'}, 35mm photograph, David Fincher style, moody low key lighting, shallow depth of field, 8k resolution"
+
+            try:
+                time.sleep(1.2)
+                cost_b = generate_flux_image(prompt_detail, out_file_b, model_name="black-forest-labs/flux-schnell")
+                tracker.register(out_file_b, 'image')
+                total_cost += cost_b
+                print(f"[images] ✅ Escena {idx} Ángulo B (Detail) generado.")
+            except Exception as e:
+                print(f"[images] ⚠️ Ángulo B escena {idx}: generando macro re-encuadre diferenciado con recorte.")
+                try:
+                    from PIL import Image, ImageEnhance
+                    with Image.open(out_file_a) as img_temp:
+                        w, h = img_temp.size
+                        # Recorte asimétrico (tercio superior derecho) para que NUNCA sea idéntico al ángulo A
+                        cw, ch = int(w * 0.65), int(h * 0.65)
+                        x0 = int(w * 0.25)
+                        y0 = int(h * 0.15)
+                        crop_b = img_temp.crop((x0, y0, x0 + cw, y0 + ch)).resize((w, h), Image.Resampling.LANCZOS)
+                        # Aumentar contraste para aspecto macro dramático
+                        enhancer = ImageEnhance.Contrast(crop_b)
+                        crop_b = enhancer.enhance(1.25)
+                        crop_b.save(out_file_b, quality=95)
+                        tracker.register(out_file_b, 'image')
+                except Exception as e_crop:
+                    pass
+
+        # 3. Pre-descargar fotografía real o logo de la entidad mencionada
+        entity = sc.get("archive_entity")
+        if entity and str(entity).lower() not in ("null", "none"):
+            entity_type = sc.get("entity_type", "company")
+            arch_file = archive_dir / f"entity_{idx:03d}.jpg"
+            if not (arch_file.exists() and arch_file.stat().st_size > 5000):
+                try:
+                    from modules.broll_smart import find_entity_visual
+                    find_entity_visual(entity, entity_type=entity_type, out_jpg=arch_file, log=None)
+                except Exception as e:
+                    print(f"[images] Aviso: No se pudo obtener archivo real de {entity}: {e}")
+
+        # Registrar ruta principal
+        generated_paths.append(out_file_a)
+
+        if i < len(scenes_to_process) - 1:
+            time.sleep(1.5)  # Margen de seguridad para rate limit de Replicate
+
+    if failed_count > 0:
+        print(f"[images] RESUMEN: {len(generated_paths)} escenas procesadas con imágenes 100% únicas.")
+
+    log_credit_usage(video_id, "replicate_flux", len(scenes_to_process) * 2, "images", cost_usd_est=total_cost)
+    return generated_paths

@@ -1,0 +1,63 @@
+{
+  "name": "Monopolio Cero - 9-Agent QA & YouTube Benchmark Swarm",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "monopolio-qa-audit",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger (Video Ready)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:7860/api/qa_swarm",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "lang", "value": "={{ $json.lang || 'ES' }}" },
+            { "name": "folder", "value": "={{ $json.folder }}" }
+          ]
+        },
+        "options": { "timeout": 120000 }
+      },
+      "id": "run-9-agent-swarm",
+      "name": "Run 9-Agent QA & YouTube Benchmark Swarm",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.overall_score_pct }}",
+              "operation": "largerEqual",
+              "value2": 90
+            }
+          ]
+        }
+      },
+      "id": "quality-gate",
+      "name": "Score >= 90% (MagnatesMedia Gate)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger (Video Ready)": {
+      "main": [[{ "node": "Run 9-Agent QA & YouTube Benchmark Swarm", "type": "main", "index": 0 }]]
+    },
+    "Run 9-Agent QA & YouTube Benchmark Swarm": {
+      "main": [[{ "node": "Score >= 90% (MagnatesMedia Gate)", "type": "main", "index": 0 }]]
+    }
+  }
+}
