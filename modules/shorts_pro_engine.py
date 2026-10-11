@@ -476,7 +476,7 @@ Responde ÚNICAMENTE con un JSON válido con este formato:
     {{"i": 3, "type": "real_video", "desc": "Dynamic real footage of the product or operations", "sfx": null}},
     {{"i": 4, "type": "hero_cinematic", "prompt_flux": "Hyper-realistic vertical 9:16 35mm cinema shot of the core conflict, vibrant dramatic lighting", "sfx": null}},
     {{"i": 5, "type": "real_video", "desc": "Real video of luxury showroom, factory line, or corporate tower", "sfx": null}},
-    {{"i": 6, "type": "press_vertical", "outlet": "THE WALL STREET JOURNAL", "headline": "CONFIDENTIAL INVESTIGATION EXPOSES SECRET STRATEGY", "highlight": "SECRET STRATEGY", "sfx": "paper_shuffle"}},
+    {{"i": 6, "type": "press_vertical", "outlet": "EXPEDIENTE MONOPOLIO CERO", "headline": "CONFIDENTIAL INVESTIGATION EXPOSES SECRET STRATEGY", "highlight": "SECRET STRATEGY", "sfx": "paper_shuffle"}},
     {{"i": 7, "type": "real_video", "desc": "Real video showing the physical mechanism or high-stakes environment", "sfx": null}},
     {{"i": 8, "type": "real_photo", "desc": "Historical archive photo of key executive or landmark deal", "sfx": null}},
     {{"i": 9, "type": "real_video", "desc": "Real video of global scale, buyers, or technology in motion", "sfx": null}},
