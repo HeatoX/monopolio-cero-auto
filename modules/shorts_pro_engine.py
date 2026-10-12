@@ -485,11 +485,11 @@ Responde ÚNICAMENTE con un JSON válido con este formato:
     {{"i": 3, "type": "real_video", "desc": "Dynamic real footage of the product or operations", "sfx": null}},
     {{"i": 4, "type": "hero_cinematic", "prompt_flux": "Hyper-realistic vertical 9:16 35mm cinema shot of the core conflict, vibrant dramatic lighting", "sfx": null}},
     {{"i": 5, "type": "real_video", "desc": "Real video of luxury showroom, factory line, or corporate tower", "sfx": null}},
-    {{"i": 6, "type": "press_vertical", "outlet": "EXPEDIENTE MONOPOLIO CERO", "headline": "CONFIDENTIAL INVESTIGATION EXPOSES SECRET STRATEGY", "highlight": "SECRET STRATEGY", "sfx": "paper_shuffle"}},
+    {{"i": 6, "type": "press_vertical", "outlet": "EXPEDIENTE MONOPOLIO CERO", "outlet_en": "MONOPOLY ZERO DOSSIER", "headline": "CONFIDENTIAL INVESTIGATION EXPOSES SECRET STRATEGY", "headline_en": "CONFIDENTIAL INVESTIGATION EXPOSES SECRET STRATEGY", "highlight": "SECRET STRATEGY", "highlight_en": "SECRET STRATEGY", "sfx": "paper_shuffle"}},
     {{"i": 7, "type": "real_video", "desc": "Real video showing the physical mechanism or high-stakes environment", "sfx": null}},
     {{"i": 8, "type": "real_photo", "desc": "Historical archive photo of key executive or landmark deal", "sfx": null}},
     {{"i": 9, "type": "real_video", "desc": "Real video of global scale, buyers, or technology in motion", "sfx": null}},
-    {{"i": 10, "type": "stat_slam", "value": "27%", "label": "MARGEN OPERATIVO", "sub": "RÉCORD EN LA INDUSTRIA", "badge": "MONOPOLIO DE LUJO", "sfx": "impact"}},
+    {{"i": 10, "type": "stat_slam", "value": "27%", "label": "MARGEN OPERATIVO", "label_en": "OPERATING MARGIN", "sub": "RÉCORD EN LA INDUSTRIA", "sub_en": "INDUSTRY RECORD", "badge": "MONOPOLIO DE LUJO", "badge_en": "LUXURY MONOPOLY", "sfx": "impact"}},
     {{"i": 11, "type": "real_video", "desc": "Real video of flagship modern product or financial power", "sfx": null}},
     {{"i": 12, "type": "hero_cinematic", "prompt_flux": "Hyper-realistic vertical 9:16 climax shot of the empire's modern dominance, dramatic lighting", "sfx": "sub_drop"}},
     {{"i": 13, "type": "real_video", "desc": "High-impact real video closing shot of the brand or industry", "sfx": null}},
@@ -633,7 +633,74 @@ _TRANSLATION_MAP_ES_TO_EN = {
     "EL ROBO DEL SIGLO": "HEIST OF THE CENTURY",
     "PODER OCULTO": "HIDDEN POWER",
     "NUCLEARES PARA IA": "NUKES FOR AI",
+    "MARGEN OPERATIVO": "OPERATING MARGIN",
+    "RÉCORD EN LA INDUSTRIA": "INDUSTRY RECORD",
+    "RECORD EN LA INDUSTRIA": "INDUSTRY RECORD",
+    "MONOPOLIO DE LUJO": "LUXURY MONOPOLY",
+    "EXPEDIENTE MONOPOLIO CERO": "MONOPOLY ZERO DOSSIER",
+    "DEL MERCADO GLOBAL": "OF THE GLOBAL MARKET",
+    "DEL MERCADO": "OF THE MARKET",
+    "UNA SOLA CORPORACIÓN": "A SINGLE CORPORATION",
+    "UNA SOLA EMPRESA": "ONE SINGLE COMPANY",
+    "CONTROL ABSOLUTO": "ABSOLUTE CONTROL",
+    "INVESTIGACIÓN": "INVESTIGATION",
+    "INVESTIGACION": "INVESTIGATION",
+    "ESTAFA TOTAL": "MASSIVE SCAM",
+    "FRAUDE TOTAL": "MASSIVE FRAUD",
+    "FRAUDE CORPORATIVO": "CORPORATE FRAUD",
+    "SECRETO OCULTO": "HIDDEN SECRET",
+    "LISTA NEGRA": "BLACKLISTED",
+    "BENEFICIOS HISTÓRICOS": "RECORD PROFITS",
+    "MILLONES EN JUEGO": "BILLIONS AT STAKE",
+    "IMPERIO OCULTO": "HIDDEN EMPIRE",
+    "PODER EN LA SOMBRA": "SHADOW POWER",
+    "GUERRA COMERCIAL": "TRADE WAR",
+    "MUERTE Y CODICIA": "GREED & DEATH",
+    "ESCÁNDALO HISTÓRICO": "HISTORIC SCANDAL",
+    "CODICIA CORPORATIVA": "CORPORATE GREED",
+    "NEGLIGENCIA CRIMINAL": "CRIMINAL NEGLIGENCE",
 }
+
+_WORD_REPLACEMENTS_ES_TO_EN = [
+    ("MONOPOLIO", "MONOPOLY"),
+    ("MERCADO", "MARKET"),
+    ("EMPRESA", "COMPANY"),
+    ("CORPORACIÓN", "CORPORATION"),
+    ("CORPORACION", "CORPORATION"),
+    ("SECRETO", "SECRET"),
+    ("OCULTO", "HIDDEN"),
+    ("ESTAFA", "SCAM"),
+    ("FRAUDE", "FRAUD"),
+    ("MILLONES", "BILLIONS"),
+    ("BENEFICIOS", "PROFITS"),
+    ("GANANCIAS", "EARNINGS"),
+    ("HISTORIA", "HISTORY"),
+    ("VERDAD", "TRUTH"),
+    ("PODER", "POWER"),
+    ("CONTROL", "CONTROL"),
+    ("INVESTIGACIÓN", "INVESTIGATION"),
+    ("INVESTIGACION", "INVESTIGATION"),
+    ("EXPEDIENTE", "DOSSIER"),
+    ("CLASIFICADO", "CLASSIFIED"),
+    ("CONFIDENCIAL", "CONFIDENTIAL"),
+    ("GOBIERNO", "GOVERNMENT"),
+    ("GUERRA", "WAR"),
+    ("REGULADORES", "REGULATORS"),
+    ("SEGURIDAD", "SAFETY"),
+]
+
+
+def _translate_shot_text_en(text: str) -> str:
+    """Traduce dinámicamente cualquier texto de un shot en español al inglés."""
+    if not text or not isinstance(text, str):
+        return text
+    txt_up = text.strip().upper()
+    if txt_up in _TRANSLATION_MAP_ES_TO_EN:
+        return _TRANSLATION_MAP_ES_TO_EN[txt_up]
+    res = txt_up
+    for es_w, en_w in _WORD_REPLACEMENTS_ES_TO_EN:
+        res = re.sub(r'\b' + es_w + r'\b', en_w, res)
+    return res
 
 
 def _localize_shot(sh: dict, lang: str = "es") -> dict:
@@ -642,14 +709,17 @@ def _localize_shot(sh: dict, lang: str = "es") -> dict:
         return dict(sh)
     
     localized = dict(sh)
-    for field in ("text", "sub", "badge", "label", "clause", "title", "headline", "highlight"):
+    for field in ("text", "sub", "badge", "label", "clause", "title", "headline", "highlight", "outlet"):
         en_key = f"{field}_en"
         if en_key in sh and sh[en_key]:
             localized[field] = sh[en_key]
         elif field in sh and sh[field]:
-            val = str(sh[field]).strip().upper()
-            if val in _TRANSLATION_MAP_ES_TO_EN:
-                localized[field] = _TRANSLATION_MAP_ES_TO_EN[val]
+            val = str(sh[field]).strip()
+            val_up = val.upper()
+            if val_up in _TRANSLATION_MAP_ES_TO_EN:
+                localized[field] = _TRANSLATION_MAP_ES_TO_EN[val_up]
+            else:
+                localized[field] = _translate_shot_text_en(val)
     return localized
 
 
@@ -3100,9 +3170,13 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
     export_youtube_shorts_kit(output_dir, short_data, topic_title, total_voice_dur, lang=lang)
 
     # Limpieza de temporales grandes
-    for tmp in [raw_vertical_video, muxed_video, subtitled_short_mp4, concat_list]:
+    temp_files = [raw_vertical_video, muxed_video, subtitled_short_mp4]
+    concat_txt = output_dir / "shots_concat.txt"
+    if concat_txt.exists():
+        temp_files.append(concat_txt)
+    for tmp in temp_files:
         try:
-            if tmp.exists():
+            if tmp and tmp.exists():
                 tmp.unlink(missing_ok=True)
         except Exception:
             pass
