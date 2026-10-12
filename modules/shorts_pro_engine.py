@@ -2815,15 +2815,19 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
         except Exception as e_tr:
             _log(log_callback, f"⚠️ [Shorts Pro]: Whisper fallback ({e_tr})")
 
-    # 4. Asignar duraciones proporcionales a cada corte + Colchón de Loop Perfecto (0.4s, cero tiempo muerto)
-    OUTRO_CUSHION = 0.4
-    total_video_dur = round(total_voice_dur + OUTRO_CUSHION, 2)
+    # 4. Asignar duraciones proporcionales a cada corte + Colchón de Loop Perfecto (0.5s) + compensación de crossfade
+    OUTRO_CUSHION = 0.5
+    XFADE_DUR = 0.12
     n_shots = max(1, len(shots_plan))
-    dur_per_shot = round(total_voice_dur / n_shots, 2)
+    xfade_total_loss = (n_shots - 1) * XFADE_DUR if n_shots > 1 else 0.0
+    total_video_dur = round(total_voice_dur + OUTRO_CUSHION, 2)
+    total_shots_time = round(total_video_dur + xfade_total_loss, 2)
+    dur_per_shot = round(total_shots_time / n_shots, 2)
     for sh in shots_plan:
         sh["duration"] = dur_per_shot
     if shots_plan:
-        shots_plan[-1]["duration"] = round(dur_per_shot + OUTRO_CUSHION, 2)
+        diff = round(total_shots_time - (dur_per_shot * (n_shots - 1)), 2)
+        shots_plan[-1]["duration"] = max(dur_per_shot, diff)
 
     # 5. Adquirir Arsenal de Material 100% REAL y verificado por visión
     if not shared_assets_dir:

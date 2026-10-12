@@ -31,8 +31,8 @@ def clean_narration_text(raw_text: str) -> str:
     raw_text = re.sub(r'\[PRESENTACI[OÓ]N.*?\]', '', raw_text, flags=re.IGNORECASE)
     raw_text = re.sub(r'\[PRESENTATION.*?\]', '', raw_text, flags=re.IGNORECASE)
     # Erradicar cualquier mención de Acto o Capítulo sin insertar puntos suspensivos que corten la voz
-    raw_text = re.sub(r'\*{0,2}\[?(?:ACTO|ACT|CAP[IÍ]TULO|CHAPTER)\s*(?:\d+|[IVXLCDM]+)[^\]\n\r]*\]?\*{0,2}:?', '. ', raw_text, flags=re.IGNORECASE)
-    raw_text = re.sub(r'\b(?:ACTO|ACT|CAP[IÍ]TULO|CHAPTER)\s+(?:UNO|DOS|TRES|CUATRO|\d+|[IVXLCDM]+)[\s:\-—]+', '', raw_text, flags=re.IGNORECASE)
+    raw_text = re.sub(r'\*{0,2}\[?\b(?:ACTO|ACT|CAP[IÍ]TULO|CHAPTER)\b\s*(?:\d+\b|[IVXLCDM]+\b)[^\]\n\r]*\]?\*{0,2}:?', '. ', raw_text, flags=re.IGNORECASE)
+    raw_text = re.sub(r'\b(?:ACTO|ACT|CAP[IÍ]TULO|CHAPTER)\b\s+(?:UNO|DOS|TRES|CUATRO|\d+|[IVXLCDM]+)\b[\s:\-—]+', '', raw_text, flags=re.IGNORECASE)
     cleaned = re.sub(r'\[SFX:.*?\]', '', raw_text, flags=re.IGNORECASE)
     cleaned = re.sub(r'\[.*?\]', '', cleaned)
     cleaned = re.sub(r'\(SFX:.*?\)', '', cleaned, flags=re.IGNORECASE)
