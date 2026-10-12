@@ -2114,20 +2114,69 @@ def _acquire_thumbnail_base_image(video_path: Path, output_thumb: Path,
             "Strictly no text, no letters, no building signs, no watermarks."
         )
     else:
-        flux_prompt = (
-            f"Ultra-photorealistic 8k vertical 9:16 cinematic movie poster about '{clean_topic}', featuring a single newest, most modern, "
-            f"iconic flagship vehicle or product in the upper-middle frame under dramatic crimson and golden-amber stadium lighting at night in the rain, "
-            f"intense wet asphalt reflections, vibrant saturated colors. Clean dark lower 32% of the frame for 3D poster typography. "
-            f"Strictly no text, no letters, no building signs, no watermarks."
-        )
+        # Usar Gemini para generar un prompt inteligente específico al tema
+        # (evita el sesgo hacia autos que causaba imágenes irrelevantes como BMW para Red Bull)
+        try:
+            from modules.script import generate_gemini_content
+            meta_prompt = (
+                f"Generate a single, specific Flux image prompt for a YouTube thumbnail about '{clean_topic}'. "
+                f"The image MUST show the CORE PRODUCT or ICONIC SYMBOL of this brand/company. "
+                f"For example: Red Bull = energy drink cans, Nike = sneakers, Apple = iPhone, TSMC = microchips, "
+                f"Nestlé = water bottles, Luxottica = luxury sunglasses, De Beers = diamond ring. "
+                f"NEVER show cars/vehicles unless the company IS a car company. "
+                f"Format: Ultra-photorealistic 8k vertical 9:16 cinematic shot of [SPECIFIC PRODUCT], "
+                f"dramatic lighting, dark background, vibrant colors, bottom 32% clean dark area. "
+                f"No text, no letters, no watermarks. "
+                f"Reply with ONLY the prompt, nothing else."
+            )
+            resp = generate_gemini_content(contents=meta_prompt, temperature=0.3)
+            flux_prompt = resp.text.strip().strip('"').strip("'")
+            if len(flux_prompt) < 30:
+                raise ValueError("Prompt too short")
+        except Exception:
+            # Fallback a prompt genérico mejorado (sin sesgo de "vehicle")
+            flux_prompt = (
+                f"Ultra-photorealistic 8k vertical 9:16 cinematic movie poster about '{clean_topic}', "
+                f"featuring the iconic core product or symbol of this brand in the upper-middle frame "
+                f"under dramatic lighting on a dark reflective surface, "
+                f"vibrant saturated colors. Clean dark lower 32% of the frame for 3D poster typography. "
+                f"Strictly no text, no letters, no building signs, no watermarks."
+            )
 
     try:
         from modules.images import generate_flux_image
         generate_flux_image(flux_prompt, cached_flagship, aspect_ratio="9:16")
         if cached_flagship.exists() and cached_flagship.stat().st_size > 25000:
-            return Image.open(cached_flagship).convert("RGB")
+            # Validar que la imagen generada sea relevante al tema con Gemini Vision
+            try:
+                from modules.script import generate_gemini_content
+                import PIL.Image as PILImage
+                thumb_check = PILImage.open(cached_flagship)
+                # Redimensionar para economizar tokens de Vision
+                thumb_check.thumbnail((512, 912))
+                validation_prompt = (
+                    f"Does this image clearly show something directly related to '{clean_topic}'? "
+                    f"Answer only YES or NO. If it shows a completely unrelated subject "
+                    f"(like a car for a beverage company), answer NO."
+                )
+                val_resp = generate_gemini_content(contents=[validation_prompt, thumb_check], temperature=0.1)
+                val_text = val_resp.text.strip().upper()
+                if "NO" in val_text and "YES" not in val_text:
+                    _log(None, f"[Shorts Pro] ⚠️ Miniatura Flux rechazada por Vision Gate (no relevante a '{clean_topic}'). Intentando regenerar...")
+                    cached_flagship.unlink(missing_ok=True)
+                    # Segundo intento con prompt más explícito
+                    retry_prompt = (
+                        f"Ultra-photorealistic 8k vertical 9:16 product photography of {clean_topic} "
+                        f"brand's most famous product, centered on dark reflective surface, "
+                        f"dramatic studio lighting, vibrant colors, no text, no watermarks."
+                    )
+                    generate_flux_image(retry_prompt, cached_flagship, aspect_ratio="9:16")
+            except Exception:
+                pass  # Si Vision Gate falla, usar la imagen de todos modos
+            if cached_flagship.exists() and cached_flagship.stat().st_size > 25000:
+                return Image.open(cached_flagship).convert("RGB")
     except Exception as _e:
-        print(f"[shorts] Error: {_e}")
+        print(f"[shorts] Error generando miniatura Flux: {_e}")
 
     # 3. Fallback Flagship para Ferrari/Lamborghini usando las artes modernas del documental largo si existen
     if ("ferrari" in t_low or "lamborghini" in t_low) and (vault_dir / "thumb_modern_a.jpg").exists():
