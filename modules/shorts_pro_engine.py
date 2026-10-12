@@ -2366,6 +2366,48 @@ def generate_pro_short_thumbnail(video_path: Path, output_thumb: Path,
     final = Image.fromarray(final_np)
 
     final.save(output_thumb, quality=96)
+
+    # A/B Testing: Generar 2 variantes adicionales con diferente spotlight
+    try:
+        variants = [
+            ("red", "MINIATURA_B.jpg"),
+            ("blue", "MINIATURA_C.jpg"),
+        ]
+        current_color = accent_color or "gold"
+        for var_color, var_name in variants:
+            if var_color == current_color:
+                continue
+            var_path = output_thumb.parent / var_name
+            if not var_path.exists():
+                # Recomponer con diferente spotlight
+                var_glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                var_d_glow = ImageDraw.Draw(var_glow)
+                if var_color == "red":
+                    var_spot = (245, 45, 35)
+                elif var_color == "blue":
+                    var_spot = (30, 120, 255)
+                else:
+                    var_spot = (255, 185, 30)
+                for vr in range(420, 70, -35):
+                    va = int(78 * (1.0 - vr / 420.0) ** 1.35)
+                    var_d_glow.ellipse(
+                        [cx - int(vr * 1.25), cy - int(vr * 0.48),
+                         cx + int(vr * 1.25), cy + int(vr * 0.48)],
+                        fill=(var_spot[0], var_spot[1], var_spot[2], va)
+                    )
+                var_glow = var_glow.filter(ImageFilter.GaussianBlur(radius=28))
+                var_comp = Image.alpha_composite(base_rgba, var_glow)
+                var_comp = Image.alpha_composite(var_comp, overlay).convert("RGB")
+                var_np = np.clip(np.array(var_comp, dtype=np.float32) + grain, 0, 255).astype(np.uint8)
+                Image.fromarray(var_np).save(var_path, quality=96)
+        # Renombrar la principal como variante A también
+        var_a = output_thumb.parent / "MINIATURA_A.jpg"
+        if not var_a.exists():
+            import shutil
+            shutil.copy2(str(output_thumb), str(var_a))
+    except Exception:
+        pass  # Las variantes son opcionales, no deben romper el flujo
+
     return output_thumb
 
 
@@ -2812,24 +2854,72 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
             else:
                 seen_shot_hashes[h] = idx_sh
 
-    # 7. Concatenar los cortes en un video continuo 9:16
-    _log(log_callback, "🎞️ [Shorts Pro]: Concatenando micro-cortes y sincronizando banda sonora...", 75)
-    concat_list = output_dir / "shots_concat.txt"
-    with open(concat_list, "w", encoding="utf-8") as f:
-        for sf in rendered_shots:
-            f.write(f"file '{sf.resolve().as_posix()}'\n")
-
     raw_vertical_video = output_dir / "temp_raw_vertical.mp4"
-    subprocess.run([
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
-        "-c", "copy", str(raw_vertical_video)
-    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    if not raw_vertical_video.exists() or raw_vertical_video.stat().st_size < 10000:
+
+    # Intentar concatenar con micro-crossfade (0.12s) entre planos para suavidad cinematográfica
+    crossfade_ok = False
+    if len(rendered_shots) >= 3:
+        try:
+            # Construir filtergraph de xfade encadenado
+            xfade_dur = 0.12
+            inputs = []
+            for sf in rendered_shots:
+                inputs.extend(["-i", str(sf)])
+
+            # Calcular duraciones de cada clip con ffprobe
+            clip_durs = []
+            for sf in rendered_shots:
+                probe_cmd = ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                             "-of", "default=noprint_wrappers=1:nokey=1", str(sf)]
+                probe_r = subprocess.run(probe_cmd, capture_output=True, text=True)
+                try:
+                    clip_durs.append(float(probe_r.stdout.strip()))
+                except (ValueError, AttributeError):
+                    clip_durs.append(dur_per_shot)
+
+            # Construir cadena de xfade
+            n = len(rendered_shots)
+            filter_parts = []
+            offset = clip_durs[0] - xfade_dur
+            filter_parts.append(f"[0:v][1:v]xfade=transition=fade:duration={xfade_dur}:offset={offset:.3f}[v1]")
+            for i in range(2, n):
+                prev = f"v{i-1}"
+                cur = f"v{i}"
+                offset += clip_durs[i-1] - xfade_dur
+                filter_parts.append(f"[{prev}][{i}:v]xfade=transition=fade:duration={xfade_dur}:offset={offset:.3f}[{cur}]")
+
+            last_label = f"v{n-1}"
+            filter_str = ";".join(filter_parts)
+
+            xfade_cmd = ["ffmpeg", "-y"] + inputs + [
+                "-filter_complex", filter_str,
+                "-map", f"[{last_label}]",
+                "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
+                "-an", str(raw_vertical_video)
+            ]
+            xfade_result = subprocess.run(xfade_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding='utf-8', errors='replace', timeout=120)
+            if xfade_result.returncode == 0 and raw_vertical_video.exists() and raw_vertical_video.stat().st_size > 50000:
+                crossfade_ok = True
+                _log(log_callback, "✨ [Shorts Pro]: Micro-crossfade (0.12s) aplicado entre planos.")
+        except Exception as e_xfade:
+            _log(log_callback, f"⚠️ [Shorts Pro]: Crossfade falló ({e_xfade}), usando corte directo.")
+
+    # Fallback: concatenación directa (corte duro)
+    if not crossfade_ok:
+        concat_list = output_dir / "shots_concat.txt"
+        with open(concat_list, "w", encoding="utf-8") as f:
+            for sf in rendered_shots:
+                f.write(f"file '{sf.resolve().as_posix()}'\n")
         subprocess.run([
             "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
-            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18", "-pix_fmt", "yuv420p",
-            "-an", str(raw_vertical_video)
+            "-c", "copy", str(raw_vertical_video)
         ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if not raw_vertical_video.exists() or raw_vertical_video.stat().st_size < 10000:
+            subprocess.run([
+                "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
+                "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18", "-pix_fmt", "yuv420p",
+                "-an", str(raw_vertical_video)
+            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     # 8. Banda Sonora & Foley Multicapa
     _log(log_callback, "🎧 [Shorts Pro]: Masterizando audio Foley broadcast (-14 LUFS)...", 82)
