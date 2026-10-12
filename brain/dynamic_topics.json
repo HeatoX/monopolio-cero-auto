@@ -1,0 +1,80 @@
+[
+  {
+    "title_es": "La mafia de las gafas: Por qué pagas un 1.000% más por ver",
+    "title_en": "The Eyewear Monopoly: Why You Pay a 1,000% Markup on Glasses",
+    "entity": "EssilorLuxottica",
+    "category": "Monopolios Cotidianos",
+    "summary": "EssilorLuxottica controla secretamente casi todas las marcas famosas de gafas del mundo, desde Ray-Ban y Oakley hasta las licencias de Chanel y Prada, además de las principales cadenas ópticas y aseguradoras de visión. Mediante una integración vertical despiadada, inflan artificialmente los precios de monturas y cristales médicos con márgenes superiores al mil por ciento.",
+    "hook": "La ilusión de elegir entre docenas de marcas en la óptica esconde una verdad macabra: todas pertenecen al mismo gigante que multiplica su coste por diez.",
+    "short_hook": "Tus gafas de sol de 200 dólares costaron apenas 4 dólares fabricarlas.",
+    "short_punchline": "No compras lujo ni diseño médico: compras el monopolio más descarado de tu vida diaria.",
+    "pillar": "cotidianos",
+    "source": "auto_gemini",
+    "generated_at": "2026-10-11T20:46:10.261384"
+  },
+  {
+    "title_es": "El algoritmo secreto que disparó el precio de tu alquiler",
+    "title_en": "The Rent Cartel: How RealPage Fixed Apartment Prices Nationwide",
+    "entity": "RealPage",
+    "category": "True Crime & Fraudes",
+    "summary": "El software YieldStar de la empresa RealPage coordina en secreto las tarifas de alquiler de millones de apartamentos utilizando algoritmos y datos privados que los arrendadores no comparten con el público. Esta colusión digital elimina la competencia y fuerza subidas masivas de precios incluso cuando hay viviendas vacías, detonando una demanda histórica antimonopolio del Departamento de Justicia estadounidense.",
+    "hook": "Si tu alquiler subió sin explicación este año, la culpa no fue del mercado libre, sino de un cartel algorítmico que pacta vaciar edificios antes que bajar precios.",
+    "short_hook": "Un algoritmo secreto está poniéndose de acuerdo para inflar tu alquiler cada mes.",
+    "short_punchline": "Ya no compites contra propietarios humanos: compites contra un cartel matemático programado para exprimirte.",
+    "pillar": "true_crime",
+    "source": "auto_gemini",
+    "generated_at": "2026-10-11T20:46:10.261384"
+  },
+  {
+    "title_es": "Imperio Adani: El mayor escándalo de fraude y sobornos del siglo",
+    "title_en": "The Adani Scandal: Corruption, Stock Manipulation and Global Bribery",
+    "entity": "Gautam Adani / Adani Group",
+    "category": "Poder en la Sombra & Dinastías",
+    "summary": "El conglomerado de Gautam Adani creció a un ritmo meteórico hasta controlar los puertos, aeropuertos y el carbón de la India gracias a sus vínculos íntimos con el poder político. Tras las acusaciones de manipulación contable de Hindenburg Research y las imputaciones penales en EE. UU. por sobornos millonarios a funcionarios, su imperio representa el límite extremo del capitalismo de compadrazgo.",
+    "hook": "Esta es la historia de cómo un hombre compró la infraestructura de una superpotencia antes de que la justicia internacional destapara una red de sobornos de escala planetaria.",
+    "short_hook": "El hombre más rico de Asia acaba de ser acusado del mayor esquema de sobornos corporativos.",
+    "short_punchline": "Cuando eres dueño de los puertos, la energía y los políticos de un país, las reglas financieras dejan de existir.",
+    "pillar": "dinastias",
+    "source": "auto_gemini",
+    "generated_at": "2026-10-11T20:46:10.261384"
+  },
+  {
+    "title_es": "UnitedHealth: El imperio médico que usa IA para negar tratamientos",
+    "title_en": "UnitedHealth: The Algorithm Denying Healthcare to Multiply Billions",
+    "entity": "UnitedHealth Group",
+    "category": "Monopolios Cotidianos",
+    "summary": "Con unos ingresos mayores que la mayoría de los países del mundo, UnitedHealth controla simultáneamente las aseguradoras de salud, clínicas privadas y la gestión de recetas farmacéuticas a través de Optum. Recientes investigaciones han revelado que la compañía implementó algoritmos opacos diseñados específicamente para rechazar automáticamente la cobertura médica a pacientes graves con el fin de proteger sus márgenes financieros.",
+    "hook": "En los pasillos corporativos de la mayor aseguradora del planeta, un algoritmo informático decide quién recibe tratamiento para salvar la vida y quién es descartado para inflar las ganancias.",
+    "short_hook": "Esta empresa utiliza inteligencia artificial con un único objetivo: negarte el seguro médico.",
+    "short_punchline": "En su modelo de negocio perfecto, tu salud es un gasto operativo y tu muerte evitable, una cifra en el balance.",
+    "pillar": "cotidianos",
+    "source": "auto_gemini",
+    "generated_at": "2026-10-11T20:46:10.261384"
+  },
+  {
+    "title_es": "Broadcom: El monopolio depredador que tiene secuestrado al software",
+    "title_en": "Broadcom's Hostage Strategy: How Hock Tan Extorts the Tech Industry",
+    "entity": "Broadcom",
+    "category": "Guerras Empresariales",
+    "summary": "Tras adquirir el gigante del software en la nube VMware por 69.000 millones de dólares, el consejero delegado de Broadcom, Hock Tan, eliminó licencias perpetuas e impuso subidas de precios de hasta un 1.000% a bancos, hospitales y gobiernos que no pueden migrar su infraestructura a corto plazo. Esta táctica de exprimir activos tecnológicos esenciales para maximizar márgenes inmediatos representa el manual definitivo de extorsión corporativa legal.",
+    "hook": "Descubre la estrategia del fondo buitre corporativo que compra el software que sostiene a bancos y hospitales para triplicarles la factura sabiendo que no pueden escapar.",
+    "short_hook": "Este hombre compra empresas tecnológicas solo para secuestrar a sus clientes con subidas del 1.000%.",
+    "short_punchline": "No innovan ni crean nueva tecnología: compran las tuberías de Internet y te cobran rescate por el agua.",
+    "pillar": "guerras_empresariales",
+    "source": "auto_gemini",
+    "generated_at": "2026-10-11T20:46:10.261384"
+  },
+  {
+    "title_es": "Evergrande: Anatomía del colapso de 300.000 millones de dólares",
+    "title_en": "Evergrande's Collapse: Anatomy of the $300 Billion Chinese Ponzi Scheme",
+    "entity": "China Evergrande Group",
+    "category": "Ascenso y Caída de Gigantes",
+    "summary": "El conglomerado inmobiliario China Evergrande levantó el mayor castillo de naipes financiero de Asia apalancando la preventa de apartamentos sobre planos y desviando fondos a proyectos excéntricos de fútbol y coches eléctricos. Su liquidación judicial por más de 300.000 millones de dólares en deudas impagadas no solo destrozó los ahorros de millones de familias, sino que dinamitó el motor de crecimiento de la economía china.",
+    "hook": "Esta es la caída del mayor promotor inmobiliario del mundo: una orgía de deuda desmedida que terminó paralizando la economía de la segunda potencia mundial.",
+    "short_hook": "El gigante inmobiliario que acumuló 300.000 millones en deudas y arrastró consigo a la economía china.",
+    "short_punchline": "Prometieron ciudades futuristas a millones de ahorradores y terminaron dejándoles solo esqueletos de hormigón y ruina financiera.",
+    "pillar": "ascenso_caida",
+    "source": "auto_gemini",
+    "generated_at": "2026-10-11T20:46:10.261384"
+  }
+]

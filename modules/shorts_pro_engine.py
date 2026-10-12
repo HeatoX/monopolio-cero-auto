@@ -2653,6 +2653,13 @@ Opción C: {titles[2] if len(titles) > 2 else topic_display}
     (output_dir / "SUBIR_A_YOUTUBE.md").write_text(md_content, encoding="utf-8")
     (output_dir / "GUION_SHORT.txt").write_text(short_data.get("script_en" if is_en else "script_es", ""), encoding="utf-8")
 
+    # Multi-plataforma: generar fichas para TikTok e Instagram Reels
+    try:
+        from modules.multi_platform import export_all_platforms
+        export_all_platforms(output_dir, short_data, topic_title, lang)
+    except Exception as e:
+        print(f"[shorts] ⚠️ Error generando fichas multi-plataforma: {e}")
+
 
 # ═════════════════════════════════════════════════════════════════════════════
 # 8. ORQUESTADOR MAESTRO DE PRODUCCIÓN DE SHORTS

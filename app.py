@@ -3283,6 +3283,49 @@ def api_qa_swarm():
         return jsonify({"error": str(e)}), 500
 
 
+@app.route("/api/youtube_upload", methods=["POST"])
+def api_youtube_upload():
+    try:
+        data = request.get_json(force=True) or {}
+        folder_path = data.get("folder_path")
+
+        # Si se especifica lang y folder relativo a LISTOS_PARA_SUBIR
+        if not folder_path and data.get("folder"):
+            lang = (data.get("lang") or "ES").upper()
+            folder_path = ROOT / "LISTOS_PARA_SUBIR" / lang / data.get("folder")
+
+        from modules.youtube_uploader import auto_publish_from_folder, upload_short, upload_documentary
+
+        if folder_path:
+            res = auto_publish_from_folder(folder_path)
+            return jsonify(res)
+
+        # Si se envían parámetros directos de video
+        video_path = data.get("video_path")
+        if not video_path:
+            return jsonify({"error": "Parámetro folder_path o video_path requerido"}), 400
+
+        title = data.get("title", "Video Monopolio Cero")
+        description = data.get("description", "")
+        tags = data.get("tags")
+        thumbnail = data.get("thumbnail_path")
+        lang = data.get("lang", "es")
+        video_type = data.get("type", "short").lower()
+
+        if video_type == "short":
+            vid = upload_short(video_path, title, description, tags=tags, thumbnail_path=thumbnail, lang=lang)
+        else:
+            chapters = data.get("chapters")
+            vid = upload_documentary(video_path, title, description, tags=tags, thumbnail_path=thumbnail, lang=lang, chapters=chapters)
+
+        if vid:
+            return jsonify({"status": "ok", "video_id": vid, "url": f"https://youtu.be/{vid}"})
+        else:
+            return jsonify({"status": "error", "error": "No se pudo subir el video a YouTube. Verifica credenciales y logs."}), 500
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
 @app.route("/")
 def index():
     return render_template_string(INDEX_HTML)

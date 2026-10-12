@@ -1,135 +1,140 @@
-"""Asset Tracker Global — Previene repetición de material visual (SHA-256 + Perceptual dHash 64-bit)."""
+"""Rastreador Global de Assets — MONOPOLIO CERO.
+
+Evita la repetición de clips de stock, fotos y queries de búsqueda
+entre Shorts producidos en la misma semana.
+"""
+
+import json
 import hashlib
-import threading
 from pathlib import Path
-from typing import Optional, Set, Dict, List
-import cv2
-import numpy as np
+from datetime import datetime, timedelta
+
+ROOT = Path(__file__).resolve().parents[1]
+BRAIN_DIR = ROOT / "brain"
+TRACKER_FILE = BRAIN_DIR / "asset_tracker.json"
 
 
-def compute_visual_dhash(path: Path) -> Optional[int]:
-    """Calcula dHash perceptual de 64 bits (9x8 grayscale) para imagen o frame central de video MP4."""
+def _load_tracker() -> dict:
+    """Carga el tracker desde disco."""
+    if not TRACKER_FILE.exists():
+        return {"assets": [], "queries": []}
     try:
-        p_str = str(path)
-        ext = path.suffix.lower()
-        frame = None
-        if ext in (".mp4", ".mov", ".webm", ".mkv", ".avi"):
-            cap = cv2.VideoCapture(p_str)
-            if cap.isOpened():
-                n_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
-                if n_frames > 4:
-                    cap.set(cv2.CAP_PROP_POS_FRAMES, n_frames // 2)
-                ok, frm = cap.read()
-                if ok and frm is not None:
-                    frame = frm
-            cap.release()
-        else:
-            frame = cv2.imread(p_str)
-
-        if frame is None or frame.size == 0:
-            return None
-
-        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        resized = cv2.resize(gray, (9, 8), interpolation=cv2.INTER_AREA)
-        diff = resized[:, 1:] > resized[:, :-1]
-        bits = diff.flatten()
-        val = 0
-        for b in bits:
-            val = (val << 1) | int(bool(b))
-        return val
+        with open(TRACKER_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if "assets" not in data:
+            data["assets"] = []
+        if "queries" not in data:
+            data["queries"] = []
+        return data
     except Exception:
-        return None
+        return {"assets": [], "queries": []}
 
 
-def hamming_distance(h1: int, h2: int) -> int:
-    """Distancia de Hamming entre dos hashes perceptuales de 64 bits."""
-    return (h1 ^ h2).bit_count()
+def _save_tracker(data: dict):
+    """Guarda el tracker a disco."""
+    BRAIN_DIR.mkdir(parents=True, exist_ok=True)
+    with open(TRACKER_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-class AssetTracker:
-    _instance = None
-    _lock = threading.Lock()
-    
-    def __new__(cls):
-        if cls._instance is None:
-            with cls._lock:
-                if cls._instance is None:
-                    cls._instance = super().__new__(cls)
-                    cls._instance._hashes: Set[str] = set()
-                    cls._instance._dhashes: List[int] = []
-                    cls._instance._paths: Set[str] = set()
-                    cls._instance._categories: Dict[str, int] = {}
-        return cls._instance
-    
-    def _hash_file(self, path: Path) -> Optional[str]:
-        try:
-            h = hashlib.sha256()
-            with open(path, 'rb') as f:
-                for chunk in iter(lambda: f.read(8192), b''):
-                    h.update(chunk)
-            return h.hexdigest()
-        except Exception:
-            return None
+def _hash_path(path: str) -> str:
+    """Genera hash corto de una ruta/URL para comparación rápida."""
+    return hashlib.md5(str(path).lower().strip().encode()).hexdigest()[:12]
 
-    def is_visually_similar(self, path: Path, max_hamming: int = 5) -> bool:
-        """Verifica si una imagen o video es visualmente idéntico/casi idéntico por dHash."""
-        dh = compute_visual_dhash(Path(path))
-        if dh is None:
-            return False
-        for existing_dh in self._dhashes:
-            if hamming_distance(dh, existing_dh) <= max_hamming:
-                return True
-        return False
-    
-    def register(self, path: Path, category: str = 'image', max_hamming: int = 5) -> bool:
-        """Registra un asset. Retorna True si es NUEVO, False si ya fue usado (por ruta, SHA256 o dHash)."""
-        with self._lock:
-            p_obj = Path(path)
-            path_str = str(p_obj.resolve())
-            if path_str in self._paths:
-                print(f"[tracker] ⚠️ DUPLICADO detectado: {p_obj.name} (ya usado)")
-                return False
-            file_hash = self._hash_file(p_obj)
-            if file_hash and file_hash in self._hashes:
-                print(f"[tracker] ⚠️ DUPLICADO por hash: {p_obj.name} (contenido idéntico a otro asset)")
-                return False
-            dh = compute_visual_dhash(p_obj)
-            if dh is not None:
-                for existing_dh in self._dhashes:
-                    if hamming_distance(dh, existing_dh) <= max_hamming:
-                        print(f"[tracker] ⚠️ DUPLICADO perceptual dHash: {p_obj.name} (distancia <= {max_hamming})")
-                        return False
-                self._dhashes.append(dh)
-            self._paths.add(path_str)
-            if file_hash:
-                self._hashes.add(file_hash)
-            self._categories[category] = self._categories.get(category, 0) + 1
+
+def register_asset(asset_path: str, short_slug: str, asset_type: str = "video"):
+    """Registra un asset (clip, foto, imagen) usado en un Short."""
+    data = _load_tracker()
+    entry = {
+        "hash": _hash_path(asset_path),
+        "path": str(asset_path)[:200],
+        "slug": short_slug,
+        "type": asset_type,
+        "date": datetime.now().isoformat()
+    }
+    data["assets"].append(entry)
+    # Limpiar entries más viejas de 30 días para no crecer infinito
+    cutoff = (datetime.now() - timedelta(days=30)).isoformat()
+    data["assets"] = [a for a in data["assets"] if a.get("date", "") > cutoff]
+    _save_tracker(data)
+
+
+def is_asset_used_recently(asset_path: str, days: int = 7) -> bool:
+    """Verifica si un asset fue usado en los últimos N días."""
+    data = _load_tracker()
+    target_hash = _hash_path(asset_path)
+    cutoff = (datetime.now() - timedelta(days=days)).isoformat()
+    for entry in data.get("assets", []):
+        if entry.get("hash") == target_hash and entry.get("date", "") > cutoff:
             return True
-    
-    def is_used(self, path: Path, max_hamming: int = 5) -> bool:
-        p_obj = Path(path)
-        path_str = str(p_obj.resolve())
-        if path_str in self._paths:
-            return True
-        if (h := self._hash_file(p_obj)) and h in self._hashes:
-            return True
-        return self.is_visually_similar(p_obj, max_hamming=max_hamming)
-    
-    def get_stats(self) -> dict:
-        return {
-            'total': len(self._paths),
-            'unique_hashes': len(self._hashes),
-            'unique_dhashes': len(self._dhashes),
-            'by_category': dict(self._categories)
-        }
-    
-    def reset(self):
-        with self._lock:
-            self._hashes.clear()
-            self._dhashes.clear()
-            self._paths.clear()
-            self._categories.clear()
-            print("[tracker] 🔄 Asset tracker reseteado")
+    return False
 
-tracker = AssetTracker()
 
+def register_query(query: str, short_slug: str):
+    """Registra un search query usado para buscar stock footage."""
+    data = _load_tracker()
+    entry = {
+        "query": query.lower().strip(),
+        "slug": short_slug,
+        "date": datetime.now().isoformat()
+    }
+    data["queries"].append(entry)
+    cutoff = (datetime.now() - timedelta(days=30)).isoformat()
+    data["queries"] = [q for q in data["queries"] if q.get("date", "") > cutoff]
+    _save_tracker(data)
+
+
+def get_used_queries(days: int = 7) -> set:
+    """Retorna los search queries ya usados recientemente."""
+    data = _load_tracker()
+    cutoff = (datetime.now() - timedelta(days=days)).isoformat()
+    return {
+        q.get("query", "")
+        for q in data.get("queries", [])
+        if q.get("date", "") > cutoff
+    }
+
+
+def get_stats() -> dict:
+    """Retorna estadísticas del tracker."""
+    data = _load_tracker()
+    cutoff_7d = (datetime.now() - timedelta(days=7)).isoformat()
+    recent_assets = [a for a in data.get("assets", []) if a.get("date", "") > cutoff_7d]
+    recent_queries = [q for q in data.get("queries", []) if q.get("date", "") > cutoff_7d]
+    return {
+        "total_assets": len(data.get("assets", [])),
+        "recent_assets_7d": len(recent_assets),
+        "total_queries": len(data.get("queries", [])),
+        "recent_queries_7d": len(recent_queries),
+        "unique_queries_7d": len({q.get("query", "") for q in recent_queries})
+    }
+
+
+# ═══════════════════════════════════════════════════════════════
+# Objeto tracker singleton (compatibilidad con stock_footage.py)
+# ═══════════════════════════════════════════════════════════════
+
+class _AssetTracker:
+    """Wrapper OOP para compatibilidad con `from modules.asset_tracker import tracker`."""
+
+    def register(self, asset_path, asset_type: str = "video", slug: str = ""):
+        """Registra un asset usado."""
+        register_asset(str(asset_path), slug or "unknown", asset_type)
+
+    def is_used(self, asset_path, days: int = 7) -> bool:
+        """Verifica si un asset fue usado recientemente."""
+        return is_asset_used_recently(str(asset_path), days)
+
+    def register_search(self, query: str, slug: str = ""):
+        """Registra un search query."""
+        register_query(query, slug or "unknown")
+
+    def used_queries(self, days: int = 7) -> set:
+        """Retorna queries usados recientemente."""
+        return get_used_queries(days)
+
+    def stats(self) -> dict:
+        return get_stats()
+
+
+tracker = _AssetTracker()
