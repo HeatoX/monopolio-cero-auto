@@ -298,41 +298,120 @@ DAYS_METADATA = [
 ]
 
 
-def _viralize_b2c_short_title(title: str, entity: str, lang: str = "es") -> str:
-    """Transforma títulos corporativos B2B (holdings desconocidos) en ganchos B2C magnéticos de alto CTR para Shorts."""
+def _viralize_b2c_short_title(title: str, entity: str, lang: str = "es", use_ai: bool = True) -> str:
+    """Transforma CUALQUIER título en un gancho B2C ultra-viral de alto CTR usando Gemini.
+    
+    Fórmulas virales (estilo MrBeast/MagnatesMedia):
+    - CIFRA + MARCA + REVELACIÓN: "Red Bull Gana $10.000M Sin Fabricar NADA 🤯"
+    - PREGUNTA PROHIBIDA: "¿Por Qué NADIE Puede Comprar un Rolex? 🚫"
+    - SECRETO EXPUESTO: "El Secreto de Nike Que NADIE Te Cuenta 💀"
+    - TRAMPA/ESTAFA: "La Trampa de Tinder Que Te Cobra Sin Saberlo 💔"
+    """
     t = str(title or "").strip()
+    if not t:
+        return t
+
+    # 1. Rewrites manuales para marcas específicas (máxima calidad garantizada)
     low = f"{t.lower()} {str(entity or '').lower()}"
-    if lang == "es":
-        b2c_rewrites_es = [
+    _manual = {
+        "es": [
             ("match group", "La Gran Mentira de Tinder: Todas las Apps de Citas Tienen el Mismo Dueño 💔"),
-            ("ab inbev", "La Ilusión de la Cerveza: 1 Sola Mega-Empresa Es Dueña de Casi Todas 🍺"),
-            ("luxottica", "El Monopolio de Tus Gafas: Por Qué Cuestan $300 Si Fabricarlas Cuesta $15 🕶️"),
+            ("ab inbev", "La Ilusión de la Cerveza: 1 Sola Empresa Es Dueña de TODAS 🍺"),
+            ("luxottica", "Tus Gafas Cuestan $300 Pero Fabricarlas Cuesta $15: El Monopolio 🕶️"),
             ("de beers", "La Gran Mentira de los Diamantes: No Son Raros, Están Escondidos 💎"),
-            ("rolex", "El Secreto de Rolex: La Empresa Multimillonaria Que No Tiene Dueño ⌚"),
-            ("ferrari", "Por Qué Tener Millones NO Te Alcanza Para Comprar un Ferrari Nuevo 🏎️"),
-            ("ticketmaster", "La Mafia de los Conciertos: Por Qué Tus Entradas Cuestan el Doble 🎟️"),
-            ("sysco", "Por Qué Todos los Restaurantes Saben Igual: El Monopolio Invisible de Tu Comida 🍔"),
-            ("insys", "Sobornaron Médicos Para Recetar Fentanilo Como Si Fuera Jarabe ⚠️"),
-        ]
-        for k, v in b2c_rewrites_es:
-            if k in low:
-                return v
-    else:
-        b2c_rewrites_en = [
-            ("match group", "The Dating App Lie: 1 Company Secretly Owns Tinder, Hinge & OkCupid 💔"),
-            ("ab inbev", "The Beer Illusion: 1 Mega-Cartel Secretly Owns Almost Every Brand 🍺"),
-            ("luxottica", "The Eyewear Monopoly: Why $15 Glasses Cost You $300 🕶️"),
+            ("rolex", "El Secreto de Rolex: La Empresa de $10.000M Que No Tiene Dueño ⌚"),
+            ("ferrari", "¿Por Qué Tener Millones NO Alcanza Para Comprar un Ferrari? 🏎️"),
+            ("ticketmaster", "La Mafia de los Conciertos: Por Qué Tus Entradas Cuestan el DOBLE 🎟️"),
+            ("sysco", "Por Qué TODOS los Restaurantes Saben Igual: El Monopolio de Tu Comida 🍔"),
+            ("mckinsey", "Los Asesores SECRETOS Que Controlan Gobiernos Sin Ser Elegidos 🕴️"),
+        ],
+        "en": [
+            ("match group", "The Dating App Lie: 1 Company Owns Tinder, Hinge & OkCupid 💔"),
+            ("ab inbev", "The Beer Illusion: 1 Mega-Cartel Secretly Owns EVERY Brand 🍺"),
+            ("luxottica", "Your $300 Glasses Cost $15 to Make: The Eyewear Monopoly 🕶️"),
             ("de beers", "The Biggest Lie in History: Diamonds Aren't Actually Rare 💎"),
-            ("rolex", "The Rolex Secret: A Billion-Dollar Luxury Empire With Zero Owners ⌚"),
-            ("ferrari", "Why Millions of Dollars Still Can't Buy You a Brand-New Ferrari 🏎️"),
-            ("ticketmaster", "The Concert Ticket Mafia: Why Your Tickets Cost Double 🎟️"),
+            ("rolex", "The $10B Luxury Empire With ZERO Owners: Rolex's Secret ⌚"),
+            ("ferrari", "Why Millions of Dollars STILL Can't Buy You a New Ferrari 🏎️"),
+            ("ticketmaster", "The Concert Ticket Mafia: Why Your Tickets Cost DOUBLE 🎟️"),
             ("sysco", "Why Every Restaurant Tastes the Same: The Hidden Food Monopoly 🍔"),
-            ("insys", "They Bribed Doctors to Prescribe Fentanyl Like Cough Syrup ⚠️"),
+            ("mckinsey", "The SECRET Advisors Controlling Governments Without Being Elected 🕴️"),
         ]
-        for k, v in b2c_rewrites_en:
-            if k in low:
-                return v
-    return t
+    }
+    for k, v in _manual.get(lang, _manual["es"]):
+        if k in low:
+            return v
+
+    # 2. Gemini: generar título viral para CUALQUIER tema
+    if not use_ai:
+        return t
+    try:
+        from modules.script import generate_gemini_content
+        entity_name = str(entity or "").strip() or t
+        if lang == "es":
+            prompt = f"""Genera UN título viral para YouTube Short sobre: "{entity_name}"
+Título original: "{t}"
+
+REGLAS:
+- Máximo 54 caracteres + 1 emoji al final
+- Usa la marca/empresa FAMOSA que la gente conoce (no el holding corporativo)
+- Capitaliza Cada Palabra Importante
+- Usa MAYÚSCULAS en 1-2 palabras clave (NADIE, NADA, TODO, NUNCA, SECRETO)
+- Incluye cifra o dato impactante si es posible
+
+FÓRMULAS (elige la mejor):
+- CIFRA + MARCA + REVELACIÓN: "Red Bull Gana $10.000M Sin Fabricar NADA 🤯"
+- PREGUNTA PROHIBIDA: "¿Por Qué NADIE Puede Comprar un Rolex? 🚫"
+- SECRETO EXPUESTO: "El Secreto de $65.000M Que Wall Street NO Vio 💰"
+
+Responde SOLO el título, nada más."""
+        else:
+            prompt = f"""Generate ONE viral YouTube Short title about: "{entity_name}"
+Original title: "{t}"
+
+RULES:
+- Maximum 55 characters + 1 emoji at the end
+- Use the FAMOUS brand/company name people know (not the corporate holding)
+- Capitalize Each Important Word
+- Use ALL CAPS for 1-2 keywords (NOBODY, NOTHING, EVERY, NEVER, SECRET)
+- Include a shocking number or stat if possible
+
+FORMULAS (pick best):
+- NUMBER + BRAND + REVEAL: "Red Bull Makes $10B Without Making ANYTHING 🤯"
+- FORBIDDEN QUESTION: "Why NOBODY Can Buy a Rolex? 🚫"
+- SECRET EXPOSED: "Nike's $65B Secret Wall Street MISSED 💰"
+
+Respond ONLY with the title, nothing else."""
+
+        result = generate_gemini_content(prompt, temperature=0.9)
+        result = result if isinstance(result, str) else getattr(result, "text", None)
+        if result:
+            viral_title = result.strip().strip('"').strip("'").strip()
+            # Validar que no sea basura
+            if 10 < len(viral_title) < 80 and not viral_title.startswith("{"):
+                return viral_title
+    except Exception:
+        pass
+
+    # 3. Fallback: reescritura por patrones si Gemini falla
+    entity_clean = str(entity or "").split("/")[0].split("(")[0].strip()
+    if not entity_clean:
+        return t
+    if lang == "es":
+        import random
+        patterns = [
+            f"El SECRETO de {entity_clean} Que NADIE Te Cuenta 🤫",
+            f"¿Por Qué {entity_clean} Controla TODO Sin Que Lo Sepas? 😱",
+            f"La Verdad OCULTA Detrás de {entity_clean} 💀",
+        ]
+        return random.choice(patterns)
+    else:
+        import random
+        patterns = [
+            f"{entity_clean}'s SECRET Nobody Talks About 🤫",
+            f"Why {entity_clean} Controls EVERYTHING You Buy 😱",
+            f"The HIDDEN Truth Behind {entity_clean} 💀",
+        ]
+        return random.choice(patterns)
 
 
 def _get_trending_catalog_matches(available_catalog: list) -> list:
@@ -410,6 +489,92 @@ def _get_trending_catalog_matches(available_catalog: list) -> list:
     return [item for _, item in matches[:5]]  # Máximo 5 trending
 
 
+VIRALITY_CACHE = BRAIN_DIR / "virality_scores.json"
+
+
+def _rank_topics_by_virality(available_catalog: list) -> list:
+    """Ordena los temas disponibles por potencial viral (1-10) evaluado por Gemini.
+
+    Criterios: marca famosa que todo el mundo conoce, escándalo/conflicto, cifra impactante,
+    conexión con el bolsillo o la vida del espectador. Los puntajes se cachean en
+    brain/virality_scores.json para no volver a evaluar los mismos temas.
+    """
+    if not available_catalog:
+        return available_catalog
+
+    cache = {}
+    if VIRALITY_CACHE.exists():
+        try:
+            cache = json.loads(VIRALITY_CACHE.read_text(encoding="utf-8"))
+        except Exception:
+            cache = {}
+
+    def _key(item):
+        return _normalize_text(item.get("entity", "") or item.get("title_es", ""))
+
+    pending = [it for it in available_catalog if _key(it) and _key(it) not in cache]
+
+    if pending:
+        try:
+            from modules.script import generate_gemini_content
+            lines = "\n".join(f"- {it.get('entity', '')} :: {it.get('title_es', '')}" for it in pending[:150])
+            prompt = f"""Eres el estratega de crecimiento de un canal de YouTube Shorts sobre monopolios y escándalos corporativos (público latino y angloparlante).
+
+Puntúa del 1 al 10 el POTENCIAL VIRAL de cada tema para un Short de 45 segundos:
+- 10 = marca que TODO el mundo usa/conoce + escándalo o secreto impactante + cifra brutal (ej: Red Bull, Tinder, McDonald's, Boeing 737 MAX, Enron)
+- 5 = tema interesante pero marca poco conocida para el público general
+- 1 = tema técnico/B2B que nadie busca (consultoras, holdings, empresas industriales desconocidas)
+
+Temas:
+{lines}
+
+Responde SOLO un JSON: {{"entidad exacta": puntaje, ...}}"""
+            raw = generate_gemini_content(prompt, json_mode=True, temperature=0.2)
+            raw = raw if isinstance(raw, str) else getattr(raw, "text", raw)
+            parsed = raw
+            if isinstance(raw, str):
+                txt = raw.strip().strip("`")
+                if txt.lower().startswith("json"):
+                    txt = txt[4:]
+                parsed = json.loads(txt)
+            got = 0
+            items = []
+            if isinstance(parsed, dict):
+                inner = parsed.get("scores") or parsed.get("temas") if isinstance(parsed.get("scores") or parsed.get("temas"), (dict, list)) else None
+                parsed = inner if inner is not None else parsed
+            if isinstance(parsed, dict):
+                items = list(parsed.items())
+            elif isinstance(parsed, list):
+                for obj in parsed:
+                    if isinstance(obj, dict):
+                        ent = obj.get("entidad") or obj.get("entity") or obj.get("tema") or obj.get("name")
+                        sc = obj.get("puntaje") or obj.get("score") or obj.get("puntuacion")
+                        if ent is not None:
+                            items.append((ent, sc))
+            for ent, sc in items:
+                try:
+                    cache[_normalize_text(ent)] = float(sc)
+                    got += 1
+                except (TypeError, ValueError):
+                    continue
+            if got:
+                BRAIN_DIR.mkdir(parents=True, exist_ok=True)
+                VIRALITY_CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+                print(f"[planner] 🎯 Ranking viral: {got} temas puntuados por Gemini")
+            else:
+                print(f"[planner] ⚠️ Ranking viral: Gemini no devolvió puntajes válidos ({str(raw)[:120]})")
+        except Exception as e:
+            print(f"[planner] ⚠️ Ranking viral no disponible (se usa orden del catálogo): {e}")
+
+    ranked = sorted(
+        (dict(it, _viral_score=cache.get(_key(it), 5.0)) for it in available_catalog),
+        key=lambda it: it["_viral_score"], reverse=True
+    )
+    top = [f"{it.get('entity', '?')} ({it['_viral_score']:.0f})" for it in ranked[:7]]
+    print(f"[planner] 🏆 Top viral: {', '.join(top)}")
+    return ranked
+
+
 def generate_weekly_shorts_plan(custom_prefs: dict = None) -> list[dict]:
     """Genera un plan de 7 Shorts (Lunes a Domingo) garantizando 100% no repetición con el cerebro."""
     from modules.topic_catalog import CATALOG_TOPICS, refresh_catalog
@@ -444,6 +609,9 @@ def generate_weekly_shorts_plan(custom_prefs: dict = None) -> list[dict]:
     # Descartar previamente todos los temas ya usados
     available_catalog = [item for item in CATALOG_TOPICS if not is_topic_already_used(item, used_copy)]
 
+    # VIRALITY RANKING: Gemini puntúa cada tema disponible para elegir "lo mejor de lo mejor"
+    available_catalog = _rank_topics_by_virality(available_catalog)
+
     # TRENDING BOOST: Priorizar temas del catálogo que coincidan con tendencias actuales
     trending_topics = _get_trending_catalog_matches(available_catalog)
     if trending_topics:
@@ -473,7 +641,7 @@ def generate_weekly_shorts_plan(custom_prefs: dict = None) -> list[dict]:
 
         # 1. Buscar en available_catalog un tema que coincida con la rama del día y que no esté usado
         pref_cats = [c.lower() for c in day_info.get("pref_categories", [])]
-        for cat_item in list(available_catalog):
+        for cat_item in (list(available_catalog) if not chosen_topic else []):
             if is_topic_already_used(cat_item, used_copy):
                 available_catalog.remove(cat_item)
                 continue
@@ -485,7 +653,7 @@ def generate_weekly_shorts_plan(custom_prefs: dict = None) -> list[dict]:
                 any(_normalize_text(p) in _normalize_text(cat_item.get("entity", "")) for p in day_info.get("pref_entities", []))
             )
 
-            if branch_match:
+            if branch_match and cat_item.get("_viral_score", 5.0) >= 7:
                 chosen_topic = cat_item
                 available_catalog.remove(cat_item)
                 break
@@ -538,8 +706,8 @@ def generate_weekly_shorts_plan(custom_prefs: dict = None) -> list[dict]:
 
         # Registrar de inmediato en used_copy para que los siguientes días de esta semana no lo repitan
         ent_str = chosen_topic.get("entity", "")
-        tit_str = _viralize_b2c_short_title(chosen_topic.get("title_es", ""), ent_str, lang="es")
-        tit_en_str = _viralize_b2c_short_title(chosen_topic.get("title_en", ""), ent_str, lang="en")
+        tit_str = _viralize_b2c_short_title(chosen_topic.get("title_es", ""), ent_str, lang="es", use_ai=False)
+        tit_en_str = _viralize_b2c_short_title(chosen_topic.get("title_en", ""), ent_str, lang="en", use_ai=False)
         if ent_str:
             used_copy["entities"].add(_normalize_text(ent_str))
             used_copy["entity_tokens"].update(_extract_entity_tokens(ent_str))
@@ -562,7 +730,57 @@ def generate_weekly_shorts_plan(custom_prefs: dict = None) -> list[dict]:
             "result_folders": {}
         })
 
+    _batch_viralize_plan_titles(plan)
     return plan
+
+
+def _batch_viralize_plan_titles(plan: list) -> None:
+    """Genera los 14 títulos virales (ES + EN) del plan en UNA sola llamada a Gemini."""
+    if not plan:
+        return
+    try:
+        from modules.script import generate_gemini_content
+        lines = "\n".join(
+            f'{i}. Tema: "{d["entity"]}" | Título actual ES: "{d["title_es"]}" | EN: "{d["title_en"]}" | Dato: "{d.get("punchline", "")}"'
+            for i, d in enumerate(plan, 1)
+        )
+        prompt = f"""Eres el mejor escritor de títulos de YouTube Shorts del mundo (estilo MrBeast / MagnatesMedia).
+Canal ES: MONOPOLIO CERO. Canal EN: MONOPOLY ZERO. Tema: monopolios, escándalos y secretos corporativos.
+
+Reescribe el título de cada tema para MÁXIMO CTR, en español Y en inglés:
+- Máximo 55 caracteres + 1 emoji al final
+- Usa la MARCA famosa que la gente conoce (Instagram, no "Meta Platforms"; TikTok, no "ByteDance")
+- Capitaliza Cada Palabra Importante y pon 1-2 palabras clave en MAYÚSCULAS (NADIE, TODO, SECRETO / NOBODY, EVERY, SECRET)
+- Incluye una cifra brutal si el tema la tiene
+- Fórmulas: CIFRA + MARCA + REVELACIÓN · PREGUNTA PROHIBIDA · SECRETO EXPUESTO · TRAMPA/ESTAFA
+- El título EN debe ser nativo (no traducción literal)
+
+Temas:
+{lines}
+
+Responde SOLO un JSON: [{{"n": 1, "es": "...", "en": "..."}}, ...]"""
+        raw = generate_gemini_content(prompt, json_mode=True, temperature=0.85)
+        raw = raw if isinstance(raw, str) else getattr(raw, "text", raw)
+        data = json.loads(raw.strip().strip("`").removeprefix("json")) if isinstance(raw, str) else raw
+        if isinstance(data, dict):
+            data = data.get("titles") or data.get("titulos") or list(data.values())[0]
+        updated = 0
+        for obj in data or []:
+            try:
+                i = int(obj.get("n")) - 1
+            except (TypeError, ValueError, AttributeError):
+                continue
+            if not (0 <= i < len(plan)):
+                continue
+            es, en = str(obj.get("es", "")).strip(), str(obj.get("en", "")).strip()
+            if 10 < len(es) < 85:
+                plan[i]["title_es"] = es
+                updated += 1
+            if 10 < len(en) < 85:
+                plan[i]["title_en"] = en
+        print(f"[planner] ✨ Títulos virales generados por IA para {updated}/{len(plan)} días")
+    except Exception as e:
+        print(f"[planner] ⚠️ Títulos IA no disponibles (se usan los del catálogo): {e}")
 
 
 def get_alternative_topic_for_day(day_index: int, exclude_entities: list[str] = None) -> dict:

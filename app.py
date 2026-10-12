@@ -597,10 +597,20 @@ Responde ÚNICAMENTE en JSON:
             if isinstance(ai_ideas, list):
                 ideas = ai_ideas if force_ai else (ideas + ai_ideas)
 
+        # Eliminar de la lista TODO tema ya usado (Shorts o documentales) para que nunca vuelva a salir
+        from modules.shorts_weekly_planner import get_all_used_topics_and_entities, is_topic_already_used
+        used_mem = get_all_used_topics_and_entities()
+        fresh = []
+        removed = 0
         for it in ideas:
-            is_dup, match, score = check_topic_similarity(it["title_es"], entity=it.get("entity"))
-            it["is_duplicate"] = is_dup
-            it["match_title"] = match
+            is_dup, match, score = check_topic_similarity(it.get("title_es", ""), entity=it.get("entity"))
+            if is_dup or is_topic_already_used(it, used_mem):
+                removed += 1
+                continue
+            it["is_duplicate"] = False
+            it["match_title"] = None
+            fresh.append(it)
+        ideas = fresh
 
         return jsonify({
             "status": "ok",
@@ -616,10 +626,24 @@ Responde ÚNICAMENTE en JSON:
                 "Ascenso y Caída de Gigantes",
                 "Titanes & Innovación"
             ],
-            "ideas": ideas
+            "ideas": ideas,
+            "removed_used": removed
         })
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
+
+
+@app.route("/api/filter_used", methods=["POST"])
+def api_filter_used():
+    """Indica cuáles de los títulos recibidos ya fueron usados (para ocultarlos en el panel)."""
+    try:
+        from modules.shorts_weekly_planner import get_all_used_topics_and_entities, is_topic_already_used
+        titles = (request.get_json(silent=True) or {}).get("titles", [])
+        used_mem = get_all_used_topics_and_entities()
+        used_titles = [t for t in titles if is_topic_already_used({"title_es": t, "entity": t.split(":")[0]}, used_mem)]
+        return jsonify({"status": "ok", "used": used_titles})
+    except Exception as e:
+        return jsonify({"status": "error", "used": [], "message": str(e)})
 
 
 @app.route("/api/refresh_catalog", methods=["POST"])
@@ -3328,6 +3352,27 @@ INDEX_HTML = """<!DOCTYPE html>
 
     // Inicialización automática de monitor de cola semanal
     pollWeeklyStatus();
+
+    // Ocultar botones rápidos de temas que ya se usaron (nunca vuelven a salir)
+    async function hideUsedQuickTopics() {
+      const btns = Array.from(document.querySelectorAll('.pill-btn[onclick*="setQuickTopic"]'));
+      const map = new Map();
+      btns.forEach(b => {
+        const oc = b.getAttribute('onclick') || '';
+        const a = oc.indexOf("setQuickTopic('"), z = oc.lastIndexOf("')");
+        if (a >= 0 && z > a) map.set(oc.substring(a + 15, z), b);
+      });
+      if (!map.size) return;
+      try {
+        const res = await fetch('/api/filter_used', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({titles: Array.from(map.keys())})
+        });
+        const data = await res.json();
+        (data.used || []).forEach(t => { const b = map.get(t); if (b) b.style.display = 'none'; });
+      } catch(e) { console.warn('filter_used', e); }
+    }
+    hideUsedQuickTopics();
 
     // ===== YOUTUBE & REDES =====
     async function loadUploadFolders() {
