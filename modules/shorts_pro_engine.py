@@ -438,8 +438,17 @@ def generate_short_script_and_shotlist(topic_title: str, lang: str = "es", log_c
 Debes crear un YouTube Short VERTICAL DE MÁXIMA RETENCIÓN Y ALTO CTR sobre: '{topic_title}'.
 
 REGLAS SAGRADAS DE VIRALIDAD Y RETENCIÓN:
-1. TÍTULO B2C DE ALTO IMPACTO (CERO NOMBRES CORPORATIVOS OSCUROS):
-   - NUNCA uses nombres de holdings desconocidos en el título ("Match Group", "AB InBev", "Luxottica", "Flutter"). Usa SIEMPRE la marca famosa que el espectador conoce ("Tinder", "Rolex", "Ferrari", "Cerveza Corona", "Ray-Ban") + conflicto directo al bolsillo o psicología del espectador + cifra o secreto.
+1. TÍTULO B2C ULTRA-VIRAL (FÓRMULA MAGNATES/MRBEAST):
+   - NUNCA uses nombres de holdings desconocidos en el título ("Match Group", "AB InBev", "Luxottica", "Flutter"). Usa SIEMPRE la marca famosa que el espectador conoce ("Tinder", "Rolex", "Ferrari", "Cerveza Corona", "Ray-Ban").
+   - FÓRMULAS GANADORAS (elige la más impactante para este tema):
+     * CIFRA + MARCA + REVELACIÓN: "Red Bull Gana $10.000M Sin Fabricar NADA 🤯"
+     * PREGUNTA PROHIBIDA: "¿Por Qué NADIE Puede Comprar un Rolex? 🚫"  
+     * SECRETO EXPUESTO: "El Secreto de $65.000M Que Wall Street NO Vio 💰"
+     * DUELO ÉPICO: "Ferrari vs Lamborghini: El Insulto Que Creó un Imperio ⚔️"
+     * TRAMPA/ESTAFA: "La Trampa de Tinder Que Te Cobra Sin Saberlo 💔"
+   - FORMATO: Máximo 54 chars, 1 emoji al final, Capitalizar Cada Palabra, usar MAYÚSCULAS en 1-2 palabras clave (NADIE, NADA, TODO, NUNCA, SECRETO).
+   - GENERA 3 OPCIONES usando 3 fórmulas distintas para ES y EN.
+   - EN INGLÉS: Misma energía viral. "Red Bull Makes $10B Without Making ANYTHING 🤯", "Why NOBODY Can Buy a Rolex? 🚫"
 2. DURACIÓN Y EXTENSIÓN ÓPTIMA (35 A 42 SEGUNDOS):
    - Longitud estricta: entre 88 y 105 PALABRAS totales (incluyendo el CTA final).
 3. ESTRUCTURA EN 4 FASES CON CTA DE DEBATE E INVESTIGACIÓN INTEGRADO:
@@ -455,8 +464,8 @@ REGLAS SAGRADAS DE VIRALIDAD Y RETENCIÓN:
 
 Responde ÚNICAMENTE con un JSON válido con este formato:
 {{
-  "title_es": "Título viral B2C con gancho directo (máx 54 caracteres con 1 emoji)",
-  "title_en": "Viral B2C Title (< 55 chars with 1 emoji)",
+  "title_es": "Título viral ES usando la MEJOR fórmula: CIFRA + MARCA + REVELACIÓN o PREGUNTA PROHIBIDA (máx 54 chars + 1 emoji)",
+  "title_en": "Viral EN title using BEST formula: NUMBER + BRAND + REVEAL or FORBIDDEN QUESTION (max 55 chars + 1 emoji)",
   "left_pill_es": "MARCA O SUJETO A (ej: FERRARI, TINDER, ROLEX)",
   "right_pill_es": "RIVAL O CONTRAPARTE B (ej: LISTA NEGRA, TU MENTE, ESCASEZ)",
   "left_pill_en": "BRAND OR SUBJECT A (e.g. FERRARI, TINDER, ROLEX)",
@@ -488,23 +497,23 @@ Responde ÚNICAMENTE con un JSON válido con este formato:
   ],
   "youtube_metadata_es": {{
     "title_options": [
-      "Opción A: Pregunta directa al espectador con marca famosa y emoji",
-      "Opción B: Secreto + cifra de impacto y emoji",
-      "Opción C: Duelo o prohibición sorprendente y emoji"
+      "Fórmula A: CIFRA IMPACTANTE + MARCA FAMOSA + REVELACIÓN (ej: 'Red Bull Gana $10.000M Sin Fabricar NADA 🤯', 'Nike Paga $2 Por Zapatillas de $200 💀')",
+      "Fórmula B: PREGUNTA PROHIBIDA + EMOJI (ej: '¿Por Qué NADIE Puede Comprar un Rolex? 🚫', '¿Sabías Que TU Cerveza Tiene UN Solo Dueño? 🍺')",
+      "Fórmula C: SECRETO/TRAMPA + CONSECUENCIA (ej: 'La Trampa de Tinder Que Te Cobra Sin Que Lo Sepas 💔', 'El Fraude de $65.000M Que Wall Street NO Vio Venir 💰')"
     ],
-    "description": "3 párrafos persuasivos en español cerrando con llamado a comentar qué otra empresa investigar. #Shorts #MonopolioCero #Finanzas #Negocios #Poder",
-    "pinned_comment": "📌 ¿Fue una jugada maestra o un abuso de poder? Comenta abajo qué otra empresa, marca o millonario quieres que destapemos en el próximo video 👇 Los leo a todos.",
-    "tags": ["Shorts", "Monopolio Cero", "Finanzas", "Empresas", "Documental", "Negocios", "Poder"]
+    "description": "Escribe 5 líneas de descripción ultra-SEO en español siguiendo esta estructura EXACTA:\nLÍNEA 1: Gancho de 1 oración que repite la revelación del título con más detalle y urgencia.\nLÍNEA 2: Dato adicional impactante que NO está en el video (bonus para el lector).\nLÍNEA 3: '🔴 SUSCRÍBETE a Monopolio Cero para más investigaciones como esta.'\nLÍNEA 4: '💬 Comenta qué empresa, marca o millonario quieres que destapemos.'\nLÍNEA 5: Bloque de 8-10 hashtags estratégicos: #Shorts #MonopolioCero #[MarcaFamosa] #[Industria] #Finanzas #Negocios #Documental #Monopolio #[PalabraClave1] #[PalabraClave2]",
+    "pinned_comment": "📌 Escribe un comentario fijado POLÉMICO que divida opiniones y genere debate. Formato: Dato extra + pregunta divisiva + CTA. Ejemplo: 'Red Bull gasta más en marketing que en ingredientes. ¿Genio del negocio o estafa legal? 👇 Comenta y suscríbete para el próximo caso.'",
+    "tags": ["Genera 25-30 tags SEO relevantes incluyendo: nombre de marca, nombre corporativo, industria, país, CEO si aplica, sinónimos, términos relacionados, competidores, conceptos clave. Ejemplo para Red Bull: Shorts, Monopolio Cero, Red Bull, Dietrich Mateschitz, bebidas energéticas, energy drinks, marketing, monopolio, Austria, empresa sin fábricas, publicidad extrema, Fórmula 1, Red Bull Racing, Felix Baumgartner, negocios, finanzas, documental, economía, estrategia empresarial, imperio empresarial, marca de lujo, billonarios, corporaciones, capitalismo, poder corporativo"]
   }},
   "youtube_metadata_en": {{
     "title_options": [
-      "Option A: Direct question with household brand and emoji",
-      "Option B: Secret + shocking figure and emoji",
-      "Option C: Surprising ban or rivalry hook and emoji"
+      "Formula A: SHOCKING NUMBER + FAMOUS BRAND + REVEAL (e.g. 'Red Bull Makes $10B Without Making ANYTHING 🤯', 'Nike Pays $2 For $200 Shoes 💀')",
+      "Formula B: FORBIDDEN QUESTION + EMOJI (e.g. 'Why NOBODY Can Buy a Rolex? 🚫', 'Did You Know YOUR Beer Has ONE Single Owner? 🍺')",
+      "Formula C: SECRET/TRAP + CONSEQUENCE (e.g. 'Tinder's Hidden Fee You Never Knew About 💔', 'The $65B Fraud Wall Street MISSED 💰')"
     ],
-    "description": "3 persuasive paragraphs in English ending with a call to comment which company to investigate next. #Shorts #MonopolyZero #Finance #Business #Power",
-    "pinned_comment": "📌 Was this a masterstroke or an abuse of power? Comment below which company, brand, or billionaire we should expose in the next video 👇 Reading all comments.",
-    "tags": ["Shorts", "Monopoly Zero", "Finance", "Business", "Documentary", "Corporate Power", "Economy"]
+    "description": "Write 5 lines of ultra-SEO English description following this EXACT structure:\nLINE 1: 1-sentence hook expanding the title revelation with more detail and urgency.\nLINE 2: Additional shocking fact NOT in the video (bonus for the reader).\nLINE 3: '🔴 SUBSCRIBE to Monopoly Zero for more investigations like this one.'\nLINE 4: '💬 Comment which company, brand, or billionaire you want us to expose next.'\nLINE 5: Block of 8-10 strategic hashtags: #Shorts #MonopolyZero #[FamousBrand] #[Industry] #Finance #Business #Documentary #Monopoly #[Keyword1] #[Keyword2]",
+    "pinned_comment": "📌 Write a CONTROVERSIAL pinned comment that splits opinions and drives debate. Format: Extra fact + divisive question + CTA. Example: 'Red Bull spends more on marketing than ingredients. Business genius or legal scam? 👇 Comment and subscribe for the next case.'",
+    "tags": ["Generate 25-30 relevant SEO tags including: brand name, corporate name, industry, country, CEO if applicable, synonyms, related terms, competitors, key concepts. Same depth as the Spanish tags."]
   }}
 }}"""
 
@@ -2435,33 +2444,42 @@ def _build_english_metadata(short_data: dict, topic_title: str) -> dict:
         if desc and not _is_mostly_spanish(desc):
             return meta_en
 
-    # 2. Generar metadatos nativos en inglés optimizados para retención y CTR
+    # 2. Generar metadatos nativos en inglés ULTRA-VIRALES
     clean_topic = re.sub(r'[\U00010000-\U0010ffff]', '', str(title_en)).strip()
     clean_topic = "".join(c for c in clean_topic if ord(c) < 128 or c.isalnum() or c.isspace()).strip()
     clean_topic = re.sub(r'^(the\s+|why\s+|how\s+)', '', clean_topic, flags=re.IGNORECASE).strip()
     main_topic = re.split(r'[:\-–—]', clean_topic)[0].strip() or clean_topic
 
+    # Fórmulas virales para títulos EN
     title_opts = [
-        f"The {main_topic} Monopoly Exposed 🤫",
-        f"Why {main_topic} Quietly Controls Everything ⚠️",
-        f"The Truth Behind {main_topic} 📉"
+        f"{main_topic}'s SECRET Nobody Talks About 🤯",
+        f"Why {main_topic} Controls EVERYTHING You Buy ⚠️",
+        f"The {main_topic} Scam: How They Rob You Legally 💀"
     ]
 
-    sentences = [s.strip() for s in re.split(r'[\.\!\?]', script_en) if len(s.strip()) > 15]
-    lead = ". ".join(sentences[:2]) + "." if sentences else f"The hidden corporate empire behind {clean_topic}."
+    sentences = [s.strip() for s in re.split(r'[\.!\?]', script_en) if len(s.strip()) > 15]
+    lead = ". ".join(sentences[:2]) + "." if sentences else f"The shocking truth behind {clean_topic} that nobody talks about."
 
     desc_en = (
         f"{lead}\n\n"
-        f"In this investigation, Monopoly Zero exposes how a single unchecked power player rigged this market and eliminated real competition.\n\n"
-        f"Subscribe to Monopoly Zero for weekly investigations into corporate monopolies, shadow power, and financial scandals.\n\n"
-        f"#Shorts #MonopolyZero #Business #Finance #Investigation #Tech #CorporatePower #Economy"
+        f"In this investigation, Monopoly Zero exposes how {main_topic} rigged the market and eliminated real competition.\n\n"
+        f"🔴 SUBSCRIBE to Monopoly Zero for weekly investigations into corporate monopolies, shadow power, and financial scandals.\n"
+        f"💬 Comment which company, brand, or billionaire you want us to expose next.\n\n"
+        f"#Shorts #MonopolyZero #{re.sub(r'[^A-Za-z0-9]', '', main_topic)[:20]} "
+        f"#Business #Finance #Investigation #Monopoly #Economy #CorporatePower #Documentary"
     )
 
-    pinned_en = "Masterstroke or abuse of power? Comment below which company or billionaire we should expose next 👇"
+    pinned_en = (
+        f"📌 {main_topic} doesn't want you to know this. Business genius or corporate crime? "
+        f"👇 Drop your take below and subscribe for the next exposé."
+    )
 
     tags_en = [
-        "Shorts", "Monopoly Zero", "Business", "Finance", "Documentary",
-        "Investigation", "Economy", "Corporate Power", "Unchecked Monopoly", clean_topic[:30]
+        "Shorts", "Monopoly Zero", main_topic[:25],
+        "Business", "Finance", "Documentary", "Investigation", "Economy",
+        "Corporate Power", "Monopoly", "Scandal", "Secrets", "Money",
+        "Wall Street", "Capitalism", "Fraud", "History", "Technology",
+        "Companies", "Billionaires"
     ]
 
     return {
@@ -2482,10 +2500,25 @@ def export_youtube_shorts_kit(output_dir: Path, short_data: dict, topic_title: s
         meta = _build_english_metadata(short_data, topic_title)
         short_data["youtube_metadata_en"] = meta
         titles = meta.get("title_options", [short_data.get("title_en", topic_title)])
-        desc = meta.get("description", "")
-        pinned = meta.get("pinned_comment", "Masterstroke or abuse of power? Comment below which company we should expose next 👇")
-        tags = meta.get("tags", ["Shorts", "Monopoly Zero", "Finance", "Business", "Documentary"])
         topic_display = short_data.get("title_en") or topic_title
+        topic_clean_en = re.sub(r'[^\w\s]', '', topic_display).strip()
+        desc = meta.get("description", (
+            f"The truth behind {topic_clean_en} that nobody talks about. An exclusive investigation by {channel_name}.\n\n"
+            f"🔴 SUBSCRIBE to {channel_name} for more investigations like this.\n"
+            f"💬 Comment which company, brand, or billionaire you want us to expose next.\n\n"
+            f"#Shorts #MonopolyZero #{re.sub(r'[^A-Za-z0-9]', '', topic_clean_en)[:20]} "
+            f"#Finance #Business #Documentary #Monopoly #Economy #Power #Investigation"
+        ))
+        pinned = meta.get("pinned_comment", (
+            f"📌 Did you know this about {topic_clean_en}? Business genius or abuse of power? "
+            f"👇 Comment your take and subscribe for the next case we're exposing."
+        ))
+        tags = meta.get("tags", [
+            "Shorts", "Monopoly Zero", topic_clean_en.split()[0] if topic_clean_en else "Company",
+            "Finance", "Business", "Documentary", "Monopoly", "Economy", "Power",
+            "Investigation", "Corporations", "Capitalism", "Secrets", "Money",
+            "Wall Street", "Fraud", "Scandal", "History", "Technology", "Corporate"
+        ])
 
         txt_content = f"""================================================================================
 PUBLISHING SHEET — YOUTUBE SHORTS ({channel_name}) [EN]
@@ -2543,10 +2576,25 @@ Option C: {titles[2] if len(titles) > 2 else topic_display}
     else:
         meta = short_data.get("youtube_metadata_es") or short_data.get("youtube_metadata", {})
         titles = meta.get("title_options", [short_data.get("title_es", topic_title)])
-        desc = meta.get("description", f"Investigación exclusiva de {channel_name}. Suscríbete para más revelaciones sobre el poder corporativo. #Shorts #MonopolioCero #Finanzas #Tecnologia #Poder #Misterio #Economia")
-        pinned = meta.get("pinned_comment", "¿Jugada maestra o abuso de poder? Comenta abajo qué otra empresa o imperio quieres que destapemos en el próximo video 👇")
-        tags = meta.get("tags", ["Shorts", "Monopolio Cero", "Finanzas", "Empresas", "Poder", "Documental", "Tecnologia", "Economia"])
         topic_display = short_data.get("title_es") or topic_title
+        topic_clean = re.sub(r'[^\w\s]', '', topic_display).strip()
+        desc = meta.get("description", (
+            f"La verdad detrás de {topic_clean} que nadie te cuenta. Una investigación exclusiva de {channel_name}.\n\n"
+            f"🔴 SUSCRÍBETE a {channel_name} para más investigaciones como esta.\n"
+            f"💬 Comenta qué empresa, marca o millonario quieres que destapemos.\n\n"
+            f"#Shorts #MonopolioCero #{re.sub(r'[^A-Za-z0-9]', '', topic_clean)[:20]} "
+            f"#Finanzas #Negocios #Documental #Monopolio #Economia #Poder #Investigacion"
+        ))
+        pinned = meta.get("pinned_comment", (
+            f"📌 ¿Sabías esto sobre {topic_clean}? ¿Genio del negocio o abuso de poder? "
+            f"👇 Comenta tu opinión y suscríbete para el próximo caso que vamos a destapar."
+        ))
+        tags = meta.get("tags", [
+            "Shorts", "Monopolio Cero", topic_clean.split()[0] if topic_clean else "Empresa",
+            "Finanzas", "Negocios", "Documental", "Monopolio", "Economia", "Poder",
+            "Investigacion", "Corporaciones", "Capitalismo", "Secretos", "Dinero",
+            "Empresas", "Wall Street", "Fraude", "Escandalo", "Historia", "Tecnologia"
+        ])
 
         txt_content = f"""================================================================================
 FICHA DE PUBLICACIÓN — YOUTUBE SHORTS ({channel_name}) [ES]

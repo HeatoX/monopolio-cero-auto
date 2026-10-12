@@ -287,30 +287,38 @@ Debes responder ÚNICAMENTE en formato JSON con la siguiente estructura exacta:
     }}
   ],
   "youtube_metadata": {{
-    "titles_es": ["Título A (Curiosidad/Misterio)", "Título B (Cifra/Poder)", "Título C (Alerta/Conflicto)"],
-    "titles_en": ["Title A", "Title B", "Title C"],
-    "hook_es": "Gancho de 2 líneas para la descripción",
-    "summary_es": "Resumen periodístico para la descripción",
-    "tags_es": ["tag1", "tag2", "tag3"],
-    "tags_en": ["tag1", "tag2", "tag3"],
-    "pinned_comment_es": "Pregunta polémica para fijar en comentarios",
-    "pinned_comment_en": "Debate question for pinned comment",
+    "titles_es": [
+      "Fórmula A: CIFRA IMPACTANTE + MARCA FAMOSA + REVELACIÓN (ej: 'Red Bull: $10.000 Millones Sin Fabricar NADA 🤯')",
+      "Fórmula B: PREGUNTA PROHIBIDA (ej: '¿Por Qué NADIE Puede Comprar un Rolex? 🚫')",
+      "Fórmula C: SECRETO EXPUESTO (ej: 'El Secreto Más Oscuro de Nike Que NADIE Te Cuenta 💀')"
+    ],
+    "titles_en": [
+      "Formula A: SHOCKING NUMBER + BRAND + REVEAL (e.g. 'Red Bull: $10 Billion Without Making ANYTHING 🤯')",
+      "Formula B: FORBIDDEN QUESTION (e.g. 'Why NOBODY Can Buy a Rolex? 🚫')",
+      "Formula C: SECRET EXPOSED (e.g. 'Nike's Darkest Secret NOBODY Talks About 💀')"
+    ],
+    "hook_es": "Gancho de 2 líneas ultra-impactante que revele el dato más sorprendente del documental (con cifra o porcentaje)",
+    "summary_es": "Resumen de 3-4 líneas tipo periodístico:\nLÍNEA 1: Expansión del gancho con contexto.\nLÍNEA 2: Dato impactante adicional.\nLÍNEA 3: '🔴 SUSCRÍBETE a Monopolio Cero para más investigaciones exclusivas.'\nLÍNEA 4: '💬 Comenta qué empresa quieres que destapemos en el próximo documental.'",
+    "tags_es": ["Genera 25-30 tags SEO: nombre de marca, nombre corporativo, CEO, industria, país, sinónimos, competidores, términos financieros. Incluye SIEMPRE: Monopolio Cero, Documental, Finanzas, Negocios, Economia, Poder, Investigacion, Corporaciones, Capitalismo, Monopolio"],
+    "tags_en": ["Generate 25-30 SEO tags: brand name, corporate name, CEO, industry, country, synonyms, competitors, financial terms. ALWAYS include: Monopoly Zero, Documentary, Finance, Business, Economy, Power, Investigation, Corporations, Capitalism, Monopoly"],
+    "pinned_comment_es": "Escribe un comentario fijado POLÉMICO: dato extra impactante + pregunta divisiva que genere debate + CTA de suscripción",
+    "pinned_comment_en": "Write a CONTROVERSIAL pinned comment: extra shocking fact + divisive debate question + subscribe CTA",
     "thumbnail_punchlines_es": {{
-      "var_a": ["PALABRA IMPACTO"],
-      "var_b": ["CIFRA SHOCK"],
-      "var_c": ["PALABRA FRÍA"]
+      "var_a": ["PALABRA IMPACTO GRANDE Y VIRAL"],
+      "var_b": ["CIFRA SHOCK QUE ASUSTE"],
+      "var_c": ["PALABRA FRÍA DEVASTADORA"]
     }},
     "thumbnail_punchlines_en": {{
-      "var_a": ["CURIOSITY WORD"],
-      "var_b": ["SHOCK FIGURE"],
-      "var_c": ["COLD SHOCK"]
+      "var_a": ["BIG VIRAL IMPACT WORD"],
+      "var_b": ["SCARY SHOCK FIGURE"],
+      "var_c": ["DEVASTATING COLD WORD"]
     }},
     "chapters": [
-      {{"time": "00:00", "title": "El Secreto a Puerta Cerrada"}},
-      {{"time": "01:20", "title": "La Habitación más Cara del Mundo"}},
-      {{"time": "04:50", "title": "El Monopolio Absoluto"}},
-      {{"time": "08:15", "title": "El Jaque Mate Global"}},
-      {{"time": "10:30", "title": "La Consecuencia Inevitable"}}
+      {{"time": "00:00", "title": "Título de capítulo que genere curiosidad y urgencia — sin spoiler"}},
+      {{"time": "01:20", "title": "Capítulo que revele la primera gran sorpresa"}},
+      {{"time": "04:50", "title": "Capítulo sobre la mecánica oculta del monopolio"}},
+      {{"time": "08:15", "title": "Capítulo con la prueba/cifra más devastadora"}},
+      {{"time": "10:30", "title": "Capítulo final con la consecuencia y reflexión"}}
     ]
   }},
   "shorts_extracts": [
