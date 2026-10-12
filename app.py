@@ -622,6 +622,29 @@ Responde ÚNICAMENTE en JSON:
         return jsonify({"status": "error", "message": str(e)}), 500
 
 
+@app.route("/api/refresh_catalog", methods=["POST"])
+def api_refresh_catalog():
+    """Genera automáticamente nuevos temas basados en noticias actuales usando Gemini."""
+    try:
+        import importlib
+        import modules.topic_catalog
+        importlib.reload(modules.topic_catalog)
+        from modules.topic_catalog import refresh_catalog, CATALOG_TOPICS
+        max_new = request.json.get("max_new", 10) if request.is_json else 10
+        added = refresh_catalog(max_new=max_new)
+        # Recargar para obtener el conteo actualizado
+        importlib.reload(modules.topic_catalog)
+        from modules.topic_catalog import CATALOG_TOPICS as fresh
+        return jsonify({
+            "status": "ok",
+            "added": added,
+            "total_catalog": len(fresh),
+            "message": f"✅ {added} temas nuevos generados" if added > 0 else "ℹ️ No se encontraron temas nuevos únicos"
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
 @app.route("/api/ideas_shorts", methods=["GET"])
 def get_ideas_shorts():
     try:

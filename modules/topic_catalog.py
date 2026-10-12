@@ -1,19 +1,221 @@
 """Catálogo Maestro de Temas Documentales — MONOPOLIO CERO.
 
 Arquitectura Temática Multi-Formato (Documentales Largos 12-15 min & Shorts Virales 9:16).
-6 Ramas Estratégicas de Alto Impacto:
+9 Ramas Estratégicas de Alto Impacto:
 1. Monopolios Cotidianos (Lo que tocas todos los días)
 2. True Crime Corporativo & Fraudes Legendarios
 3. Poder en la Sombra & Dinastías Ocultas
 4. Guerra Psicológica & El Negocio de la Adicción
 5. Geopolítica & Cuellos de Botella Mundiales
 6. Inteligencia Artificial & Big Tech
+7. Guerras Empresariales
+8. Ascenso y Caída de Gigantes
+9. Titanes & Innovación
+
+SISTEMA DE TEMAS DINÁMICOS:
+- Los temas estáticos están hardcodeados en _STATIC_CATALOG abajo.
+- Los temas dinámicos (auto-generados por Gemini) se guardan en brain/dynamic_topics.json.
+- CATALOG_TOPICS siempre contiene la unión de ambos (sin duplicados).
+- refresh_catalog() genera ~10 temas nuevos basados en noticias actuales.
 """
 
 import re
+import json
 import unicodedata
+from pathlib import Path
+from datetime import datetime
 
-CATALOG_TOPICS = [
+ROOT = Path(__file__).resolve().parents[1]
+BRAIN_DIR = ROOT / "brain"
+DYNAMIC_TOPICS_FILE = BRAIN_DIR / "dynamic_topics.json"
+
+# Categorías y pillars válidos
+VALID_CATEGORIES = [
+    "Monopolios Cotidianos", "True Crime & Fraudes", "Poder en la Sombra & Dinastías",
+    "Guerra Psicológica & Adicción", "Geopolítica & Cuellos de Botella",
+    "Inteligencia Artificial & Big Tech", "Guerras Empresariales",
+    "Ascenso y Caída de Gigantes", "Titanes & Innovación"
+]
+CATEGORY_TO_PILLAR = {
+    "Monopolios Cotidianos": "cotidianos", "True Crime & Fraudes": "true_crime",
+    "Poder en la Sombra & Dinastías": "dinastias", "Guerra Psicológica & Adicción": "adiccion",
+    "Geopolítica & Cuellos de Botella": "geopolitica", "Inteligencia Artificial & Big Tech": "ia_tech",
+    "Guerras Empresariales": "guerras_empresariales", "Ascenso y Caída de Gigantes": "ascenso_caida",
+    "Titanes & Innovación": "titanes_innovacion"
+}
+
+
+def _load_dynamic_topics() -> list[dict]:
+    """Carga temas dinámicos desde brain/dynamic_topics.json (si existe)."""
+    if not DYNAMIC_TOPICS_FILE.exists():
+        return []
+    try:
+        with open(DYNAMIC_TOPICS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def _save_dynamic_topics(topics: list[dict]):
+    """Guarda temas dinámicos en brain/dynamic_topics.json."""
+    BRAIN_DIR.mkdir(parents=True, exist_ok=True)
+    with open(DYNAMIC_TOPICS_FILE, "w", encoding="utf-8") as f:
+        json.dump(topics, f, ensure_ascii=False, indent=2)
+
+
+def _get_all_entity_keys(topics_list: list[dict]) -> set:
+    """Extrae claves normalizadas de todas las entidades para detección de duplicados."""
+    keys = set()
+    for t in topics_list:
+        ent = t.get("entity", "").lower().strip()
+        # Normalizar: quitar acentos, espacios extra, separadores
+        norm = unicodedata.normalize("NFD", ent)
+        norm = "".join(c for c in norm if unicodedata.category(c) != "Mn")
+        norm = re.sub(r"[^a-z0-9]+", " ", norm).strip()
+        if norm:
+            keys.add(norm)
+            # También añadir partes individuales (para "FTX / Sam Bankman-Fried" → "ftx", "sam bankman fried")
+            for part in re.split(r"[\\/,\-&]+", ent):
+                part_clean = re.sub(r"[^a-z0-9]+", " ", part.strip().lower()).strip()
+                if len(part_clean) >= 3:
+                    keys.add(part_clean)
+    return keys
+
+
+def refresh_catalog(max_new: int = 10) -> int:
+    """Auto-genera nuevos temas usando Gemini basándose en noticias actuales.
+    
+    - Consulta Gemini sobre escándalos corporativos, monopolios y tendencias actuales
+    - Valida que no sean duplicados del catálogo existente
+    - Los guarda en brain/dynamic_topics.json
+    - Retorna la cantidad de temas nuevos añadidos
+    
+    Funciona tanto para Shorts como para documentales largos.
+    """
+    existing = list(_STATIC_CATALOG) + _load_dynamic_topics()
+    existing_keys = _get_all_entity_keys(existing)
+    existing_titles = set(t.get("title_es", "").lower().strip() for t in existing)
+
+    try:
+        from modules.script import generate_gemini_content
+    except Exception:
+        print("[catalog] ⚠️ No se pudo importar generate_gemini_content")
+        return 0
+
+    categories_str = ", ".join(VALID_CATEGORIES)
+    prompt = f"""You are the editorial director of "Monopolio Cero", a Spanish-language YouTube channel about corporate monopolies, business scandals, and power structures.
+
+Generate {max_new} NEW documentary topic ideas based on CURRENT NEWS and trending business stories.
+
+RULES:
+- Each topic must be about a REAL company, person, or industry
+- Focus on: monopolies, scandals, price manipulation, corporate fraud, tech antitrust, pharma exploitation, geopolitical bottlenecks, corporate wars, rise-and-fall stories
+- Topics must be VIRAL (shocking reveals, secret monopolies, corporate crimes)
+- DO NOT repeat any of these entities already in our catalog: {', '.join(list(existing_keys)[:80])}
+
+CATEGORIES (assign one per topic): {categories_str}
+
+Return ONLY a valid JSON array. Each object must have exactly these fields:
+{{
+  "title_es": "Título viral en español (máximo 80 caracteres)",
+  "title_en": "Viral English title",
+  "entity": "Company/Person name",
+  "category": "One of the categories listed above",
+  "summary": "2-3 sentence summary in Spanish",
+  "hook": "Hook de retención para documental largo (1 frase provocadora en español)",
+  "short_hook": "Hook de 1 línea para Short viral (español)",
+  "short_punchline": "Punchline devastador de cierre (español, 1 línea)"
+}}
+
+Respond with ONLY the JSON array, no markdown, no explanation."""
+
+    try:
+        resp = generate_gemini_content(contents=prompt, temperature=0.7)
+        raw = resp.text.strip()
+        # Limpiar posible markdown wrapping
+        if raw.startswith("```"):
+            raw = re.sub(r"^```\w*\n?", "", raw)
+            raw = re.sub(r"\n?```$", "", raw)
+        new_topics = json.loads(raw)
+    except Exception as e:
+        print(f"[catalog] ⚠️ Error generando temas con Gemini: {e}")
+        return 0
+
+    if not isinstance(new_topics, list):
+        return 0
+
+    # Validar y filtrar duplicados
+    dynamic_existing = _load_dynamic_topics()
+    all_keys = existing_keys | _get_all_entity_keys(dynamic_existing)
+    added = 0
+
+    for topic in new_topics:
+        if not isinstance(topic, dict):
+            continue
+        # Validar campos requeridos
+        if not all(k in topic for k in ["title_es", "title_en", "entity", "category"]):
+            continue
+        # Verificar categoría válida
+        cat = topic.get("category", "")
+        if cat not in VALID_CATEGORIES:
+            # Intentar match parcial
+            matched = False
+            for vc in VALID_CATEGORIES:
+                if cat.lower() in vc.lower() or vc.lower() in cat.lower():
+                    topic["category"] = vc
+                    matched = True
+                    break
+            if not matched:
+                topic["category"] = "Titanes & Innovación"  # default
+        # Asignar pillar
+        topic["pillar"] = CATEGORY_TO_PILLAR.get(topic["category"], "titanes_innovacion")
+        # Verificar no duplicado
+        ent_norm = re.sub(r"[^a-z0-9]+", " ", topic["entity"].lower().strip()).strip()
+        title_lower = topic.get("title_es", "").lower().strip()
+        if ent_norm in all_keys or title_lower in existing_titles:
+            continue
+        # Marcar como auto-generado
+        topic["source"] = "auto_gemini"
+        topic["generated_at"] = datetime.now().isoformat()
+        # Asegurar campos opcionales
+        topic.setdefault("summary", "")
+        topic.setdefault("hook", topic.get("short_hook", ""))
+        topic.setdefault("short_hook", "")
+        topic.setdefault("short_punchline", "")
+
+        dynamic_existing.append(topic)
+        all_keys.add(ent_norm)
+        existing_titles.add(title_lower)
+        added += 1
+
+    if added > 0:
+        _save_dynamic_topics(dynamic_existing)
+        print(f"[catalog] ✅ {added} temas nuevos auto-generados y guardados en dynamic_topics.json")
+        # Recargar CATALOG_TOPICS global
+        _reload_catalog()
+    else:
+        print("[catalog] ℹ️ No se encontraron temas nuevos únicos")
+
+    return added
+
+
+def _reload_catalog():
+    """Recarga CATALOG_TOPICS fusionando estáticos + dinámicos."""
+    global CATALOG_TOPICS
+    dynamic = _load_dynamic_topics()
+    # Fusionar sin duplicados (por entity normalizado)
+    static_keys = _get_all_entity_keys(_STATIC_CATALOG)
+    unique_dynamic = []
+    for dt in dynamic:
+        dt_key = re.sub(r"[^a-z0-9]+", " ", dt.get("entity", "").lower().strip()).strip()
+        if dt_key and dt_key not in static_keys:
+            unique_dynamic.append(dt)
+            static_keys.add(dt_key)
+    CATALOG_TOPICS = list(_STATIC_CATALOG) + unique_dynamic
+
+
+_STATIC_CATALOG = [
     # =========================================================================
     # 1. MONOPOLIOS COTIDIANOS (Lo que compras y usas a diario)
     # =========================================================================
@@ -1277,6 +1479,9 @@ CATALOG_TOPICS = [
     {"title_es": "Novo Nordisk y Ozempic: La Pastilla de $1.000 que Cuesta $5 Fabricar", "title_en": "Novo Nordisk & Ozempic: The $1,000 Drug That Costs $5 to Make", "entity": "Novo Nordisk / Ozempic", "category": "Guerra Psicológica & Adicción", "pillar": "adiccion", "summary": "Ozempic cuesta $5 producir y se vende por $1.000 en EE.UU. Novo Nordisk se convirtió en la empresa más valiosa de Europa vendiendo inyecciones para bajar de peso.", "hook": "La inyección que cuesta $5 fabricar y te cobran $1.000. Novo Nordisk vale más que toda Dinamarca.", "short_hook": "Ozempic cuesta $5 de fabricar. Te cobran $1.000.", "short_punchline": "Una inyección para bajar de peso vale más que todo un país."},
 ]
 
+# Inicializar CATALOG_TOPICS fusionando estáticos + dinámicos al cargar el módulo
+CATALOG_TOPICS = list(_STATIC_CATALOG)
+_reload_catalog()
 
 
 def _norm_str(s: str) -> str:

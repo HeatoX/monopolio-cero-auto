@@ -412,8 +412,25 @@ def _get_trending_catalog_matches(available_catalog: list) -> list:
 
 def generate_weekly_shorts_plan(custom_prefs: dict = None) -> list[dict]:
     """Genera un plan de 7 Shorts (Lunes a Domingo) garantizando 100% no repetición con el cerebro."""
-    from modules.topic_catalog import CATALOG_TOPICS
+    from modules.topic_catalog import CATALOG_TOPICS, refresh_catalog
     used = get_all_used_topics_and_entities()
+
+    # AUTO-REFRESH: Si quedan pocos temas sin usar, generar más automáticamente
+    used_entities = set(used.get("entities", set()))
+    available_count = sum(1 for t in CATALOG_TOPICS
+                         if _normalize_text(t.get("entity", "")) not in used_entities)
+    if available_count < 50:
+        try:
+            new_count = refresh_catalog(max_new=10)
+            if new_count > 0:
+                # Reimportar el catálogo actualizado
+                import importlib
+                import modules.topic_catalog
+                importlib.reload(modules.topic_catalog)
+                from modules.topic_catalog import CATALOG_TOPICS as _fresh
+                print(f"[planner] 🔄 Catálogo actualizado: {len(_fresh)} temas totales ({available_count + new_count} disponibles)")
+        except Exception as e:
+            print(f"[planner] ⚠️ Auto-refresh falló: {e}")
 
     used_copy = {
         "entities": set(used["entities"]),
