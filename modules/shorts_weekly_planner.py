@@ -335,6 +335,81 @@ def _viralize_b2c_short_title(title: str, entity: str, lang: str = "es") -> str:
     return t
 
 
+def _get_trending_catalog_matches(available_catalog: list) -> list:
+    """Detecta qué temas del catálogo coinciden con tendencias actuales (Google Trends + Gemini).
+    
+    Estrategia:
+    1. Consulta Google Trends RSS (gratis, sin API key) para las tendencias del día
+    2. Cruza keywords trending con las entidades del catálogo disponible
+    3. Si Gemini está disponible, le pide que identifique los temas más virales HOY
+    
+    Returns: Lista ordenada de items del catálogo que son trending (puede ser vacía).
+    """
+    trending_keywords = set()
+
+    # 1. Google Trends RSS — Daily Trending Searches (EE.UU. y global)
+    try:
+        import xml.etree.ElementTree as ET
+        import urllib.request
+        rss_urls = [
+            "https://trends.google.com/trends/trendingsearches/daily/rss?geo=US",
+            "https://trends.google.com/trends/trendingsearches/daily/rss?geo=",  # global
+        ]
+        for rss_url in rss_urls:
+            try:
+                req = urllib.request.Request(rss_url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    tree = ET.parse(resp)
+                    for item in tree.findall(".//item"):
+                        title = item.findtext("title", "")
+                        if title:
+                            trending_keywords.update(w.lower() for w in title.split() if len(w) >= 4)
+                        # También buscar en noticias asociadas
+                        for news in item.findall(".//{https://trends.google.com/trends/trendingsearches/daily}news_item"):
+                            news_title = news.findtext("{https://trends.google.com/trends/trendingsearches/daily}news_item_title", "")
+                            if news_title:
+                                trending_keywords.update(w.lower() for w in news_title.split() if len(w) >= 4)
+            except Exception:
+                continue
+    except Exception:
+        pass
+
+    # 2. Gemini Intelligence — pedir los temas empresariales más virales del momento
+    try:
+        from modules.script import generate_gemini_content
+        resp = generate_gemini_content(
+            contents=(
+                "List the top 10 most trending business/corporate/tech company names "
+                "in the news TODAY worldwide. Just company names, one per line, nothing else. "
+                "Focus on: scandals, lawsuits, stock crashes, product launches, CEO controversies."
+            ),
+            temperature=0.3
+        )
+        for line in resp.text.strip().split("\n"):
+            clean = line.strip().strip("0123456789.-) ").lower()
+            if len(clean) >= 3:
+                trending_keywords.update(w for w in clean.split() if len(w) >= 4)
+    except Exception:
+        pass
+
+    if not trending_keywords:
+        return []
+
+    # 3. Cruzar trending keywords con entidades del catálogo
+    matches = []
+    for item in available_catalog:
+        entity_lower = item.get("entity", "").lower()
+        entity_words = set(w for w in _normalize_text(entity_lower).split() if len(w) >= 4)
+        # Un tema coincide si alguna palabra significativa de su entidad está trending
+        overlap = entity_words & trending_keywords
+        if overlap:
+            matches.append((len(overlap), item))
+
+    # Ordenar por cantidad de coincidencias (más coincidencias = más trending)
+    matches.sort(key=lambda x: -x[0])
+    return [item for _, item in matches[:5]]  # Máximo 5 trending
+
+
 def generate_weekly_shorts_plan(custom_prefs: dict = None) -> list[dict]:
     """Genera un plan de 7 Shorts (Lunes a Domingo) garantizando 100% no repetición con el cerebro."""
     from modules.topic_catalog import CATALOG_TOPICS
@@ -352,6 +427,14 @@ def generate_weekly_shorts_plan(custom_prefs: dict = None) -> list[dict]:
     # Descartar previamente todos los temas ya usados
     available_catalog = [item for item in CATALOG_TOPICS if not is_topic_already_used(item, used_copy)]
 
+    # TRENDING BOOST: Priorizar temas del catálogo que coincidan con tendencias actuales
+    trending_topics = _get_trending_catalog_matches(available_catalog)
+    if trending_topics:
+        print(f"[planner] 🔥 {len(trending_topics)} temas del catálogo coinciden con tendencias actuales")
+        # Mover trending al inicio para que se seleccionen primero
+        non_trending = [t for t in available_catalog if t not in trending_topics]
+        available_catalog = trending_topics + non_trending
+
     plan = []
     base_date = datetime.now()
 
@@ -361,6 +444,15 @@ def generate_weekly_shorts_plan(custom_prefs: dict = None) -> list[dict]:
         branch_name = day_info["branch"]
 
         chosen_topic = None
+
+        # 0. Si hay trending y es el primer slot sin tema, priorizarlo
+        if idx == 0 and trending_topics:
+            for tr_item in trending_topics:
+                if not is_topic_already_used(tr_item, used_copy) and tr_item in available_catalog:
+                    chosen_topic = tr_item
+                    available_catalog.remove(tr_item)
+                    print(f"[planner] 🔥 Lunes TRENDING: {tr_item.get('entity', '?')}")
+                    break
 
         # 1. Buscar en available_catalog un tema que coincida con la rama del día y que no esté usado
         pref_cats = [c.lower() for c in day_info.get("pref_categories", [])]
