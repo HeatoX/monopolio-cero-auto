@@ -1461,6 +1461,7 @@ INDEX_HTML = """<!DOCTYPE html>
     <button class="nav-btn" onclick="switchTab('libreria')">📂 Listos para Subir</button>
     <button class="nav-btn" onclick="switchTab('calendario')">📅 Horarios & Publicación</button>
     <button class="nav-btn" onclick="switchTab('creditos')">📊 Consumo de Saldo</button>
+    <button class="nav-btn" onclick="switchTab('youtube')">🚀 YouTube & Redes</button>
     <button class="nav-btn" onclick="switchTab('claves')">🔑 Claves API & Tokens</button>
   </div>
 
@@ -1503,7 +1504,7 @@ INDEX_HTML = """<!DOCTYPE html>
         <div style="margin-top:-8px; margin-bottom:18px;">
           <div style="font-size:11px; color:var(--gold); font-weight:bold; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
             <span>🔥 Casos Destacados por Rama (Haz clic para cargar el tema):</span>
-            <a href="javascript:void(0)" onclick="switchTab('ideas')" style="color:var(--gold); font-size:11px; text-decoration:none; font-weight:bold;">📚 Ver Catálogo Completo (104 Temas) →</a>
+            <a href="javascript:void(0)" onclick="switchTab('ideas')" style="color:var(--gold); font-size:11px; text-decoration:none; font-weight:bold;">📚 Ver Catálogo Completo (153+ Temas · Auto-Actualizable) →</a>
           </div>
 
           <div style="margin-bottom:8px; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
@@ -1858,6 +1859,72 @@ INDEX_HTML = """<!DOCTYPE html>
       <div class="card" id="credits-summary-container">Cargando métricas...</div>
     </div>
 
+    <!-- TAB: YOUTUBE & REDES SOCIALES -->
+    <div id="tab-youtube" class="tab-content">
+      <div class="section-header">
+        <h1 class="section-title">YouTube & Redes Sociales</h1>
+        <p class="section-sub">Sube videos automáticamente y gestiona tu presencia en todas las plataformas</p>
+      </div>
+
+      <!-- AUTO-UPLOAD -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px;">
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:20px;">
+          <h3 style="color:#FFD700; margin-bottom:12px;">📤 Subir a YouTube</h3>
+          <p style="font-size:13px; color:#aaa; margin-bottom:14px;">Selecciona una carpeta de LISTOS_PARA_SUBIR y sube automáticamente con título, descripción, tags y miniatura.</p>
+          <select id="yt-upload-folder" style="width:100%; padding:8px; background:#1a1a2e; color:#fff; border:1px solid #333; border-radius:6px; margin-bottom:10px;">
+            <option value="">Cargando carpetas...</option>
+          </select>
+          <div style="display:flex; gap:10px;">
+            <button class="btn" onclick="youtubeUpload()" style="padding:8px 16px; font-size:13px; background:#c00; border:none; color:#fff; border-radius:6px; cursor:pointer;">🚀 Subir a YouTube</button>
+            <button class="btn btn-secondary" onclick="loadUploadFolders()" style="padding:8px 16px; font-size:13px; border-radius:6px; cursor:pointer;">🔄 Refrescar</button>
+          </div>
+          <div id="yt-upload-status" style="margin-top:10px; font-size:12px; color:#aaa;"></div>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:20px;">
+          <h3 style="color:#00BFFF; margin-bottom:12px;">🧠 Auto-Generar Temas Nuevos</h3>
+          <p style="font-size:13px; color:#aaa; margin-bottom:14px;">Gemini analiza noticias actuales y genera temas virales nuevos automáticamente. Se añaden al catálogo sin borrar los existentes.</p>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <input type="number" id="refresh-count" value="10" min="1" max="20" style="width:60px; padding:8px; background:#1a1a2e; color:#fff; border:1px solid #333; border-radius:6px;">
+            <button class="btn" onclick="refreshCatalog()" style="padding:8px 16px; font-size:13px; background:#2563eb; border:none; color:#fff; border-radius:6px; cursor:pointer;">🔄 Generar Temas</button>
+          </div>
+          <div id="refresh-status" style="margin-top:10px; font-size:12px; color:#aaa;"></div>
+        </div>
+      </div>
+
+      <!-- MULTI-PLATAFORMA INFO -->
+      <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:20px; margin-bottom:24px;">
+        <h3 style="color:#FF6B6B; margin-bottom:12px;">📱 Multi-Plataforma (TikTok + Instagram)</h3>
+        <p style="font-size:13px; color:#ccc; margin-bottom:8px;">Cada Short que produces ahora genera automáticamente 3 fichas de publicación:</p>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:12px;">
+          <div style="background:rgba(255,0,0,0.1); border:1px solid rgba(255,0,0,0.2); border-radius:8px; padding:12px; text-align:center;">
+            <div style="font-size:24px;">▶️</div>
+            <div style="font-weight:600; margin:4px 0;">YouTube</div>
+            <div style="font-size:11px; color:#aaa;">FICHA_YOUTUBE_COPIAR.txt</div>
+            <div style="font-size:11px; color:#aaa;">25+ tags SEO · Desc optimizada</div>
+          </div>
+          <div style="background:rgba(0,200,255,0.1); border:1px solid rgba(0,200,255,0.2); border-radius:8px; padding:12px; text-align:center;">
+            <div style="font-size:24px;">🎵</div>
+            <div style="font-weight:600; margin:4px 0;">TikTok</div>
+            <div style="font-size:11px; color:#aaa;">FICHA_TIKTOK.txt</div>
+            <div style="font-size:11px; color:#aaa;">Caption corta · #fyp #viral</div>
+          </div>
+          <div style="background:rgba(200,0,255,0.1); border:1px solid rgba(200,0,255,0.2); border-radius:8px; padding:12px; text-align:center;">
+            <div style="font-size:24px;">📸</div>
+            <div style="font-weight:600; margin:4px 0;">Instagram Reels</div>
+            <div style="font-size:11px; color:#aaa;">FICHA_INSTAGRAM.txt</div>
+            <div style="font-size:11px; color:#aaa;">Caption larga · 30 hashtags</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORIAL DE SUBIDAS -->
+      <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:20px;">
+        <h3 style="color:#50fa7b; margin-bottom:12px;">📋 Historial de Subidas</h3>
+        <div id="upload-history" style="font-size:13px; color:#aaa;">Cargando historial...</div>
+      </div>
+    </div>
+
     <!-- TAB 5: CLAVES API -->
     <div id="tab-claves" class="tab-content">
       <div class="section-header">
@@ -2055,6 +2122,7 @@ INDEX_HTML = """<!DOCTYPE html>
       if (tabId === 'creditos') loadStatus();
       if (tabId === 'musica') loadMusicCatalog();
       if (tabId === 'shorts') checkWeeklyStatusOnTab();
+      if (tabId === 'youtube') { loadUploadFolders(); loadUploadHistory(); }
     }
 
     let _allMusicTracks = [];
@@ -3260,6 +3328,96 @@ INDEX_HTML = """<!DOCTYPE html>
 
     // Inicialización automática de monitor de cola semanal
     pollWeeklyStatus();
+
+    // ===== YOUTUBE & REDES =====
+    async function loadUploadFolders() {
+      try {
+        const res = await fetch('/api/library');
+        const data = await res.json();
+        const sel = document.getElementById('yt-upload-folder');
+        sel.innerHTML = '<option value="">-- Selecciona un video para subir --</option>';
+        if (data.videos) {
+          data.videos.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v.path || v.folder || '';
+            opt.textContent = (v.title || v.folder || 'Sin título').substring(0, 60) + ' [' + (v.lang || '?') + ']';
+            sel.appendChild(opt);
+          });
+        }
+      } catch(e) {
+        document.getElementById('yt-upload-folder').innerHTML = '<option>Error cargando carpetas</option>';
+      }
+    }
+
+    async function youtubeUpload() {
+      const folder = document.getElementById('yt-upload-folder').value;
+      if (!folder) { alert('Selecciona una carpeta primero'); return; }
+      const st = document.getElementById('yt-upload-status');
+      st.innerHTML = '⏳ Subiendo a YouTube... esto puede tardar unos minutos.';
+      st.style.color = '#FFD700';
+      try {
+        const res = await fetch('/api/youtube_upload', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({folder_path: folder})
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          st.innerHTML = '✅ ' + (data.message || 'Video subido exitosamente!');
+          st.style.color = '#50fa7b';
+          loadUploadHistory();
+        } else {
+          st.innerHTML = '❌ ' + (data.message || 'Error al subir');
+          st.style.color = '#ff5555';
+        }
+      } catch(e) {
+        st.innerHTML = '❌ Error de conexión: ' + e.message;
+        st.style.color = '#ff5555';
+      }
+    }
+
+    async function refreshCatalog() {
+      const n = document.getElementById('refresh-count').value || 10;
+      const st = document.getElementById('refresh-status');
+      st.innerHTML = '⏳ Generando temas con Gemini... puede tardar 15-30 segundos.';
+      st.style.color = '#00BFFF';
+      try {
+        const res = await fetch('/api/refresh_catalog', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({max_new: parseInt(n)})
+        });
+        const data = await res.json();
+        st.innerHTML = (data.message || 'Listo') + ' — Total catálogo: ' + (data.total_catalog || '?') + ' temas';
+        st.style.color = data.added > 0 ? '#50fa7b' : '#aaa';
+      } catch(e) {
+        st.innerHTML = '❌ Error: ' + e.message;
+        st.style.color = '#ff5555';
+      }
+    }
+
+    async function loadUploadHistory() {
+      try {
+        const res = await fetch('/api/youtube_history');
+        const data = await res.json();
+        const div = document.getElementById('upload-history');
+        if (!data.history || data.history.length === 0) {
+          div.innerHTML = 'No hay videos subidos todavía. Usa el botón "Subir a YouTube" para empezar.';
+          return;
+        }
+        let html = '<table style="width:100%; border-collapse:collapse;">';
+        html += '<tr style="border-bottom:1px solid #333;"><th style="text-align:left; padding:6px;">Título</th><th>Idioma</th><th>Tipo</th><th>Fecha</th><th>Link</th></tr>';
+        data.history.slice(-10).reverse().forEach(h => {
+          const date = h.uploaded_at ? h.uploaded_at.split('T')[0] : '?';
+          const link = h.video_id ? '<a href="https://youtube.com/watch?v=' + h.video_id + '" target="_blank" style="color:#00BFFF;">Ver ↗</a>' : '-';
+          html += '<tr style="border-bottom:1px solid #222;"><td style="padding:6px;">' + (h.title || '').substring(0, 50) + '</td><td style="text-align:center;">' + (h.lang || '?').toUpperCase() + '</td><td style="text-align:center;">' + (h.type || '?') + '</td><td style="text-align:center;">' + date + '</td><td style="text-align:center;">' + link + '</td></tr>';
+        });
+        html += '</table>';
+        div.innerHTML = html;
+      } catch(e) {
+        document.getElementById('upload-history').innerHTML = 'Sin historial disponible.';
+      }
+    }
   </script>
 </body>
 </html>
@@ -3324,6 +3482,16 @@ def api_youtube_upload():
             return jsonify({"status": "error", "error": "No se pudo subir el video a YouTube. Verifica credenciales y logs."}), 500
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/youtube_history", methods=["GET"])
+def api_youtube_history():
+    """Retorna el historial de videos subidos a YouTube."""
+    try:
+        from modules.youtube_uploader import get_upload_history
+        return jsonify({"status": "ok", "history": get_upload_history()})
+    except Exception as e:
+        return jsonify({"status": "ok", "history": []})
 
 
 @app.route("/")
