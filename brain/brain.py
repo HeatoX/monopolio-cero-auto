@@ -1,19 +1,23 @@
-"""Cerebro de MONOPOLIO CERO / MONOPOLY ZERO.
+"""Cerebro Central Permanente de MONOPOLIO CERO.
 Gestiona:
-1. Base de datos SQLite (videos creados, en proceso, rechazados).
-2. Detección de duplicados / similitud semántica (evita repetir temas).
-3. Registro de créditos y costos (ElevenLabs, Replicate, Runway, etc.).
+1. Memoria Permanente Indestructible (SQLite + JSON): guarda temas y videos producidos para siempre
+   (incluso si el usuario borra las carpetas de LISTOS_PARA_SUBIR tras subirlos a YouTube).
+2. Detección Estricta de Duplicados (entidad, tokens corporativos, similitud semántica y léxica).
+3. Registro de créditos y costos (ElevenLabs, Replicate, Runway, Gemini).
 """
 
 import os
+import re
 import sqlite3
 import json
 import math
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = ROOT / "brain" / "brain.db"
+PERMANENT_HISTORY_FILE = ROOT / "brain" / "permanent_history.json"
 
 
 def get_db():
@@ -27,6 +31,22 @@ def get_db():
 def init_schema(conn):
     with conn:
         conn.executescript("""
+        CREATE TABLE IF NOT EXISTS completed_productions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title_es TEXT NOT NULL,
+            title_en TEXT,
+            entity TEXT NOT NULL,
+            category TEXT,
+            video_type TEXT NOT NULL, -- 'documentary' o 'short'
+            slug TEXT UNIQUE NOT NULL,
+            keywords TEXT,            -- Palabras clave y tokens normalizados
+            completed_at TEXT,
+            status TEXT DEFAULT 'completed',
+            notes TEXT
+        );
+        CREATE INDEX IF NOT EXISTS idx_prod_entity ON completed_productions(entity);
+        CREATE INDEX IF NOT EXISTS idx_prod_slug ON completed_productions(slug);
+
         CREATE TABLE IF NOT EXISTS topics (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title_es TEXT NOT NULL,
@@ -41,9 +61,9 @@ def init_schema(conn):
         );
 
         CREATE TABLE IF NOT EXISTS videos (
-            id TEXT PRIMARY KEY, -- ej: 2026-10-06_asml
+            id TEXT PRIMARY KEY,
             topic_id INTEGER REFERENCES topics(id),
-            lang TEXT NOT NULL, -- 'es', 'en', 'ambos'
+            lang TEXT NOT NULL,
             duration_seconds REAL,
             word_count INTEGER,
             images_count INTEGER,
@@ -57,9 +77,9 @@ def init_schema(conn):
         CREATE TABLE IF NOT EXISTS credits_ledger (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             video_id TEXT,
-            service TEXT NOT NULL, -- 'elevenlabs', 'replicate', 'runway', 'gemini'
-            units_used REAL NOT NULL, -- ej: caracteres, dolares, créditos
-            unit_type TEXT NOT NULL,  -- 'chars', 'usd', 'credits'
+            service TEXT NOT NULL,
+            units_used REAL NOT NULL,
+            unit_type TEXT NOT NULL,
             cost_usd_est REAL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
@@ -68,7 +88,245 @@ def init_schema(conn):
         with conn:
             conn.execute("ALTER TABLE topics ADD COLUMN entity TEXT")
     except sqlite3.OperationalError:
-        pass  # columna ya existe
+        pass
+
+
+def _norm_entity(e):
+    if not e:
+        return ""
+    e_str = "".join(c for c in unicodedata.normalize("NFD", str(e)) if unicodedata.category(c) != "Mn")
+    return "".join(ch for ch in e_str.lower() if ch.isalnum() or ch.isspace()).strip()
+
+
+def _norm_tokens(text):
+    if not text:
+        return []
+    stops = {"el", "la", "los", "las", "un", "una", "de", "en", "y", "a", "que", "por", "del", "con", "the", "of", "and", "in", "to", "vs", "contra", "monopolio", "short"}
+    t_clean = "".join(c for c in unicodedata.normalize("NFD", str(text)) if unicodedata.category(c) != "Mn")
+    words = re.findall(r"\w+", t_clean.lower())
+    return [w for w in words if len(w) >= 4 and w not in stops]
+
+
+def record_completed_production(title_es: str, entity: str = "", slug: str = "", video_type: str = "documentary",
+                                category: str = "General", title_en: str = "", notes: str = "", keywords: str = None) -> None:
+    """Registra de forma indestructible una producción completada en SQLite y en JSON permanente.
+    Incluso si el usuario borra la carpeta en el futuro, el Cerebro recordará este video para siempre.
+    """
+    if not title_es and not entity:
+        return
+
+    t_clean = str(title_es or entity).strip()
+    ent_clean = str(entity or (title_es.split(":")[0] if ":" in title_es else title_es[:25])).strip()
+    slug_clean = str(slug or "").strip()
+    if not slug_clean:
+        slug_norm = "".join(c for c in unicodedata.normalize("NFD", t_clean) if unicodedata.category(c) != "Mn")
+        slug_clean = re.sub(r"[^a-zA-Z0-9]+", "-", slug_norm.lower()).strip("-")[:50]
+
+    # Palabras clave
+    if not keywords:
+        tokens = _norm_tokens(f"{t_clean} {ent_clean}")
+        keywords = " ".join(sorted(list(set(tokens))))
+
+    completed_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    # 1. Guardar en SQLite (completed_productions)
+    conn = get_db()
+    with conn:
+        conn.execute("""
+            INSERT OR REPLACE INTO completed_productions
+            (title_es, title_en, entity, category, video_type, slug, keywords, completed_at, status, notes)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'completed', ?)
+        """, (t_clean, title_en or t_clean, ent_clean, category, video_type, slug_clean, keywords, completed_time, notes))
+        conn.execute("""
+            INSERT OR REPLACE INTO topics (title_es, title_en, slug, category, summary, status, entity, completed_at)
+            VALUES (?, ?, ?, ?, ?, 'completed', ?, CURRENT_TIMESTAMP)
+        """, (t_clean, title_en or t_clean, slug_clean, category, notes, ent_clean))
+
+    # 2. Guardar en brain/permanent_history.json
+    try:
+        PERMANENT_HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+        history = []
+        if PERMANENT_HISTORY_FILE.exists():
+            try:
+                history = json.loads(PERMANENT_HISTORY_FILE.read_text(encoding="utf-8"))
+            except Exception:
+                history = []
+
+        exists_idx = -1
+        for idx, h in enumerate(history):
+            if h.get("slug") == slug_clean or _norm_entity(h.get("title_es")) == _norm_entity(t_clean):
+                exists_idx = idx
+                break
+
+        entry = {
+            "title_es": t_clean,
+            "title_en": title_en or t_clean,
+            "entity": ent_clean,
+            "category": category,
+            "video_type": video_type,
+            "slug": slug_clean,
+            "keywords": keywords,
+            "completed_at": completed_time,
+            "status": "completed",
+            "notes": notes
+        }
+        if exists_idx >= 0:
+            history[exists_idx].update(entry)
+        else:
+            history.append(entry)
+
+        PERMANENT_HISTORY_FILE.write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception as e:
+        print(f"[brain] Advertencia guardando en permanent_history.json: {e}")
+
+    # 3. Compatibilidad con shorts_history.json si es un short
+    if video_type == "short":
+        try:
+            sh_path = ROOT / "brain" / "shorts_history.json"
+            sh_data = []
+            if sh_path.exists():
+                try:
+                    sh_data = json.loads(sh_path.read_text(encoding="utf-8"))
+                except Exception:
+                    sh_data = []
+            if not any(_norm_entity(s.get("topic_es") or s.get("title_es")) == _norm_entity(t_clean) for s in sh_data):
+                sh_data.append({
+                    "topic_es": t_clean,
+                    "topic_en": title_en or t_clean,
+                    "entity": ent_clean,
+                    "category": category,
+                    "slug": slug_clean,
+                    "day": "Individual",
+                    "completed_at": completed_time
+                })
+                sh_path.write_text(json.dumps(sh_data, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+
+
+def get_permanent_memory() -> dict:
+    """Devuelve la memoria histórica consolidada y permanente del canal (independiente del disco).
+    Funciona incluso si el usuario borra todas las carpetas físicas de videos en LISTOS_PARA_SUBIR.
+    """
+    mem = {
+        "entities": set(),
+        "entity_tokens": set(),
+        "titles": set(),
+        "slugs": set(),
+        "keywords": set(),
+        "records": []
+    }
+    
+    # 1. Leer permanent_history.json
+    if PERMANENT_HISTORY_FILE.exists():
+        try:
+            p_data = json.loads(PERMANENT_HISTORY_FILE.read_text(encoding="utf-8"))
+            for r in p_data:
+                mem["records"].append(r)
+                ent = _norm_entity(r.get("entity"))
+                if ent:
+                    mem["entities"].add(ent)
+                    for tok in ent.split():
+                        if len(tok) >= 4:
+                            mem["entity_tokens"].add(tok)
+                tit = _norm_entity(r.get("title_es"))
+                if tit:
+                    mem["titles"].add(tit)
+                slug = _norm_entity(r.get("slug"))
+                if slug:
+                    mem["slugs"].add(slug)
+                for kw in (r.get("keywords") or "").split():
+                    if len(kw) >= 4:
+                        mem["keywords"].add(kw.lower())
+        except Exception as e:
+            print(f"[brain] Error leyendo permanent_history.json: {e}")
+
+    # 2. Leer SQLite completed_productions
+    try:
+        conn = get_db()
+        rows = conn.execute("SELECT title_es, entity, slug, keywords FROM completed_productions").fetchall()
+        for r in rows:
+            ent = _norm_entity(r["entity"])
+            if ent:
+                mem["entities"].add(ent)
+                for tok in ent.split():
+                    if len(tok) >= 4:
+                        mem["entity_tokens"].add(tok)
+            tit = _norm_entity(r["title_es"])
+            if tit:
+                mem["titles"].add(tit)
+            slug = _norm_entity(r["slug"])
+            if slug:
+                mem["slugs"].add(slug)
+            for kw in (r["keywords"] or "").split():
+                if len(kw) >= 4:
+                    mem["keywords"].add(kw.lower())
+    except Exception:
+        pass
+
+    return mem
+
+
+def check_topic_duplicate(new_title: str, entity: str = None) -> tuple[bool, str, str]:
+    """Verificación definitiva contra la memoria permanente del canal.
+    Retorna (is_duplicate: bool, matched_title: str, reason: str).
+    Garantiza que ningún tema, empresa o caso ya producido se vuelva a repetir.
+    """
+    if not new_title and not entity:
+        return False, "", ""
+
+    mem = get_permanent_memory()
+    ne = _norm_entity(entity) if entity else ""
+    nt = _norm_entity(new_title) if new_title else ""
+    t_tokens = [tok for tok in nt.split() if len(tok) >= 4]
+
+    for rec in mem["records"]:
+        r_ent = _norm_entity(rec.get("entity"))
+        r_tit = _norm_entity(rec.get("title_es"))
+
+        # 1. Coincidencia directa de entidad principal
+        if ne and r_ent:
+            if ne == r_ent or (len(ne) >= 4 and len(r_ent) >= 4 and (ne in r_ent or r_ent in ne)):
+                return True, rec.get("title_es"), f"La entidad '{rec.get('entity')}' ya fue cubierta en un video anterior ({rec.get('video_type', 'video')})."
+
+        # 2. La entidad ya cubierta está nombrada dentro del título propuesto
+        if r_ent and len(r_ent) >= 4 and r_ent in nt:
+            return True, rec.get("title_es"), f"El tema menciona '{rec.get('entity')}', entidad que ya fue producida."
+
+        # 3. Coincidencia exacta o casi idéntica de título
+        if nt and r_tit:
+            if nt == r_tit or (len(nt) >= 15 and len(r_tit) >= 15 and (nt in r_tit or r_tit in nt)):
+                return True, rec.get("title_es"), "El título propuesto coincide con un video ya existente en el catálogo."
+
+        # 4. Coincidencia léxica alta (> 45% de palabras clave)
+        r_kw = set((rec.get("keywords") or "").split())
+        if t_tokens and r_kw:
+            overlap = len(set(t_tokens) & r_kw)
+            if overlap >= max(2, int(len(t_tokens) * 0.45)):
+                return True, rec.get("title_es"), f"Alta coincidencia temática con '{rec.get('title_es')}'."
+
+    return False, "", ""
+
+
+def check_topic_similarity(new_title, new_embedding=None, threshold=0.82, entity=None):
+    """Verifica si el tema propuesto colisiona con algún video ya hecho o en progreso."""
+    is_dup, matched_title, reason = check_topic_duplicate(new_title, entity=entity)
+    if is_dup:
+        return True, matched_title, 1.0
+
+    conn = get_db()
+    rows = conn.execute("SELECT id, title_es, title_en, embedding, entity FROM topics "
+                        "WHERE status NOT IN ('rejected', 'backlog')").fetchall()
+
+    if new_embedding:
+        for r in rows:
+            if r["embedding"]:
+                emb = json.loads(r["embedding"])
+                sim = cosine_similarity(new_embedding, emb)
+                if sim >= threshold:
+                    return True, r["title_es"], sim
+
+    return False, None, 0.0
 
 
 def cosine_similarity(v1, v2):
@@ -80,84 +338,6 @@ def cosine_similarity(v1, v2):
     return dot / (n1 * n2) if (n1 and n2) else 0.0
 
 
-def _norm_entity(e):
-    import unicodedata
-    e = "".join(c for c in unicodedata.normalize("NFD", str(e or "")) if unicodedata.category(c) != "Mn")
-    return "".join(ch for ch in e.lower() if ch.isalnum())
-
-
-def check_topic_similarity(new_title, new_embedding=None, threshold=0.82, entity=None):
-    """Verifica si el tema propuesto colisiona con algún video ya hecho o en progreso.
-    Compara: entidad principal (ASML, BlackRock...), embedding y palabras del título.
-    Retorna (is_duplicate: bool, matched_title: str, score: float)
-    """
-    conn = get_db()
-    rows = conn.execute("SELECT id, title_es, title_en, embedding, entity FROM topics "
-                        "WHERE status NOT IN ('rejected', 'backlog')").fetchall()
-
-    # 1. Misma entidad principal = duplicado (aunque el título sea distinto)
-    ne = _norm_entity(entity)
-    if ne:
-        for r in rows:
-            re_ = _norm_entity(r["entity"])
-            hay = _norm_entity(r["title_es"] + " " + r["title_en"])
-            if (re_ and (ne == re_ or ne in re_ or re_ in ne)) or (len(ne) >= 4 and ne in hay):
-                return True, r["title_es"], 1.0
-
-    # 1b. El título nuevo menciona una entidad ya cubierta (ej. "ASML y la guerra...")
-    title_tokens = {_norm_entity(w) for w in new_title.replace(":", " ").split()}
-    for r in rows:
-        re_ = _norm_entity(r["entity"])
-        if len(re_) >= 3 and re_ in title_tokens:
-            return True, r["title_es"], 1.0
-
-    # 2. Si tenemos embedding, comparar con coseno
-    if new_embedding:
-        for r in rows:
-            if r["embedding"]:
-                emb = json.loads(r["embedding"])
-                sim = cosine_similarity(new_embedding, emb)
-                if sim >= threshold:
-                    return True, r["title_es"], sim
-
-    # 3. Comparación léxica de fallback (palabras clave principales con lematización básica)
-    stops = {"el", "la", "los", "las", "un", "una", "de", "en", "y", "a", "que", "por", "del", "con", "the", "of", "and", "in", "to"}
-
-    def _stem(w):
-        w = w.lower().strip()
-        if len(w) > 4 and w.endswith("es"):
-            return w[:-2]
-        if len(w) > 3 and w.endswith("s"):
-            return w[:-1]
-        return w
-
-    new_words = {
-        _stem(w) for w in new_title.lower().replace(":", " ").replace("-", " ").split()
-        if len(w) > 3 and w not in stops
-    }
-
-    for r in rows:
-        words_es = {
-            _stem(w) for w in (r["title_es"] or "").lower().replace(":", " ").replace("-", " ").split()
-            if len(w) > 3 and w not in stops
-        }
-        words_en = {
-            _stem(w) for w in (r["title_en"] or "").lower().replace(":", " ").replace("-", " ").split()
-            if len(w) > 3 and w not in stops
-        }
-        max_overlap = 0.0
-        if words_es and new_words:
-            ov = len(new_words & words_es) / min(len(new_words), len(words_es))
-            max_overlap = max(max_overlap, ov)
-        if words_en and new_words:
-            ov = len(new_words & words_en) / min(len(new_words), len(words_en))
-            max_overlap = max(max_overlap, ov)
-        if max_overlap >= 0.45:
-            return True, r["title_es"], max_overlap
-
-    return False, None, 0.0
-
-
 def register_topic(title_es, title_en, slug, category, summary, embedding=None, status="approved", entity=None):
     conn = get_db()
     emb_json = json.dumps(embedding) if embedding else None
@@ -166,12 +346,20 @@ def register_topic(title_es, title_en, slug, category, summary, embedding=None, 
             INSERT OR REPLACE INTO topics (title_es, title_en, slug, category, summary, embedding, status, entity)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """, (title_es, title_en, slug, category, summary, emb_json, status, entity))
-        return cur.lastrowid
+        row_id = cur.lastrowid
 
+    # Auto-registrar en memoria permanente si status es completed o in_progress
+    if status in ("completed", "approved", "in_progress"):
+        record_completed_production(
+            title_es=title_es,
+            entity=entity or "",
+            slug=slug,
+            category=category,
+            title_en=title_en,
+            notes=summary or ""
+        )
+    return row_id
 
-# -------------------------------------------------------------------
-# Rotación de temas: historial, backlog de ideas y reserva inmediata
-# -------------------------------------------------------------------
 
 def get_topic_history(limit=60):
     """Temas ya producidos o en producción (para prohibirlos al enjambre)."""
@@ -187,7 +375,7 @@ def pop_backlog_topic():
     rows = conn.execute("SELECT id, title_es, title_en, category, summary, entity FROM topics "
                         "WHERE status = 'backlog' ORDER BY id ASC").fetchall()
     for r in rows:
-        is_dup, _, _ = check_topic_similarity(r["title_es"], entity=r["entity"])
+        is_dup, _, _ = check_topic_duplicate(r["title_es"], entity=r["entity"])
         with conn:
             if is_dup:
                 conn.execute("UPDATE topics SET status='rejected' WHERE id=?", (r["id"],))
@@ -204,7 +392,6 @@ def pop_backlog_topic():
 
 
 def add_backlog_topic(c: dict):
-    import re
     slug = "backlog-" + re.sub(r"[^a-z0-9]+", "-", (c.get("entity") or c.get("title_es", "")).lower()).strip("-")[:60]
     extra = json.dumps({"core_conflict": c.get("core_conflict", ""), "angle": c.get("angle", "")}, ensure_ascii=False)
     conn = get_db()
@@ -216,7 +403,6 @@ def add_backlog_topic(c: dict):
 
 def reserve_topic(c: dict):
     """Marca el tema elegido como 'in_progress' YA, para que aunque la producción falle no se repita."""
-    import re
     slug = "reserved-" + re.sub(r"[^a-z0-9]+", "-", (c.get("entity") or c.get("title_es", "")).lower()).strip("-")[:60]
     register_topic(c.get("title_es", ""), c.get("title_en", ""), slug, c.get("category", ""),
                    c.get("core_conflict", ""), status="in_progress", entity=c.get("entity"))

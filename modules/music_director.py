@@ -82,80 +82,100 @@ BANNED_TRACK_SUBSTRINGS = {
     # Pistas inapropiadas para documentales serios (tribales, terror barato, videojuegos, relax/siesta)
     "tribal", "vampires", "fright_night", "horror", "epical_drums_01", "epical_drums_06",
     "clim_epical_drums", "game_over", "spiritual_moment", "rest_now",
-    "fragments_of_bangkok", "delirium", "drums_assault"
+    "fragments_of_bangkok", "delirium", "drums_assault",
+    # Pistas de rock, metal, guitarra acústica feliz o dance-pop que rompen la atmósfera documental oscura
+    "power_the_rise", "power_corporate_titan", "power_ruthless_growth",
+    "power_billion_dollar_dream", "power_conquering_markets", "power_driving_ambition",
+    "power_fuerza_epica", "power_heroic_age", "power_ley_del_poder", "power_new_dynasty",
+    "power_dark_empire", "climax_the_crash", "climax_fatal_blow", "clim_i_wont_surrender",
+    "climax_vertigo_fall", "climax_epic_drums", "short_digital_clouds", "short_heroic_rise",
+    "short_drums_strike", "tech_sonor_precision", "tech_sonor_2", "tech_opalescent",
+    "inve_deep_haze", "investigation_deep_haze", "tens_i_wont_surrender", "tens_vertigo"
 }
+
+# Lista blanca auditada acústicamente: 100% atmósfera oscura Fincher / HBO / LEMMiNO / Fern
+VERIFIED_DARK_SHORTS_POOL = [
+    "tech_crypto_ambient",
+    "tech_algorithmic_focus",
+    "tension_dark_pulse",
+    "tension_deep_shadows",
+    "tension_conspiracy_dossier",
+    "tension_ossuary_resolve",
+    "tension_ossuary_words",
+    "investigation_forensic_audit",
+    "investigation_quiet_secrets",
+    "short_torn_threads_noir",
+    "tension_torn_threads",
+    "tension_sub_drone",
+]
 
 
 # Perfiles Temáticos Curados para Documentales de Élite (Estándar HBO / Discovery / MagnatesMedia)
 DOCUMENTARY_PROFILES = {
     "corporate_retail": {
-        "name": "Auge y Caída Corporativa / Retail & Media",
+        "name": "Investigación Forense & Poder Corporativo",
         "keywords": [
             "blockbuster", "kodak", "sears", "toys r us", "nokia", "blackberry",
-            "retail", "tienda", "tiendas", "alquiler", "video", "vhs", "dvd", "streaming",
-            "netflix", "quiebra", "bancarotta", "bancarrota", "imperio", "disrupcion", "disrupción",
-            "comercio", "supermercado", "john antioco", "wayne huizenga"
+            "retail", "tienda", "streaming", "netflix", "quiebra", "imperio",
+            "boeing", "airbus", "ferrari", "lamborghini", "luxottica", "phoebus"
         ],
         "acts": {
-            "act1_tension": ["tension_dark_pulse", "tension_noir_drone", "tension_conspiracy_dossier", "tension_sub_drone", "tension_deep_shadows"],
-            "act2_rise": ["power_corporate_titan", "power_billion_dollar_dream", "power_conquering_markets", "power_ruthless_growth", "power_driving_ambition"],
-            "act3_climax": ["climax_fatal_blow", "climax_the_crash", "climax_volatile_reaction", "clim_i_wont_surrender"],
-            "act4_aftermath": ["aftermath_piano_contemplativo", "aftermath_acoustic_requiem", "aftermath_serene_view"]
+            "act1_tension": ["tension_dark_pulse", "tension_noir_drone", "tension_conspiracy_dossier", "tension_sub_drone"],
+            "act2_rise": ["tech_crypto_ambient", "tension_deep_shadows", "tech_algorithmic_focus", "short_torn_threads_noir"],
+            "act3_climax": ["tension_ossuary_resolve", "tension_ossuary_words", "climax_volatile_reaction", "investigation_forensic_audit"],
+            "act4_aftermath": ["aftermath_piano_contemplativo", "aftermath_acoustic_requiem", "tension_silent_descent"]
         }
     },
     "high_tech_chips": {
-        "name": "Guerra Tecnológica & Geopolítica de Microchips",
+        "name": "Guerra Tecnológica, Ciberespionaje & Sistemas",
         "keywords": [
-            "asml", "tsmc", "nvidia", "intel", "chip", "microchip", "semiconductor",
-            "litografia", "litografía", "silicio", "euv", "duv", "ia", "inteligencia artificial",
-            "algoritmo", "supercomputadora", "datacenter", "nube", "servidor", "cuantica", "cuántica"
+            "asml", "tsmc", "nvidia", "intel", "chip", "semiconductor", "silicio",
+            "ia", "algoritmo", "lazarus", "pegasus", "nso", "swift", "hacker",
+            "reserva federal", "banglades", "bangladesh", "satoshi", "cicada", "blackrock", "aladdin"
         ],
         "acts": {
-            "act1_tension": ["tech_crypto_ambient", "tech_algorithmic_focus", "tension_noir_drone"],
-            "act2_rise": ["tech_sonor_precision", "power_conquering_markets", "tech_autofahren_grid", "power_corporate_titan"],
-            "act3_climax": ["investigation_forensic_audit", "climax_fatal_blow", "climax_the_crash"],
-            "act4_aftermath": ["aftermath_serene_view", "aftermath_piano_contemplativo"]
+            "act1_tension": ["tech_crypto_ambient", "tension_dark_pulse", "tension_noir_drone"],
+            "act2_rise": ["tech_algorithmic_focus", "tension_deep_shadows", "short_torn_threads_noir"],
+            "act3_climax": ["tension_ossuary_resolve", "tension_ossuary_words", "investigation_forensic_audit"],
+            "act4_aftermath": ["tension_silent_descent", "aftermath_piano_contemplativo"]
         }
     },
     "logistics_cartels": {
-        "name": "Cárteles Logísticos & Monopolios Marítimos",
+        "name": "Cárteles Globales, Geopolítica & Operaciones Ocultas",
         "keywords": [
-            "maersk", "contenedores", "naviera", "puerto", "barco", "buque", "flete",
-            "maritimo", "marítimo", "canal de suez", "panama", "panamá", "cartel", "cártel",
-            "chokepoint", "apm terminals", "rotterdam", "transporte", "logistica", "logística"
+            "maersk", "contenedores", "naviera", "puerto", "barco", "cartel", "cártel",
+            "habitacion 39", "room 39", "corea del norte", "arkhipov", "submarino", "mh370"
         ],
         "acts": {
             "act1_tension": ["tension_sub_drone", "tension_dark_pulse", "tension_deep_shadows"],
-            "act2_rise": ["power_dark_empire", "power_conquering_markets", "power_corporate_titan"],
-            "act3_climax": ["climax_the_crash", "climax_fatal_blow", "climax_volatile_reaction"],
+            "act2_rise": ["tension_conspiracy_dossier", "tech_crypto_ambient", "investigation_voxscape_drone"],
+            "act3_climax": ["tension_ossuary_words", "tension_ossuary_resolve", "climax_volatile_reaction"],
             "act4_aftermath": ["aftermath_acoustic_requiem", "aftermath_piano_contemplativo"]
         }
     },
     "pharma_financial_crime": {
-        "name": "Crimen Corporativo & Codicia Farmacéutica",
+        "name": "Crimen Corporativo, Atracos & Codicia Financiera",
         "keywords": [
-            "insys", "subsys", "fentanilo", "opioide", "farmaceutica", "farmacéutica",
-            "receta", "soborno", "enron", "madoff", "theranos", "wirecard", "fraude",
-            "estafa", "blanqueo", "lavado", "sec", "fbi", "dea", "carcel", "cárcel", "juicio"
+            "insys", "fentanilo", "opioide", "purdue", "sackler", "dupont", "teflon",
+            "enron", "madoff", "theranos", "robo", "amberes", "diamantes", "cooper", "sec", "fbi"
         ],
         "acts": {
-            "act1_tension": ["tension_conspiracy_dossier", "tension_deep_shadows", "investigation_quiet_secrets"],
-            "act2_rise": ["investigation_quiet_secrets", "power_ruthless_growth", "power_dark_empire"],
-            "act3_climax": ["investigation_forensic_audit", "climax_the_crash", "climax_fatal_blow"],
-            "act4_aftermath": ["aftermath_piano_contemplativo", "aftermath_acoustic_requiem"]
+            "act1_tension": ["tension_conspiracy_dossier", "tension_dark_pulse", "investigation_quiet_secrets"],
+            "act2_rise": ["tech_crypto_ambient", "tension_deep_shadows", "investigation_forensic_audit"],
+            "act3_climax": ["tension_ossuary_resolve", "tension_ossuary_words", "climax_volatile_reaction"],
+            "act4_aftermath": ["aftermath_piano_contemplativo", "tension_silent_descent"]
         }
     },
     "luxury_dynasties": {
         "name": "Dinastías Financieras & Monopolios de Lujo",
         "keywords": [
-            "rolex", "lujo", "diamante", "reloj", "dinastia", "dinastía", "heredero",
-            "rockefeller", "rothschild", "morgan", "vanderbilt", "lvmh", "hermes", "hermès", "oro"
+            "rolex", "lujo", "diamante", "reloj", "dinastia", "rockefeller", "rothschild", "morgan", "lvmh"
         ],
         "acts": {
             "act1_tension": ["tension_deep_shadows", "tension_dark_pulse"],
-            "act2_rise": ["power_billion_dollar_dream", "power_new_dynasty", "power_conquering_markets"],
-            "act3_climax": ["climax_fatal_blow", "climax_the_crash"],
-            "act4_aftermath": ["aftermath_serene_view", "aftermath_piano_contemplativo"]
+            "act2_rise": ["tension_conspiracy_dossier", "tech_crypto_ambient", "investigation_voxscape_drone"],
+            "act3_climax": ["tension_ossuary_resolve", "tension_ossuary_words"],
+            "act4_aftermath": ["aftermath_piano_contemplativo", "aftermath_acoustic_requiem"]
         }
     }
 }
@@ -163,6 +183,8 @@ DOCUMENTARY_PROFILES = {
 
 def analyze_documentary_music_profile(topic_title: str, synopsis: str = "") -> dict:
     """Analista Musical Inteligente: analiza semánticamente el caso y devuelve el perfil sonoro óptimo."""
+    if isinstance(topic_title, dict):
+        topic_title = topic_title.get("title_es") or topic_title.get("title_en") or str(topic_title)
     text = f"{topic_title or ''} {synopsis or ''}".lower()
     
     best_profile_key = "corporate_retail"
@@ -265,7 +287,9 @@ def get_recent_used_track_ids(limit: int = 15) -> set[str]:
 
 def detect_topic_primary_mood(topic_title: str) -> str:
     """Analiza semánticamente el título para determinar el género temático dominante."""
-    title_lower = (topic_title or "").lower()
+    if isinstance(topic_title, dict):
+        topic_title = topic_title.get("title_es") or topic_title.get("title_en") or str(topic_title)
+    title_lower = str(topic_title or "").lower()
     
     scores = {
         "tech_cyber_power": 0,
@@ -293,7 +317,7 @@ def detect_topic_primary_mood(topic_title: str) -> str:
 def select_best_track(category: str, exclude_ids: set[str] = None, preferred_ids: list[str] = None) -> Optional[Path]:
     """Selecciona la mejor pista de una categoría respetando prioridades temáticas y rotación anti-repetición."""
     catalog = load_catalog()
-    cat_tracks = [t for t in catalog if t["category"] == category]
+    cat_tracks = [t for t in catalog if t["category"] == category or (preferred_ids and t["id"] in preferred_ids)]
     
     if not cat_tracks:
         # Fallback a cualquier pista válida en disco
@@ -348,41 +372,34 @@ def select_best_track(category: str, exclude_ids: set[str] = None, preferred_ids
 
 
 def get_soundtrack_for_short(topic_title: str = "", category_override: str = None, video_id: str = "") -> Path:
-    """Selecciona y rota dinámicamente la banda sonora cinematográfica de alta tensión y seriedad para un Short vertical.
-    
-    Aprovecha el catálogo completo de pistas de cine negro, investigación forense y poder tecnológico.
-    Garantiza que dos shorts consecutivos NUNCA tengan la misma pista de fondo y prohíbe tracks festivos o inapropiados.
-    """
-    recent = get_recent_used_track_ids(limit=15)
-    mood = category_override or detect_topic_primary_mood(topic_title)
-    
+    """Selecciona y rota dinámicamente la banda sonora cinematográfica oscura (estilo Fincher / LEMMiNO / Fern) para un Short vertical.
+    Usa exclusivamente la lista blanca auditada VERIFIED_DARK_SHORTS_POOL para prohibir guitarras alegres, rock o pop."""
+    if isinstance(topic_title, dict):
+        topic_title = topic_title.get("title_es") or topic_title.get("title_en") or str(topic_title)
+    topic_title = str(topic_title or "")
+    recent = get_recent_used_track_ids(limit=10)
     catalog = load_catalog()
-    if not catalog:
-        for mp3_p in LIB_DIR.glob("**/*.mp3"):
-            if not any(b in mp3_p.name.lower() for b in BANNED_TRACK_SUBSTRINGS):
-                return mp3_p
 
-    # Pool temático dramático según el caso:
-    primary_pool = [t for t in catalog if t["category"] == mood]
-    tension_pool = [t for t in catalog if t["category"] == "tension_suspense"]
-    mystery_pool = [t for t in catalog if t["category"] in ("investigation_mystery", "climax_crisis_fall")]
+    # Filtrar estrictamente por nuestra lista blanca auditada de pulsos oscuros de investigación
+    verified_candidates = [t for t in catalog if t["id"] in VERIFIED_DARK_SHORTS_POOL]
+    if not verified_candidates:
+        verified_candidates = [t for t in catalog if t["category"] in ("tension_suspense", "investigation_mystery")]
 
-    candidates = primary_pool + tension_pool
-    if not candidates:
-        candidates = mystery_pool or catalog
+    # Si el tema es ciber/banco/sistema, priorizar pulsos oscuros sintéticos (tech_crypto_ambient, tension_dark_pulse, tension_deep_shadows)
+    t_low = topic_title.lower()
+    if any(k in t_low for k in ("robo", "hacker", "lazarus", "swift", "reserva federal", "pegasus", "ciber", "banco", "blackrock", "aladdin")):
+        cyber_dark = [t for t in verified_candidates if t["id"] in ("tech_crypto_ambient", "tension_dark_pulse", "tension_deep_shadows", "tech_algorithmic_focus", "tension_conspiracy_dossier")]
+        if cyber_dark:
+            verified_candidates = cyber_dark
 
-    fresh = [t for t in candidates if t["id"] not in recent]
+    fresh = [t for t in verified_candidates if t["id"] not in recent]
     if not fresh:
-        fresh = [t for t in candidates if t["id"] != (video_id or "")]
-    if not fresh:
-        fresh = candidates
+        fresh = verified_candidates
 
     chosen = random.choice(fresh)
     chosen_path = Path(chosen["full_path"]) if Path(chosen.get("full_path", "")).exists() else (LIB_DIR / chosen["relative_path"])
-    
     record_track_usage([chosen["id"]], video_id=video_id or topic_title, video_type="short")
-    
-    print(f"🎵 [Director Musical]: Short '{topic_title[:35]}...' -> Mood: {mood} | Pista Asignada: '{chosen['title']}' ({chosen['category']})")
+    print(f"🎵 [Director Musical Dark Cinema]: Short '{topic_title[:35]}...' -> Pista Oscura Verificada: '{chosen['title']}' ({chosen['id']})")
     return chosen_path
 
 
@@ -390,6 +407,9 @@ def get_soundtrack_for_documentary(topic_title: str = "",
                                   total_duration: float = 720.0,
                                   category_override: str = None,
                                   video_id: str = "") -> list[Path]:
+    if isinstance(topic_title, dict):
+        topic_title = topic_title.get("title_es") or topic_title.get("title_en") or str(topic_title)
+    topic_title = str(topic_title or "")
     """Genera la suite orquestal de 4 actos curada por el Analista Musical Inteligente.
     
     Acto 1: Tensión y Suspenso (Cold Open / El misterio inicial)

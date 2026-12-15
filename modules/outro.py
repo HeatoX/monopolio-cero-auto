@@ -55,8 +55,8 @@ def create_outro_frame(lang: str = "es", output_path: Path = None) -> Path:
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     r = np.sqrt(((xx - W/2)/(W/2))**2 + ((yy - H/2)/(H/2))**2)
-    vignette = np.clip(1.0 - r * 0.72, 0.0, 1.0)[..., None]
-    bg = (np.ones((H, W, 3), dtype=np.float32) * 12.0 * vignette).astype(np.uint8)
+    vignette = np.clip(1.0 - r * 0.65, 0.25, 1.0)[..., None]
+    bg = np.clip(np.ones((H, W, 3), dtype=np.float32) * 26.0 * vignette + 12.0, 0, 255).astype(np.uint8)
 
     frame = Image.fromarray(bg).convert("RGBA")
     draw = ImageDraw.Draw(frame)
@@ -136,7 +136,7 @@ def generate_outro_clip(lang: str = "es", output_mp4: Path = None, duration_sec:
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     r = np.sqrt(((xx - W/2)/(W/2))**2 + ((yy - H/2)/(H/2))**2)
-    vignette = np.clip(1.0 - r * 0.72, 0.0, 1.0)[..., None]
+    vignette = np.clip(1.0 - r * 0.65, 0.25, 1.0)[..., None]
 
     try:
         for f in range(n_frames):
@@ -145,7 +145,7 @@ def generate_outro_clip(lang: str = "es", output_mp4: Path = None, duration_sec:
             fade_out = min(1.0, (duration_sec - t) / 0.8) if t > duration_sec - 0.8 else 1.0
             alpha = fade_in * fade_out
 
-            bg = (np.ones((H, W, 3), dtype=np.float32) * 12.0 * vignette).astype(np.uint8)
+            bg = np.clip(np.ones((H, W, 3), dtype=np.float32) * 26.0 * vignette + 12.0, 0, 255).astype(np.uint8)
             frame = Image.fromarray(bg).convert("RGBA")
             draw = ImageDraw.Draw(frame)
 

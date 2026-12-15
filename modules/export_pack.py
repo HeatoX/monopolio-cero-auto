@@ -35,6 +35,48 @@ def export_full_production_kit(work_dir: Path,
 
     _log("📦 [Kit de Producción]: Organizando todo el material en carpetas independientes...")
 
+    # Sincronizar cualquier actualización en caliente de doc_package.json, miniaturas y metadatos Ad-Safe
+    try:
+        import json
+        import importlib
+        import modules.thumbnail
+        import modules.youtube_block
+        importlib.reload(modules.thumbnail)
+        importlib.reload(modules.youtube_block)
+        disk_pkg_file = work_dir / "doc_package.json"
+        if disk_pkg_file.exists():
+            fresh_pkg = json.loads(disk_pkg_file.read_text(encoding="utf-8"))
+            if isinstance(fresh_pkg, dict):
+                doc_pkg = fresh_pkg
+                with open(out_final_dir / "PAQUETE_DOCUMENTAL.json", "w", encoding="utf-8") as _jf:
+                    json.dump(doc_pkg, _jf, ensure_ascii=False, indent=2)
+        if isinstance(doc_pkg, dict):
+            yt_meta = doc_pkg.get("youtube_metadata") or {}
+            t_dict = doc_pkg.get("topic") or {}
+            cur_title = t_dict.get(f"title_{lang}") or topic_title
+            titles_list = yt_meta.get(f"titles_{lang}") or [cur_title]
+            yt_data = {
+                "titles": titles_list,
+                "hook": yt_meta.get(f"hook_{lang}", ""),
+                "summary": yt_meta.get(f"summary_{lang}", ""),
+                "tags": yt_meta.get(f"tags_{lang}", ["monopolio", "finanzas", "documental"]),
+                "pinned_comment": yt_meta.get(f"pinned_comment_{lang}", ""),
+                "chapters": yt_meta.get("chapters", [])
+            }
+            modules.youtube_block.generate_long_form_block(out_final_dir / "SUBIR_A_YOUTUBE.md", yt_data, lang=lang)
+            punchlines = yt_meta.get(f"thumbnail_punchlines_{lang}")
+            bg_cand = (work_dir / "real_assets" / "thumb_modern_a.jpg")
+            if not bg_cand.exists():
+                imgs = sorted((work_dir / "images").glob("*.jpg")) if (work_dir / "images").exists() else []
+                bg_cand = imgs[0] if imgs else None
+            if bg_cand and bg_cand.exists():
+                modules.thumbnail.generate_thumbnail_pack(
+                    bg_cand, out_final_dir, topic_title=cur_title, lang=lang,
+                    custom_punchlines=punchlines, work_dir=work_dir
+                )
+    except Exception as e_sync:
+        print(f"[export_pack] WARN sincronizando metadatos/miniaturas Ad-Safe: {e_sync}")
+
     # Crear estructura de carpetas profesionales
     audio_dir = out_final_dir / "1_AUDIO"
     images_dir = out_final_dir / "2_IMAGENES"
@@ -58,13 +100,22 @@ def export_full_production_kit(work_dir: Path,
             dest_name = f"01_VOZ_LOCUCION_{vf.stem.replace('voice_', '').upper()}.mp3"
             shutil.copy2(str(vf), str(audio_dir / dest_name))
 
-    # B. Música de fondo
-    music_src = ROOT / "assets" / "music_library" / "tension_noir_drone.mp3"
-    if not music_src.exists():
-        # Buscar en biblioteca de música
-        candidates = list((ROOT / "assets" / "music_library").glob("*.mp3"))
-        if candidates:
-            music_src = candidates[0]
+    # B. Música de fondo (Banda sonora orquestal dinámica del documental)
+    music_src = None
+    for ost_cand in [work_dir / "temp_master_soundtrack.mp3", out_final_dir / "temp_master_soundtrack.mp3"]:
+        if ost_cand.exists() and ost_cand.stat().st_size > 50000:
+            music_src = ost_cand
+            break
+    if not music_src:
+        # Fallback a biblioteca musical seleccionada con volumen normalizado
+        for ost_fb in [
+            ROOT / "assets" / "music_library" / "climax_volatile_reaction.mp3",
+            ROOT / "assets" / "music_library" / "tension_ossuary_resolve.mp3",
+            ROOT / "assets" / "music_library" / "deep_haze.mp3"
+        ]:
+            if ost_fb.exists():
+                music_src = ost_fb
+                break
     if music_src and music_src.exists():
         shutil.copy2(str(music_src), str(audio_dir / "02_BANDA_SONORA_MUSICA.mp3"))
 
@@ -82,10 +133,15 @@ def export_full_production_kit(work_dir: Path,
             for sfx_file in sfx_src.glob("*.mp3"):
                 shutil.copy2(str(sfx_file), str(sfx_kit_dir / sfx_file.name))
 
-    # D. Mezcla completa masterizada
-    master_cand = work_dir / "master_audio_track.mp3"
-    if master_cand.exists():
-        shutil.copy2(str(master_cand), str(audio_dir / "04_MEZCLA_AUDIO_MASTER.mp3"))
+    # D. Mezcla completa masterizada broadcast
+    for master_cand in [
+        work_dir / f"master_audio_track_{lang}.mp3",
+        work_dir / "master_audio_track.mp3",
+        out_final_dir / f"master_audio_track_{lang}.mp3"
+    ]:
+        if master_cand.exists() and master_cand.stat().st_size > 50000:
+            shutil.copy2(str(master_cand), str(audio_dir / "04_MEZCLA_AUDIO_MASTER.mp3"))
+            break
 
     # =========================================================================
     # 2. IMÁGENES: Todas las escenas y fotografías de archivo
@@ -214,4 +270,13 @@ def export_full_production_kit(work_dir: Path,
     shutil.copy2(str(guide_path), str(docs_dir / "LEEME_GUIA_EDICION_MANUAL.txt"))
 
     _log(f"💎 [Kit de Producción]: Todo el material organizado con éxito en '{out_final_dir.name}'.")
+    try:
+        from modules.config import AUTO_CLEANUP_WORK
+        if AUTO_CLEANUP_WORK and work_dir:
+            from modules.cleanup import cleanup_work_artifacts
+            final_vid_cand = out_final_dir / 'VIDEO.mp4'
+            if final_vid_cand.exists():
+                cleanup_work_artifacts(Path(work_dir), final_vid_cand)
+    except Exception:
+        pass
     return out_final_dir

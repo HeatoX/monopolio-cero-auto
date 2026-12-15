@@ -1,34 +1,38 @@
-# --- Secretos (NUNCA subir) ---
+# Credenciales y secretos (NUNCA subir a GitHub)
+.env
 config/.env
-*.env
-!config/.env.example
+client_secrets.json
+client_secret_*.json
+brain/youtube_token.json
+brain/youtube_token.pickle
+*.pickle
 
-# --- Salidas pesadas y regenerables ---
-LISTOS_PARA_SUBIR/
+# Carpetas pesadas, backups y salidas generadas
+backups/
 work/
+output/
+LISTOS_PARA_SUBIR/
+EJEMPLOS_MINIATURAS_DOCUMENTALES/
+EJEMPLOS_MINIATURAS_SHORTS/
+Nueva carpeta/
+_depuracion_archivada/
 logs/
 scratch/
 __pycache__/
+.pytest_cache/
 *.pyc
-
-# --- Media generada / pruebas ---
 *.mp4
 *.mov
-*.mp3
 *.wav
-*.aac
-*.m4a
-test_*.jpg
-test_*.png
+*.mp3
+*.webm
+*.mkv
+*.zip
 
-# --- Bases de datos y estado runtime ---
+**/hf_tokens.json
+**/*token*.json
+**/*secret*.json
 *.db
-*.db-journal
-brain/*.db
-config/hf_video_state.json
-config/music_history.json
+*.db-*
+assets/music/
 
-# --- Entornos ---
-.venv/
-venv/
-.antigravity/

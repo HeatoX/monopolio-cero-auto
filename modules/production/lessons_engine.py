@@ -155,16 +155,16 @@ def render_climax_lesson_card(number_str: str, title: str, subtitle: str,
 
             # Fondo cinematográfico con zoom suave y desenfoque elegante
             if im_bgr is not None:
-                scale = 1.0 + 0.04 * (t / duration)
+                scale = 1.12 + 0.18 * (t / max(0.1, duration))
                 h, w = im_bgr.shape[:2]
-                cw, ch = int(W / scale), int(H / scale)
-                x0, y0 = max(0, (w - cw) // 2), max(0, (h - ch) // 2)
+                cw, ch = max(64, int(w / scale)), max(64, int(h / scale))
+                x0, y0 = int(max(0, w - cw) * (t / max(0.1, duration))), max(0, (h - ch) // 2)
                 crop = im_bgr[y0:y0+ch, x0:x0+cw]
                 bg_frame = cv2.resize(crop, (W, H), interpolation=cv2.INTER_LINEAR)
-                bg_frame = cv2.GaussianBlur(bg_frame, (35, 35), 0).astype(np.float32) * 0.42
-                bg_frame = (bg_frame * vignette).astype(np.uint8)
+                bg_frame = cv2.GaussianBlur(bg_frame, (13, 13), 0).astype(np.float32) * 0.78
+                bg_frame = np.clip(bg_frame * vignette + 16.0, 0, 255).astype(np.uint8)
             else:
-                bg_frame = (np.ones((H, W, 3), dtype=np.float32) * 14.0 * vignette).astype(np.uint8)
+                bg_frame = np.clip(np.ones((H, W, 3), dtype=np.float32) * 28.0 * vignette + 14.0, 0, 255).astype(np.uint8)
 
             img = Image.fromarray(bg_frame).convert("RGBA")
             draw = ImageDraw.Draw(img)
@@ -179,7 +179,7 @@ def render_climax_lesson_card(number_str: str, title: str, subtitle: str,
             # Panel flotante de cristal oscuro (Dark Frosted Glass)
             card_w, card_h = 1380, 420
             cx0 = (W - card_w) // 2
-            cy0 = (H - card_h) // 2 + int(20 * (1 - p_in))
+            cy0 = (H - card_h) // 2 + int(20 * (1 - p_in)) + int(18 * ((t / max(0.1, duration)) - 0.5))
 
             card_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             c_draw = ImageDraw.Draw(card_layer)
@@ -263,16 +263,16 @@ def render_open_loop_card(question: str, call_to_action: str,
             alpha = min(1.0, t / 0.3)
 
             if im_bgr is not None:
-                scale = 1.0 + 0.04 * (t / duration)
+                scale = 1.12 + 0.18 * (t / max(0.1, duration))
                 h, w = im_bgr.shape[:2]
-                cw, ch = int(W / scale), int(H / scale)
-                x0, y0 = max(0, (w - cw) // 2), max(0, (h - ch) // 2)
+                cw, ch = max(64, int(w / scale)), max(64, int(h / scale))
+                x0, y0 = int(max(0, w - cw) * (t / max(0.1, duration))), max(0, (h - ch) // 2)
                 crop = im_bgr[y0:y0+ch, x0:x0+cw]
                 bg_frame = cv2.resize(crop, (W, H), interpolation=cv2.INTER_LINEAR)
-                bg_frame = cv2.GaussianBlur(bg_frame, (35, 35), 0).astype(np.float32) * 0.40
-                bg_frame = (bg_frame * vignette).astype(np.uint8)
+                bg_frame = cv2.GaussianBlur(bg_frame, (13, 13), 0).astype(np.float32) * 0.78
+                bg_frame = np.clip(bg_frame * vignette + 16.0, 0, 255).astype(np.uint8)
             else:
-                bg_frame = (np.ones((H, W, 3), dtype=np.float32) * 14.0 * vignette).astype(np.uint8)
+                bg_frame = np.clip(np.ones((H, W, 3), dtype=np.float32) * 28.0 * vignette + 14.0, 0, 255).astype(np.uint8)
 
             img = Image.fromarray(bg_frame).convert("RGBA")
             card_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -280,7 +280,7 @@ def render_open_loop_card(question: str, call_to_action: str,
 
             card_w, card_h = 1380, 440
             cx0 = (W - card_w) // 2
-            cy0 = (H - card_h) // 2 + int(18 * (1 - p_in))
+            cy0 = (H - card_h) // 2 + int(18 * (1 - p_in)) + int(18 * ((t / max(0.1, duration)) - 0.5))
 
             c_draw.rounded_rectangle([cx0, cy0, cx0 + card_w, cy0 + card_h], radius=24,
                                      fill=(14, 18, 26, int(225 * alpha)),
@@ -355,16 +355,16 @@ def render_monopolio_cero_cta_shot(out_mp4: Path, duration: float = 4.0,
             alpha = min(1.0, t / 0.3)
 
             if im_bgr is not None:
-                scale = 1.0 + 0.04 * (t / duration)
+                scale = 1.12 + 0.18 * (t / max(0.1, duration))
                 h, w = im_bgr.shape[:2]
-                cw, ch = int(W / scale), int(H / scale)
-                x0, y0 = max(0, (w - cw) // 2), max(0, (h - ch) // 2)
+                cw, ch = max(64, int(w / scale)), max(64, int(h / scale))
+                x0, y0 = int(max(0, w - cw) * (t / max(0.1, duration))), max(0, (h - ch) // 2)
                 crop = im_bgr[y0:y0+ch, x0:x0+cw]
                 bg_frame = cv2.resize(crop, (W, H), interpolation=cv2.INTER_LINEAR)
-                bg_frame = cv2.GaussianBlur(bg_frame, (45, 45), 0).astype(np.float32) * 0.35
-                bg_frame = (bg_frame * vignette).astype(np.uint8)
+                bg_frame = cv2.GaussianBlur(bg_frame, (13, 13), 0).astype(np.float32) * 0.78
+                bg_frame = np.clip(bg_frame * vignette + 18.0, 0, 255).astype(np.uint8)
             else:
-                bg_frame = (np.ones((H, W, 3), dtype=np.float32) * 14.0 * vignette).astype(np.uint8)
+                bg_frame = (np.ones((H, W, 3), dtype=np.float32) * 32.0 * vignette + 15.0).astype(np.uint8)
 
             img = Image.fromarray(bg_frame).convert("RGBA")
             overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -452,16 +452,25 @@ def build_lessons_sequence(scenes: list[dict],
         lesson_idx = min(sc_idx, len(climax_info["lessons"]) - 1)
         cur_lesson = climax_info["lessons"][lesson_idx]
 
+        def _get_lesson_vid(desc_str="epilogue reflection"):
+            if not available_vids:
+                return None
+            v = available_vids.pop(0)
+            if isinstance(v, dict):
+                return {"type": "real_video", "video_file": v["video_file"], "start_offset": v.get("start_offset", 0.0), "desc": v.get("desc", desc_str)}
+            return {"type": "real_video", "video_file": v, "start_offset": 0.0, "desc": desc_str}
+
         if not is_last_scene:
-            # Escenas Penúltimas de Epílogo: 1 Video Real + 1 Lección Estratégica Única + 1 Foto Real + 1 Plano Cinematográfico
-            if available_vids:
-                scene_visual_plan.append({"type": "real_video", "video_file": available_vids.pop(0)})
+            # Escenas Penúltimas de Epílogo: 1 Video Real + 1 Lección Estratégica Única + 1 Video Real de Reflexión
+            v_sh1 = _get_lesson_vid("global corporate reflection")
+            if v_sh1:
+                scene_visual_plan.append(v_sh1)
             elif available_photos:
                 scene_visual_plan.append({"type": "archive_real", "arch_file": available_photos.pop(0), "motion": "push_in"})
             else:
                 scene_visual_plan.append({"type": "flux_wide", "img": img_a, "motion": "push_in"})
 
-            # 1 sola Lección Estratégica por escena (NUNCA repetir l1 y l2 en múltiples escenas)
+            # 1 sola Lección Estratégica por escena
             scene_visual_plan.append({
                 "type": "climax_lesson",
                 "num": cur_lesson[0],
@@ -470,15 +479,20 @@ def build_lessons_sequence(scenes: list[dict],
                 "img": img_a
             })
 
-            if arch_file and Path(arch_file).exists():
+            v_sh2 = _get_lesson_vid("contemporary industry landscape")
+            if v_sh2:
+                scene_visual_plan.append(v_sh2)
+            elif arch_file and Path(arch_file).exists():
                 scene_visual_plan.append({"type": "archive_real", "arch_file": arch_file, "motion": "pan_right"})
             elif available_photos:
                 scene_visual_plan.append({"type": "archive_real", "arch_file": available_photos.pop(0), "motion": "pan_right"})
 
             if sc_idx == 0:
                 scene_visual_plan.append({"type": "climax_quote", "quote_text": climax_info["quote"], "img": img_b})
-            elif img_b != img_a:
-                scene_visual_plan.append({"type": "flux_detail", "img": img_b, "motion": "macro_push"})
+            else:
+                v_sh3 = _get_lesson_vid("economic future perspective")
+                if v_sh3:
+                    scene_visual_plan.append(v_sh3)
         else:
             # Escena Final: Lección Final + Video Real + Open Loop + Firma Monopolio Cero
             l_final = climax_info["lessons"][-1]
@@ -489,8 +503,9 @@ def build_lessons_sequence(scenes: list[dict],
                 "subtitle": l_final[2],
                 "img": img_a
             })
-            if available_vids:
-                scene_visual_plan.append({"type": "real_video", "video_file": available_vids.pop(0)})
+            v_sh_fin = _get_lesson_vid("closing documentary impact")
+            if v_sh_fin:
+                scene_visual_plan.append(v_sh_fin)
             elif arch_file and Path(arch_file).exists():
                 scene_visual_plan.append({"type": "archive_real", "arch_file": arch_file, "motion": "pan_right"})
             elif available_photos:
@@ -547,10 +562,27 @@ def render_lessons_shot(sh: dict, out_file: Path, work_dir: Path = None) -> Path
     if out_file.exists() and out_file.stat().st_size > 5000:
         return out_file
 
+    dur = float(sh.get("d") or sh.get("duration") or 6.5)
     stype = sh.get("type", "climax_lesson")
-    dur = sh.get("duration", 3.2)
     img_choice = sh.get("img") or sh.get("img_a")
     bg = Path(img_choice) if img_choice and Path(img_choice).exists() else None
+
+    # Rotación dinámica de fondos con fotografías reales del tema para CERO repetición en el cierre
+    if work_dir and (work_dir / "real_assets").exists():
+        real_candidates = sorted(list((work_dir / "images").glob("scene_*_a.jpg")) + list((work_dir / "real_assets").glob("portrait_*.jpg")))
+        if real_candidates:
+            sh_num = int(sh.get("i", 1) or 1)
+            if not bg or not bg.exists():
+                bg = real_candidates[sh_num % len(real_candidates)]
+            else:
+                try:
+                    import cv2
+                    import numpy as np
+                    im_t = cv2.imread(str(bg))
+                    if im_t is not None and float(np.mean(im_t)) < 20.0:
+                        bg = real_candidates[sh_num % len(real_candidates)]
+                except Exception:
+                    pass
 
     if stype in ("climax_lesson", "lesson_card"):
         return render_climax_lesson_card(

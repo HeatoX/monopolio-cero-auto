@@ -104,7 +104,7 @@ def _base_canvas(bg_image: Path | None, t: float, duration: float) -> np.ndarray
     xs = np.linspace(0, 1, sw_w, dtype=np.float32)
     ys = np.linspace(0, 1, sw_h, dtype=np.float32)[:, None]
     glow_small = np.exp(-(((xs - (0.2 + 0.6 * p)) / 0.5)**2 + ((ys - 0.4) / 0.5)**2) * 2.0)
-    glow_full = cv2.resize(glow_small, (W, H)) * 14.0
+    glow_full = cv2.resize(glow_small, (W, H)) * 28.0
     gold_rgb = np.array([212.0, 160.0, 30.0], dtype=np.float32) / 255.0
 
     global _GRAIN_CACHE
@@ -123,13 +123,13 @@ def _base_canvas(bg_image: Path | None, t: float, duration: float) -> np.ndarray
                 mean_lum = float(np.mean(gray))
                 if mean_lum >= 20.0:
                     im_rgb = cv2.cvtColor(im, cv2.COLOR_BGR2RGB)
-                    scale = 1.0 + 0.05 * (t / max(0.1, duration))
+                    scale = 1.12 + 0.18 * (t / max(0.1, duration))
                     h, w = im_rgb.shape[:2]
-                    cw, ch = int(W / scale), int(H / scale)
-                    x0, y0 = max(0, (w - cw) // 2), max(0, (h - ch) // 2)
+                    cw, ch = max(64, int(w / scale)), max(64, int(h / scale))
+                    x0, y0 = int(max(0, w - cw) * (t / max(0.1, duration))), max(0, (h - ch) // 2)
                     crop = im_rgb[y0:y0+ch, x0:x0+cw]
                     frame = cv2.resize(crop, (W, H), interpolation=cv2.INTER_LINEAR)
-                    frame = cv2.GaussianBlur(frame, (45, 45), 0).astype(np.float32) * 0.35
+                    frame = cv2.GaussianBlur(frame, (13, 13), 0).astype(np.float32) * 0.72
                     # Se mezcla con el fondo procedural para garantizar contraste sin caer a negro
                     return np.maximum(procedural, frame)
         except Exception:
@@ -601,13 +601,18 @@ def _render_callout(spec: dict, out_mp4: Path, duration: float = 4.5,
         else:
             highlight = text
 
-    lines = textwrap.wrap(text, width=34)
+    # Límite de palabras estricto anti-diapositiva
+    words_c = text.split()
+    if len(words_c) > 12:
+        text = " ".join(words_c[:12])
+
+    lines = textwrap.wrap(text, width=28)
     n_frames = max(12, int(duration * FPS))
     enc = _encoder(out_mp4)
 
-    f_quotes = _font("Cinzel.ttf", 130)
-    f_text = _font("Montserrat.ttf", 46 if len(lines) <= 3 else 38)
-    f_sub = _font("Montserrat.ttf", 20)
+    f_quotes = _font("Cinzel.ttf", 100)
+    f_text = _font("Montserrat.ttf", 40 if len(lines) <= 2 else 32)
+    f_sub = _font("Montserrat.ttf", 18)
 
     try:
         for f in range(n_frames):
@@ -617,8 +622,8 @@ def _render_callout(spec: dict, out_mp4: Path, duration: float = 4.5,
             overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             draw = ImageDraw.Draw(overlay)
 
-            # Tarjeta de lectura central oscura con filete dorado
-            cw, ch = 1520, 660
+            # Tarjeta de lectura central con márgenes seguros (>22% X, >20% Y: 1120 x 580 px)
+            cw, ch = 1120, 560
             cx0, cy0 = (W - cw) // 2, (H - ch) // 2
             draw.rounded_rectangle([cx0, cy0, cx0 + cw, cy0 + ch], radius=8, fill=(12, 14, 18, 235), outline=(65, 52, 22, 190), width=2)
             draw.rounded_rectangle([cx0 + 10, cy0 + 10, cx0 + cw - 10, cy0 + ch - 10], radius=6, outline=(140, 105, 18, 90), width=1)
@@ -705,12 +710,15 @@ def _render_network_tree(spec: dict, out_mp4: Path, duration: float = 4.5,
             overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             draw = ImageDraw.Draw(overlay)
 
-            # 1. Nodo Raíz Central (Y: 100..220)
-            rw, rh = 720, 120
-            rx0, ry0 = (W - rw) // 2, 100
+            # 1. Nodo Raíz Central (Y: 125..240, margen de seguridad superior)
+            ent_bbox = draw.textbbox((0, 0), entity, font=f_root)
+            ent_w = ent_bbox[2] - ent_bbox[0]
+            rw = max(780, min(W - 180, ent_w + 140))
+            rh = 115
+            rx0, ry0 = (W - rw) // 2, 125
             draw.rounded_rectangle([rx0, ry0, rx0 + rw, ry0 + rh], radius=6, fill=(16, 19, 26, 240), outline=(212, 160, 23, 230), width=2)
-            draw.text((W // 2, ry0 + 40), entity, font=f_root, fill=(242, 230, 200, 255), anchor="mm")
-            draw.text((W // 2, ry0 + 82), f"· {sub} ·", font=f_sub, fill=(212, 160, 23, 220), anchor="mm")
+            draw.text((W // 2, ry0 + 38), entity, font=f_root, fill=(242, 230, 200, 255), anchor="mm")
+            draw.text((W // 2, ry0 + 78), f"· {sub} ·", font=f_sub, fill=(212, 160, 23, 220), anchor="mm")
 
             # Conexión descendente
             junction_y = 290

@@ -18,7 +18,8 @@ from datetime import datetime, timedelta
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_DIR = ROOT / "config"
-HF_TOKENS_PATH = Path(r"C:\Users\PABLO\Desktop\Banda Msuical\brain\hf_tokens.json")
+_LOCAL_HF_TOKENS = Path(__file__).resolve().parents[1] / "brain" / "hf_tokens.json"
+HF_TOKENS_PATH = _LOCAL_HF_TOKENS if _LOCAL_HF_TOKENS.exists() else Path(r"C:\Users\PABLO\Desktop\Banda Msuical\brain\hf_tokens.json")
 STATE_PATH = CONFIG_DIR / "hf_video_state.json"
 
 FFMPEG_BIN = r"C:\Users\PABLO\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin"

@@ -18,34 +18,64 @@ def extract_vertical_short(master_video_path: Path,
                            duration_sec: float,
                            output_path: Path) -> Path:
     """Extrae un fragmento y lo convierte a formato vertical 9:16 (1080x1920)
-    con fondo desenfocado y centro nítido cinematográfico.
+    con ventana cinematográfica vertical inmersiva (1040x1180), borde dorado y audio 256k.
     """
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # Filtro FFmpeg para formato 9:16 estilo documental premium:
-    # 1. Pista de fondo: escala a llenar todo el lienzo vertical (1080x1920) y aplica desenfoque gaussiano + oscurecimiento
-    # 2. Pista frontal: escala manteniendo aspecto y se coloca en el centro
+    # Filtro FFmpeg para formato 9:16 inmersivo (ventana vertical grande en vez de franja horizontal pequeña):
     filter_complex = (
-        "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:5,eq=brightness=-0.15[bg];"
-        "[0:v]scale=1080:-1[fg];"
-        "[bg][fg]overlay=(W-w)/2:(H-h)/2[vout]"
+        "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:5,eq=brightness=-0.24:contrast=1.10[bg];"
+        "[0:v]scale=-2:1160:force_original_aspect_ratio=increase,crop=1024:1160,pad=1032:1168:4:4:color=0xc8a951@0.80[fg];"
+        "[bg][fg]overlay=(W-w)/2:(H-h)/2-40[vout]"
     )
 
     cmd = [
         "ffmpeg", "-y",
-        "-ss", str(start_sec),
-        "-t", str(duration_sec),
+        "-ss", f"{start_sec:.2f}",
+        "-t", f"{duration_sec:.2f}",
         "-i", str(master_video_path),
         "-filter_complex", filter_complex,
         "-map", "[vout]",
         "-map", "0:a?",
-        "-c:v", "libx264", "-preset", "faster", "-crf", "22", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "192k",
+        "-c:v", "libx264", "-preset", "faster", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "256k",
         str(output_path)
     ]
 
-    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, errors="replace", timeout=180)
+        if res.returncode != 0:
+            print(f"[shorts] ⚠️ FFmpeg extract_vertical_short error: {(res.stderr or '')[-180:]}")
+    except subprocess.TimeoutExpired:
+        print("[shorts] ⚠️ FFmpeg extract_vertical_short TIMEOUT (>180s)")
+    except Exception as _e:
+        print(f"[shorts] ⚠️ FFmpeg extract_vertical_short fallo: {_e}")
     return output_path
+
+
+def _snap_to_srt_boundaries(srt_path: Path, target_start: float, target_dur: float) -> tuple[float, float]:
+    """Ajusta el inicio y duración del Short a inicios y finales exactos de oración en el archivo SRT
+    para que nunca corte al narrador a mitad de palabra."""
+    if not srt_path or not srt_path.exists():
+        return target_start, target_dur
+    try:
+        import re
+        raw = srt_path.read_text(encoding="utf-8", errors="ignore")
+        pattern = re.compile(r"(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})")
+        intervals = []
+        for m in pattern.finditer(raw):
+            s = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3)) + int(m.group(4)) / 1000.0
+            e = int(m.group(5)) * 3600 + int(m.group(6)) * 60 + int(m.group(7)) + int(m.group(8)) / 1000.0
+            intervals.append((s, e))
+        if not intervals:
+            return target_start, target_dur
+        best_s = min(intervals, key=lambda iv: abs(iv[0] - target_start))[0]
+        raw_end = best_s + target_dur
+        best_e = min(intervals, key=lambda iv: abs(iv[1] - raw_end))[1]
+        snapped_dur = max(32.0, min(56.0, round(best_e - best_s + 0.25, 2)))
+        return round(best_s, 2), snapped_dur
+    except Exception:
+        return target_start, target_dur
 
 
 def generate_short_thumbnail(video_path: Path, output_thumb_path: Path,
@@ -54,8 +84,8 @@ def generate_short_thumbnail(video_path: Path, output_thumb_path: Path,
     """Genera una miniatura vertical 9:16 (1080x1920) estilo @MagnatesMedia para Shorts:
     - Extrae un fotograma clave del clip vertical.
     - Aplica gradación de color dramática noir + viñeta.
-    - Agrega el Badge Sticker negro con letras amarillas: [ CONVICTION RATE ], [ THE AIRPORT, ], etc.
-    - Agrega texto de choque gigante en pantalla: BURN $1.75B, 180 TONS, etc.
+    - Agrega el Badge Sticker negro con letras amarillas.
+    - Agrega texto de choque gigante en pantalla.
     """
     from PIL import Image, ImageDraw
     from modules.thumbnail import (get_font, _draw_magnates_badge_pill,
@@ -72,11 +102,17 @@ def generate_short_thumbnail(video_path: Path, output_thumb_path: Path,
         "-q:v", "2",
         str(temp_frame)
     ]
-    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+    except Exception:
+        pass
 
     if not temp_frame.exists() or temp_frame.stat().st_size < 1000:
-        subprocess.run(["ffmpeg", "-y", "-ss", "0.5", "-i", str(video_path), "-vframes", "1", "-q:v", "2", str(temp_frame)],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            subprocess.run(["ffmpeg", "-y", "-ss", "0.5", "-i", str(video_path), "-vframes", "1", "-q:v", "2", str(temp_frame)],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+        except Exception:
+            pass
 
     if not temp_frame.exists():
         return None
@@ -139,38 +175,44 @@ def generate_shorts_pack(master_video_path: Path,
                          output_dir: Path,
                          related_long_title: str,
                          lang: str = "es") -> list[Path]:
-    """Genera los 3 Shorts del documental y sus archivos SUBIR_A_YOUTUBE."""
+    """Genera los 3 Shorts del documental alineados a frases exactas del SRT y sus archivos SUBIR_A_YOUTUBE."""
     output_dir.mkdir(parents=True, exist_ok=True)
     created_shorts = []
 
-    # Calcular segmentos de tiempo dinámicamente basados en la duración real del video
     try:
         res = subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration",
              "-of", "default=noprint_wrappers=1:nokey=1", str(master_video_path)],
-            capture_output=True, text=True
+            capture_output=True, text=True, timeout=20
         )
         video_duration = float(res.stdout.strip())
     except Exception:
         video_duration = 600.0
-    
+
+    # Buscar archivo SRT para alinear los cortes a inicios/finales exactos de frase
+    srt_candidate = master_video_path.parent / "SUBTITULOS.srt"
+    if not srt_candidate.exists():
+        srt_candidate = master_video_path.parent / f"SUBTITULOS_{lang.upper()}.srt"
+
     # Distribuir shorts equitativamente a lo largo del video (evitando inicio y final)
-    usable = video_duration - 60  # Dejar 30s al inicio y 30s al final
+    usable = video_duration - 60
     if usable < 90:
         usable = video_duration * 0.8
     segment_len = usable / max(len(shorts_data), 1)
     default_times = []
     for idx_t in range(len(shorts_data)):
-        start = 20.0 + idx_t * segment_len
-        dur = min(50.0, segment_len - 5)
-        default_times.append((start, max(30.0, dur)))
+        raw_start = 24.0 + idx_t * segment_len
+        raw_dur = min(48.0, max(35.0, segment_len - 5))
+        snapped_s, snapped_d = _snap_to_srt_boundaries(srt_candidate, raw_start, raw_dur)
+        default_times.append((snapped_s, snapped_d))
 
     for idx, short_info in enumerate(shorts_data):
         short_num = idx + 1
         out_mp4 = output_dir / f"short_{short_num}.mp4"
         out_md = output_dir / f"short_{short_num}_SUBIR.md"
 
-        start_t, dur_t = default_times[idx % len(default_times)]
+        n_times = max(1, len(default_times))
+        start_t, dur_t = default_times[idx % n_times] if default_times else (24.0 + idx * 35.0, 42.0)
         extract_vertical_short(master_video_path, start_sec=start_t, duration_sec=dur_t, output_path=out_mp4)
 
         # Generar metadata del Short

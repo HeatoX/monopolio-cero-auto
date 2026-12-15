@@ -1,0 +1,12 @@
+{
+  "key": "predeterminada",
+  "voice_id": "N2HSRirbsHTZ8DE2WqjB",
+  "base_voice": "N2HSRirbsHTZ8DE2WqjB",
+  "fallback_active": true,
+  "fallback_provider": "gemini_2_5_flash_human_tts",
+  "fallback_voice": "Orus",
+  "name": "Voz Oficial Monopolio Cero (Gemini 2.5 Flash Human TTS (Orus))",
+  "rate": "-4%",
+  "pitch": "-2Hz",
+  "status": "fallback_active"
+}

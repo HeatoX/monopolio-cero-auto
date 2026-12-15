@@ -105,16 +105,40 @@ def render_explosive_kinetic_shot(bg_video_or_image: Path,
     radial_dist = np.sqrt(center_x_norm**2 + center_y_norm**2)
     center_shadow = (1.0 - 0.28 * np.exp(-radial_dist**2))[..., None]
 
-    # Fuentes con auto-escalado dinámico según longitud
-    base_font_size = 160
-    if len(text) > 16:
-        base_font_size = 120
-    elif len(text) > 12:
-        base_font_size = 135
+    # Tipografía adaptativa y multi-línea con márgenes seguros (>20%) para evitar desbordes en pantalla
+    import textwrap
+    raw_text = text.strip().upper()
+    words = raw_text.split()
+    if len(words) > 12:
+        raw_text = " ".join(words[:12])
+        words = words[:12]
 
+    # Retícula segura forense: 1076x648 px (márgenes de 422px en X y 216px en Y)
+    MAX_TEXT_WIDTH = 1076
+    MAX_TEXT_HEIGHT = 648
+
+    if len(words) > 3 or len(raw_text) > 18:
+        lines = textwrap.wrap(raw_text, width=20)
+    else:
+        lines = [raw_text]
+
+    dummy_img = Image.new("RGB", (W, H))
+    d_test = ImageDraw.Draw(dummy_img)
+
+    base_font_size = 110 if len(lines) <= 2 else 80
     font_main = _get_font("BebasNeue.ttf", base_font_size)
-    font_sub = _get_font("BebasNeue.ttf", 52)
-    font_badge = _get_font("Montserrat.ttf", 22)
+    while base_font_size > 40:
+        max_w = max(d_test.textbbox((0, 0), l, font=font_main)[2] - d_test.textbbox((0, 0), l, font=font_main)[0] for l in lines)
+        total_h = len(lines) * int(base_font_size * 0.96)
+        if max_w <= MAX_TEXT_WIDTH and total_h <= MAX_TEXT_HEIGHT:
+            break
+        base_font_size -= 4
+        font_main = _get_font("BebasNeue.ttf", base_font_size)
+
+    font_sub = _get_font("BebasNeue.ttf", 44)
+    font_badge = _get_font("Montserrat.ttf", 20)
+    line_h = int(base_font_size * 0.96)
+    total_text_h = len(lines) * line_h
 
     proc = subprocess.Popen(
         ["ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
@@ -138,7 +162,7 @@ def render_explosive_kinetic_shot(bg_video_or_image: Path,
             else:
                 frame = cinematic_backdrop(W, H)
         elif bg_img is not None:
-            zoom = 1.0 + 0.08 * (t / duration)
+            zoom = 1.0 + 0.08 * (t / max(0.1, duration))
             cw, ch = int(W / zoom), int(H / zoom)
             x0, y0 = (W - cw) // 2, (H - ch) // 2
             crop = bg_img[y0:y0+ch, x0:x0+cw]
@@ -166,21 +190,16 @@ def render_explosive_kinetic_shot(bg_video_or_image: Path,
         img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
         draw = ImageDraw.Draw(img)
 
-        # Medir texto principal
-        bbox_m = draw.textbbox((0, 0), text, font=font_main)
-        mw = bbox_m[2] - bbox_m[0]
-        mh = bbox_m[3] - bbox_m[1]
-        cx = W // 2 - mw // 2
-        cy = H // 2 - mh // 2 - 15
+        start_y = H // 2 - total_text_h // 2 - 15
 
-        # A) Dibujar Badge superior con suficiente separación (50px arriba del título)
+        # A) Dibujar Badge superior con suficiente separación (48px arriba del bloque de texto)
         if badge_text:
             clean_badge = badge_text.strip().upper()
             bbox_b = draw.textbbox((0, 0), clean_badge, font=font_badge)
             bw = bbox_b[2] - bbox_b[0]
             bh = bbox_b[3] - bbox_b[1]
             bx = W // 2 - bw // 2
-            by = cy - bh - 48
+            by = start_y - bh - 45
 
             # Pill elegante con borde dorado fino y fondo oscuro translúcido
             pill_pad_x, pill_pad_y = 18, 6
@@ -188,22 +207,28 @@ def render_explosive_kinetic_shot(bg_video_or_image: Path,
             draw.rounded_rectangle(pill_rect, radius=6, fill=(15, 20, 28), outline=(255, 205, 50), width=2)
             draw.text((bx, by), clean_badge, font=font_badge, fill=(255, 215, 60))
 
-        # B) Texto principal: sombra sólida y tipografía nítida
-        is_highlight = any(char.isdigit() or char == '%' for char in text)
-        main_color = (255, 215, 45) if is_highlight else (255, 255, 255)
-        # Sombra profunda
-        draw.text((cx, cy + 8), text, font=font_main, fill=(0, 0, 0), stroke_width=6, stroke_fill=(0, 0, 0))
-        # Glifo principal con stroke nítido
-        stroke_main = (30, 20, 0) if is_highlight else (15, 15, 15)
-        draw.text((cx, cy), text, font=font_main, fill=main_color, stroke_width=2, stroke_fill=stroke_main)
+        # B) Texto principal multi-línea centrado y protegido contra desbordes
+        for l_idx, line in enumerate(lines):
+            bbox_m = draw.textbbox((0, 0), line, font=font_main)
+            mw = bbox_m[2] - bbox_m[0]
+            cx = W // 2 - mw // 2
+            cy = start_y + l_idx * line_h
 
-        # C) Subtexto: ubicado con 35px de holgura por debajo, ultra-legible
+            is_highlight = any(char.isdigit() or char == '%' for char in line)
+            main_color = (255, 215, 45) if is_highlight else (255, 255, 255)
+            # Sombra profunda
+            draw.text((cx, cy + 8), line, font=font_main, fill=(0, 0, 0), stroke_width=6, stroke_fill=(0, 0, 0))
+            # Glifo principal con stroke nítido
+            stroke_main = (30, 20, 0) if is_highlight else (15, 15, 15)
+            draw.text((cx, cy), line, font=font_main, fill=main_color, stroke_width=2, stroke_fill=stroke_main)
+
+        # C) Subtexto: ubicado con 35px de holgura por debajo del bloque completo
         if sub_text:
             clean_sub = sub_text.strip().upper()
             bbox_s = draw.textbbox((0, 0), clean_sub, font=font_sub)
             sw = bbox_s[2] - bbox_s[0]
             sx = W // 2 - sw // 2
-            sy = cy + mh + 35
+            sy = start_y + total_text_h + 35
 
             draw.text((sx, sy + 5), clean_sub, font=font_sub, fill=(0, 0, 0), stroke_width=5, stroke_fill=(0, 0, 0))
             draw.text((sx, sy), clean_sub, font=font_sub, fill=(255, 255, 255), stroke_width=1, stroke_fill=(10, 10, 10))
@@ -299,7 +324,7 @@ def render_cinematic_title_card(bg_video_or_image: Path | str = None,
         t = frame_idx / float(FPS)
 
         # 1. Obtener frame base con zoom push-in lento
-        zoom = 1.0 + 0.04 * (t / duration)
+        zoom = 1.0 + 0.04 * (t / max(0.1, duration))
         if is_video and cap and cap.isOpened():
             ret, frame = cap.read()
             if not ret or frame is None:

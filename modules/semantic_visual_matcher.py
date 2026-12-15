@@ -19,16 +19,33 @@ import numpy as np
 
 
 def _extract_mid_frame(path: Path) -> Optional[np.ndarray]:
-    """Extrae el fotograma central de un video o carga una imagen con OpenCV."""
+    """Extrae un storyboard 2x2 de 4 momentos temporales en video o carga una imagen con OpenCV."""
     try:
         if path.suffix.lower() in (".mp4", ".mov", ".webm", ".mkv"):
             cap = cv2.VideoCapture(str(path))
             tf = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
-            if tf > 4:
-                cap.set(cv2.CAP_PROP_POS_FRAMES, tf // 2)
-            ok, fr = cap.read()
+            if tf <= 4:
+                ok, fr = cap.read()
+                cap.release()
+                return fr if ok else None
+            
+            # Extraer 4 momentos: 15%, 40%, 65%, 85% para un storyboard 2x2 representativo
+            moments = [int(tf * p) for p in (0.15, 0.40, 0.65, 0.85)]
+            frames = []
+            for pos in moments:
+                cap.set(cv2.CAP_PROP_POS_FRAMES, pos)
+                ok, fr = cap.read()
+                if ok and fr is not None:
+                    frames.append(cv2.resize(fr, (320, 180)))
             cap.release()
-            return fr if ok else None
+
+            if len(frames) == 4:
+                top_row = np.hstack([frames[0], frames[1]])
+                bot_row = np.hstack([frames[2], frames[3]])
+                return np.vstack([top_row, bot_row])
+            elif frames:
+                return frames[0]
+            return None
         else:
             return cv2.imread(str(path))
     except Exception:
@@ -44,7 +61,8 @@ def audit_and_index_visual_pool(
     log_callback=print,
 ) -> Dict[str, Any]:
     """Audita con OpenCV + Gemini Vision (en hojas de contacto 4x4) todos los videos y fotos candidatos.
-    Elimina de disco los archivos rechazados y devuelve un catálogo indexado semánticamente."""
+    Marca los archivos rechazados en el informe sin borrar originales del usuario.
+    Devuelve un catálogo indexado semánticamente."""
     cache_file = work_dir / "semantic_visual_catalog.json"
     all_files = [Path(p) for p in (candidate_videos + candidate_photos) if p and Path(p).exists()]
 
@@ -54,7 +72,7 @@ def audit_and_index_visual_pool(
             cached_map = cached.get("items", {})
             # Si al menos el 85% de los archivos actuales ya están indexados y siguen existiendo
             valid_cached = {k: v for k, v in cached_map.items() if (work_dir / k).exists() or Path(k).exists()}
-            if len(valid_cached) >= max(10, int(len(all_files) * 0.85)):
+            if (len(valid_cached) + len(cached.get("purged_files", []))) >= max(10, int(len(all_files) * 0.80)) and len(valid_cached) >= 12:
                 return cached
         except Exception:
             pass
@@ -65,7 +83,11 @@ def audit_and_index_visual_pool(
     # Paso 1: Filtro determinista OpenCV (pantallas negras, blancas, pillarbox 4:3, tokens prohibidos)
     banned_tokens = (
         "luca_ferrari", "deodato", "cmc_", "scale_model", "1_18", "toy",
-        "signature", "firma", "placca", "cheese", "fresco", "biblical", "forza"
+        "signature", "firma", "placca", "cheese", "fresco", "biblical", "forza",
+        "towel", "textile", "weaving", "spinning", "arid_walk", "drought_mud",
+        "cracked_earth", "excavator", "loader_sand", "finger_map", "blank_parchment",
+    # Eliminadas prohibiciones heredadas por nombre stock_NN para no descartar clips válidos sin verlos
+        # (stock_24..stock_33 liberados)
     )
     surviving_files: List[tuple[Path, np.ndarray]] = []
     purged_files = []
@@ -74,13 +96,15 @@ def audit_and_index_visual_pool(
         fn_low = fpath.name.lower()
         if any(bt in fn_low for bt in banned_tokens):
             purged_files.append((fpath.name, "token prohibido en nombre"))
-            fpath.unlink(missing_ok=True)
+            # No borrar recursos descargados automáticamente: pueden ser reutilizables
+            # y la clasificación visual puede producir falsos positivos. Se excluyen del catálogo.
             continue
 
         fr = _extract_mid_frame(fpath)
         if fr is None or fr.shape[0] < 220 or fr.shape[1] < 300:
             purged_files.append((fpath.name, "corrupto o baja resolución"))
-            fpath.unlink(missing_ok=True)
+            # No borrar recursos descargados automáticamente: pueden ser reutilizables
+            # y la clasificación visual puede producir falsos positivos. Se excluyen del catálogo.
             continue
 
         h, w = fr.shape[:2]
@@ -89,13 +113,15 @@ def audit_and_index_visual_pool(
         s_lum = float(gray.std())
         if m_lum < 18.0 or m_lum > 230.0 or s_lum < 12.0:
             purged_files.append((fpath.name, f"luminancia inválida ({m_lum:.1f})"))
-            fpath.unlink(missing_ok=True)
+            # No borrar recursos descargados automáticamente: pueden ser reutilizables
+            # y la clasificación visual puede producir falsos positivos. Se excluyen del catálogo.
             continue
 
         bw = max(8, int(w * 0.11))
         if gray[:, :bw].mean() < 16.0 and gray[:, w - bw:].mean() < 16.0 and gray[:, int(w*0.25):int(w*0.75)].mean() > 38.0:
             purged_files.append((fpath.name, "barras laterales pillarbox 4:3"))
-            fpath.unlink(missing_ok=True)
+            # No borrar recursos descargados automáticamente: pueden ser reutilizables
+            # y la clasificación visual puede producir falsos positivos. Se excluyen del catálogo.
             continue
 
         surviving_files.append((fpath, fr))
@@ -143,19 +169,21 @@ def audit_and_index_visual_pool(
             client = get_active_gemini_client()
             prompt = (
                 f"Eres un Editor Documental Forense catalogando {len(batch)} archivos visuales numerados #1 a #{len(batch)} "
-                f"para el documental '{topic_title}'.\n"
+                f"para el documental de investigación sobre '{topic_title}'.\n"
                 f"Para cada celda (#1 a #{len(batch)}), devuelve un JSON con la lista 'items':\n"
-                f'{{"items": [{{"index": 1, "valid": true, "reason_if_invalid": "", "subject_es": "Ferrari 250 GTO rojo en pista", '
-                f'"tags": ["ferrari", "250 gto", "auto deportivo", "rojo", "carreras", "1960s"]}}]}}\n'
+                f'{{"items": [{{"index": 1, "valid": true, "reason_if_invalid": "", "subject_es": "Descripción de lo que se ve en el plano", '
+                f'"tags": ["palabra_clave1", "palabra_clave2"]}}]}}\n'
                 f"REGLAS ESTRICTAS DE RECHAZO (marca 'valid': false SI VES CUALQUIERA DE ESTOS):\n"
-                f"1. Marcas de agua de TV/noticias (CBS, CNN, FOX, NBC, AP) o gráficos de otro youtuber.\n"
-                f"2. Videojuegos (Forza, Gran Turismo) o webcams.\n"
-                f"3. Otras marcas de autos que NO sean del tema (ej: BMW, Mercedes-Benz, Audi, Corvette en un video de Ferrari vs Lamborghini).\n"
-                f"4. Objetos irrelevantes (grifos de baño, salas de estar modernas, modelos de juguete en una mesa, pinturas religiosas/bíblicas, etiquetas de queso, firmas en blanco, personas con trajes de moda en el pasto).\n"
-                f"5. Pantallas negras o videos diminutos con enormes bordes."
+                f"1. Si el tema es sobre una empresa/marca específica (ej: Coca-Cola) y muestra OTRA empresa ajena (ej: Purdue Pharma, Sackler, farmacéuticas, petroleras, playas de Samoa con plástico ajeno) -> valid: false.\n"
+                f"2. Texturas abstractas y planos desconectados sin contexto: paredes de ladrillo vacías, tierra agrietada genérica, llaves en cerraduras, humo o fuego abstracto, sillas vacías de cine, cocinas residenciales, logotipos de metro o documentos borrosos -> valid: false.\n"
+                f"3. Marcas de agua de editores amateur (wildfilmsindia, PeriscopeFilm, Kinemaster, TikTok) -> valid: false.\n"
+                f"4. Videojuegos, simulaciones 3D amateur o webcams -> valid: false.\n"
+                f"5. Pantallas negras, blancas o imágenes con bordes/pillarbox -> valid: false.\n"
+                f"6. HOMÓNIMOS FALSOS, ESCULTURAS, PINTURAS ANTIGUAS O CARICATURAS: Si muestra un objeto homónimo ajeno a la trama de '{topic_title}' (ej: barcos petroleros, buques de guerra, cohetes, esculturas/estatuas/grabados artísticos o pinturas mitológicas llamadas igual que el software/empresa, o pósters de dibujo animado/vectores planos) -> valid: false.\n"
+                f"REGLA DE APROBACIÓN B-ROLL: El metraje contextual cinematográfico (smartphones, personas usando teléfonos, lentes de cámara, pantallas con código, servidores, oficinas con monitores, salas de juntas, edificios corporativos/gubernamentales, ciudades de noche, periodistas o archivos de noticias) ES VÁLIDO (valid: true)."
             )
             resp = None
-            for _m_name in ("gemini-2.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash", "gemini-3.5-flash"):
+            for _m_name in ("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-flash-lite-latest"):
                 try:
                     resp = client.models.generate_content(
                         model=_m_name,
@@ -180,7 +208,7 @@ def audit_and_index_visual_pool(
                             reason = entry.get("reason_if_invalid", "rechazado por visión")
                             purged_files.append((fp.name, reason))
                             items_catalog.pop(str(fp), None)
-                            fp.unlink(missing_ok=True)
+                            # Mantener el archivo original en disco; el rechazo solo afecta al catálogo.
                         else:
                             subj = str(entry.get("subject_es", "")).strip()
                             tgs = [str(t).lower().strip() for t in entry.get("tags", []) if t]
@@ -204,72 +232,234 @@ def audit_and_index_visual_pool(
     return result_data
 
 
+def _fold_text(value: str) -> str:
+    """Normaliza acentos y separadores para comparar etiquetas en español/inglés."""
+    import unicodedata
+    value = unicodedata.normalize("NFKD", str(value or ""))
+    return "".join(ch for ch in value if not unicodedata.combining(ch)).lower()
+
+
+_VISUAL_GENERIC_TOKENS = {
+    "que", "con", "para", "como", "pero", "desde", "hasta", "sobre", "entre",
+    "cuando", "donde", "empresa", "historia", "mercado", "dinero", "negocio",
+    "mundo", "anos", "hoy", "the", "and", "for", "with", "from", "that",
+    "this", "their", "company", "business", "market", "history", "world",
+    "foto", "imagen", "video", "clip", "archivo", "real", "historico", "corporate",
+    "financial", "documentary", "documental", "corporativo", "industrial",
+}
+
+_VISUAL_CONCEPT_EXPANSIONS = {
+    "tractor": ["tractor", "farming", "agriculture", "campo", "agricola", "maquinaria"],
+    "embrague": ["clutch", "gear", "engine", "mechanic", "transmission", "motor", "taller", "piston", "welding"],
+    "mecan": ["mechanic", "engine", "gear", "workshop", "welding", "taller", "motor"],
+    "fabric": ["factory", "assembly", "welding", "industrial", "foundry", "maranello", "sant'agata"],
+    "enzo": ["enzo", "ferrari", "founder", "portrait", "monza", "scuderia"],
+    "ferruccio": ["ferruccio", "lamborghini", "founder", "portrait", "tractor"],
+    "miura": ["miura", "lamborghini", "supercar", "1969", "yellow", "red", "coupe"],
+    "350": ["350", "lamborghini", "gt", "1965", "coupe", "vintage"],
+    "250": ["250", "gto", "ferrari", "1961", "1962", "red", "racing"],
+    "carrera": ["racing", "race", "track", "pit stop", "circuit", "f1", "monza", "goodwood", "silverstone"],
+    "pista": ["track", "racing", "circuit", "speed", "pit stop", "tarmac"],
+    "velocidad": ["speed", "highway", "racing", "supercar", "exhaust", "tachometer"],
+    "motor": ["engine", "v12", "piston", "exhaust", "mechanic", "tachometer"],
+    "banco": ["bank", "vault", "federal", "reserve", "wall street", "trading", "finance", "currency"],
+    "boveda": ["vault", "safe", "gold", "diamond", "heist", "security", "lock", "bank"],
+    "hacker": ["cyber", "terminal", "code", "server", "network", "swift", "lazarus", "malware", "pegasus"],
+    "avion": ["aircraft", "boeing", "airbus", "cockpit", "runway", "flight", "radar", "jet"],
+    "submarino": ["submarine", "navy", "torpedo", "ocean", "sonar", "periscope", "b-59", "arkhipov"],
+    "quimic": ["chemical", "laboratory", "dupont", "teflon", "factory", "water", "toxic", "epa"],
+    "tribunal": ["court", "judge", "lawsuit", "trial", "justice", "evidence", "deposition", "docket"],
+    "diamante": ["diamond", "vault", "antwerp", "jewelry", "heist", "safe"],
+    # Equivalencias genéricas ES/EN (sirven para cualquier documental de poder, tecnología o espionaje)
+    "telefon": ["smartphone", "telefono", "movil", "phone", "iphone", "android", "pantalla"],
+    "movil": ["smartphone", "telefono", "phone", "iphone", "android"],
+    "smartphone": ["telefono", "movil", "phone", "iphone"],
+    "mensaj": ["mensajeria", "whatsapp", "chat", "smartphone", "aplicaciones", "imessage"],
+    "espi": ["vigilancia", "surveillance", "camara", "lente", "hacker", "ciberespionaje", "spy"],
+    "vigila": ["surveillance", "camara", "lente", "monitores", "espionaje", "seguridad"],
+    "camara": ["lente", "camera", "vigilancia", "objetivo"],
+    "microfono": ["audio", "microphone", "grabacion", "escucha"],
+    "hacke": ["hacker", "codigo", "ciberespionaje", "terminal", "malware", "ciberseguridad"],
+    "cibern": ["hacker", "codigo", "servidores", "ciberespacio", "datos", "ciberseguridad"],
+    "softwar": ["codigo", "software", "pantallas", "computadora", "programacion"],
+    "codig": ["codigo", "binario", "programacion", "terminal", "software"],
+    "dato": ["datos", "servidores", "centro", "monitores", "data"],
+    "servidor": ["servidores", "centro", "datos", "infraestructura", "server"],
+    "vulnerab": ["hacker", "codigo", "ciberseguridad", "malware"],
+    "gobiern": ["gobierno", "banderas", "institucion", "capitolio", "edificio", "estado", "government"],
+    "presiden": ["gobierno", "capitolio", "banderas", "institucion", "politico", "presidente"],
+    "ministr": ["gobierno", "institucion", "banderas", "reunion", "politico"],
+    "diplomat": ["gobierno", "banderas", "institucion", "embajada", "reunion"],
+    "periodist": ["periodista", "prensa", "reportero", "periodico", "noticias", "redaccion"],
+    "activist": ["protesta", "manifestacion", "derechos", "periodista"],
+    "empresa": ["corporativo", "oficina", "rascacielos", "sala de reuniones"],
+    "corporac": ["corporativo", "oficina", "rascacielos", "sala de reuniones", "edificio"],
+    "ejecutiv": ["corporativo", "oficina", "sala de reuniones", "traje"],
+    "millon": ["dinero", "billetes", "finanzas", "money"],
+    "dolar": ["dinero", "billetes", "finanzas", "money"],
+    "laborator": ["laboratorio", "investigacion", "cientifico", "lab"],
+    "investigador": ["laboratorio", "investigacion", "monitores", "analisis"],
+    "universidad": ["universidad", "campus", "laboratorio", "torre"],
+    "sancion": ["tribunal", "gobierno", "justicia", "capitolio"],
+    "demanda": ["tribunal", "court", "justicia", "juez"],
+    "militar": ["military", "ejercito", "soldados", "defensa"],
+    "ciudad": ["ciudad", "rascacielos", "urbano", "noche", "skyline"],
+}
+
+
+def score_asset_for_narration_window(narration_text: str, asset_meta: Dict[str, Any] | None = None,
+                                     asset_path: str | Path | None = None) -> Dict[str, Any]:
+    """Puntúa la evidencia textual de una coincidencia; no sustituye una revisión visual/factual.
+
+    Devuelve 0.0 cuando no hay evidencia discriminativa en lugar de asignar una puntuación
+    positiva por el mero hecho de que el archivo exista o proceda de un archivo histórico.
+    """
+    meta = asset_meta or {}
+    query = _fold_text(narration_text)
+    raw_tokens = set(re.findall(r"[a-z0-9]{3,}", query))
+    expanded = set(raw_tokens)
+    for keyword, synonyms in _VISUAL_CONCEPT_EXPANSIONS.items():
+        if _fold_text(keyword) in query:
+            expanded.update(_fold_text(x) for x in synonyms)
+    discriminative = {t for t in expanded if t not in _VISUAL_GENERIC_TOKENS and len(t) >= 3}
+
+    path_text = str(asset_path or meta.get("path") or meta.get("name") or "")
+    subject = str(meta.get("subject", ""))
+    tags = meta.get("tags", [])
+    if not isinstance(tags, (list, tuple, set)):
+        tags = []
+    descriptive_text = _fold_text(" ".join([subject, " ".join(map(str, tags)), Path(path_text).stem]))
+
+    matched = []
+    for token in sorted(discriminative, key=lambda t: (-len(t), t)):
+        if re.search(r"(?<![a-z0-9])" + re.escape(token) + r"(?![a-z0-9])", descriptive_text):
+            matched.append(token)
+        elif len(token) >= 5 and re.search(r"(?<![a-z0-9])" + re.escape(token[:5]) + r"[a-z0-9]{0,5}(?![a-z0-9])", descriptive_text):
+            matched.append(token[:5])
+
+    count = len(set(matched))
+    if count == 0:
+        score = 0.0
+    elif count == 1:
+        score = 0.40
+    elif count == 2:
+        score = 0.58
+    elif count == 3:
+        score = 0.72
+    elif count == 4:
+        score = 0.82
+    else:
+        score = min(0.94, 0.82 + 0.03 * (count - 4))
+
+    if score >= 0.75:
+        assessment = "STRONG_TEXTUAL_MATCH"
+    elif score >= 0.55:
+        assessment = "PLAUSIBLE_TEXTUAL_MATCH"
+    elif score > 0:
+        assessment = "WEAK_TEXTUAL_MATCH"
+    else:
+        assessment = "UNVERIFIED_NO_DISCRIMINATIVE_OVERLAP"
+
+    return {
+        "score": round(score, 2),
+        "matched_terms": sorted(set(matched)),
+        "evidence_count": count,
+        "assessment": assessment,
+        "method": "text_tags_subject_filename_only",
+        "warning": "La coincidencia textual no demuestra que el recurso sea históricamente auténtico ni que la escena respalde una afirmación factual.",
+    }
+
+
+def _find_catalog_meta(catalog: Dict[str, Any], path: str | Path) -> Dict[str, Any] | None:
+    """Busca la entrada de catálogo por ruta exacta o nombre de archivo."""
+    items = catalog.get("items", {}) if isinstance(catalog, dict) else {}
+    target = str(path or "")
+    if target in items:
+        return items[target]
+    try:
+        target_resolved = str(Path(target).resolve())
+    except Exception:
+        target_resolved = target
+    for key, value in items.items():
+        try:
+            if str(Path(key).resolve()) == target_resolved or Path(key).name == Path(target).name:
+                return value
+        except Exception:
+            if str(key) == target:
+                return value
+    return None
+
+
+def _normalized_path_identity(value: Any) -> str:
+    try:
+        return str(Path(str(value)).expanduser().resolve())
+    except Exception:
+        return str(value or "")
+
+
 def match_asset_for_narration_window(
     narration_text: str,
     catalog: Dict[str, Any],
     used_paths: set,
     prefer_kind: str = "any",
 ) -> Optional[Path]:
-    """Dado el texto exacto que el narrador pronuncia en ese intervalo de tiempo (de SUBTITULOS_ES.srt o escena),
-    selecciona el archivo visual válido NO USADO cuyos tags/subject tengan mayor coincidencia semántica."""
+    """Selecciona un recurso no usado con evidencia semántica explícita.
+
+    El ranking favorece el tipo solicitado solo después de exigir coincidencia de contenido;
+    el origen del recurso nunca basta por sí solo. Las rutas se normalizan para evitar duplicados
+    cuando unas partes del pipeline usan rutas relativas y otras absolutas.
+    """
     items = catalog.get("items", {})
     if not items:
         return None
 
-    text_low = (narration_text or "").lower()
-    # Mapa de expansión semántica Español -> Tags visuales
-    concept_expansions = {
-        "tractor": ["tractor", "farming", "agriculture", "campo", "agrícola", "maquinaria"],
-        "embrague": ["clutch", "gear", "engine", "mechanic", "transmission", "motor", "taller", "piston", "welding"],
-        "mecánic": ["mechanic", "engine", "gear", "workshop", "welding", "taller", "motor"],
-        "fábrica": ["factory", "assembly", "welding", "industrial", "foundry", "maranello", "sant'agata"],
-        "enzo": ["enzo", "ferrari", "founder", "portrait", "monza", "scuderia"],
-        "ferruccio": ["ferruccio", "lamborghini", "founder", "portrait", "tractor"],
-        "miura": ["miura", "lamborghini", "supercar", "1969", "yellow", "red", "coupe"],
-        "350": ["350", "lamborghini", "gt", "1965", "coupe", "vintage"],
-        "250": ["250", "gto", "ferrari", "1961", "1962", "red", "racing"],
-        "carrera": ["racing", "race", "track", "pit stop", "circuit", "f1", "monza", "goodwood", "silverstone"],
-        "pista": ["track", "racing", "circuit", "speed", "pit stop", "tarmac"],
-        "velocidad": ["speed", "highway", "racing", "supercar", "exhaust", "tachometer"],
-        "motor": ["engine", "v12", "piston", "exhaust", "mechanic", "tachometer"],
-    }
-
-    query_tokens = set(re.findall(r"[a-záéíóúüñ0-9]{3,}", text_low))
-    expanded_tokens = set(query_tokens)
-    for kw, syns in concept_expansions.items():
-        if kw in text_low:
-            expanded_tokens.update(syns)
-
+    used_identities = {_normalized_path_identity(path) for path in used_paths}
     best_path = None
-    best_score = -999.0
-
+    best_rank = -1.0
+    best_relevance_score = 0.0
+    best_evidence = 0
+    best_identity = ""
     for path_str, meta in items.items():
-        if path_str in used_paths:
-            continue
-        p_obj = Path(path_str)
-        if not p_obj.exists():
+        if not isinstance(meta, dict) or meta.get("valid", True) is False:
             continue
 
-        kind = meta.get("kind", "photo")
-        score = 0.0
-        if prefer_kind == "video" and kind == "video":
-            score += 6.0
-        elif prefer_kind == "photo" and kind == "photo":
-            score += 6.0
+        # Preferir path explícito del catálogo, pero tolerar claves antiguas/relativas.
+        candidate_values = [meta.get("path"), path_str]
+        p_obj = None
+        for candidate in candidate_values:
+            if not candidate:
+                continue
+            candidate_path = Path(str(candidate)).expanduser()
+            if candidate_path.exists() and candidate_path.is_file():
+                p_obj = candidate_path
+                break
+        if p_obj is None:
+            continue
+        identity = _normalized_path_identity(p_obj)
+        if path_str in used_paths or identity in used_identities:
+            continue
 
-        haystack = (meta.get("subject", "") + " " + " ".join(meta.get("tags", [])) + " " + p_obj.name).lower()
-        for tok in expanded_tokens:
-            if tok in haystack:
-                score += 4.0 if len(tok) >= 5 else 2.0
-
-        # Bonificación por archivos de archivo real histórico (doc_archive / commons_real)
-        if "doc_archive" in p_obj.name or "commons_real" in p_obj.name:
-            score += 1.5
-
-        if score > best_score:
-            best_score = score
+        relevance = score_asset_for_narration_window(narration_text, meta, p_obj)
+        evidence = int(relevance.get("evidence_count", 0) or 0)
+        relevance_score = float(relevance.get("score", 0.0) or 0.0)
+        if evidence <= 0:
+            continue
+        rank = relevance_score
+        kind = meta.get("kind", "video" if p_obj.suffix.lower() in (".mp4", ".mov", ".mkv", ".webm") else "photo")
+        if prefer_kind == kind:
+            rank += 0.08  # preferencia usada solo como desempate, nunca como evidencia
+        if rank > best_rank:
+            best_rank = rank
+            best_relevance_score = relevance_score
             best_path = p_obj
+            best_evidence = evidence
+            best_identity = identity
 
-    if best_path:
+    # Umbral mínimo basado en relevancia sin bonificación por tipo. Dos términos o más
+    # son necesarios; una coincidencia débil debe activar el fallback de escena/revisión.
+    if best_path and best_evidence >= 2 and best_relevance_score >= 0.55:
         used_paths.add(str(best_path))
-    return best_path
+        used_paths.add(best_identity)
+        return best_path
+    return None
+

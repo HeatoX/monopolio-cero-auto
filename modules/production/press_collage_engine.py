@@ -398,7 +398,7 @@ def render_press_collage_shot(spec: dict, out_mp4: Path, duration: float = 4.2,
     for f_idx in range(n_frames):
         t = f_idx / float(FPS)
         # Zoom push-in lento general
-        zoom = 1.0 + 0.035 * (t / duration)
+        zoom = 1.0 + 0.035 * (t / max(0.1, duration))
 
         # 1. Fondo atmosférico
         bg = _create_moody_background(bg_image, t, duration)
@@ -599,7 +599,7 @@ def render_forensic_dossier_shot(spec: dict, out_mp4: Path, duration: float = 4.
 
     for f_idx in range(n_frames):
         t = f_idx / float(FPS)
-        zoom = 1.0 + 0.04 * (t / duration)
+        zoom = 1.0 + 0.04 * (t / max(0.1, duration))
 
         bg = _create_moody_background(bg_image, t, duration)
         img_pil = Image.fromarray(cv2.cvtColor(bg, cv2.COLOR_BGR2RGB))

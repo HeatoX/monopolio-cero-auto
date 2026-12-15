@@ -55,8 +55,9 @@ def _get_authenticated_service():
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
 
-    if not CLIENT_SECRETS.exists():
-        print(f"[youtube] ⚠️ No se encontró {CLIENT_SECRETS}")
+    secrets_path = CLIENT_SECRETS if CLIENT_SECRETS.exists() else (ROOT / "config" / "client_secrets.json")
+    if not secrets_path.exists():
+        print(f"[youtube] ⚠️ No se encontró {CLIENT_SECRETS} ni config/client_secrets.json")
         print("[youtube] Descarga client_secrets.json desde Google Cloud Console")
         return None
 
@@ -78,7 +79,7 @@ def _get_authenticated_service():
             except Exception:
                 creds = None
         if not creds:
-            flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRETS), SCOPES)
+            flow = InstalledAppFlow.from_client_secrets_file(str(secrets_path), SCOPES)
             creds = flow.run_local_server(port=0)
         # Guardar token
         with open(TOKEN_FILE, "w") as f:
@@ -89,7 +90,7 @@ def _get_authenticated_service():
 
 def upload_short(video_path: str, title: str, description: str, tags: list,
                  thumbnail_path: str = None, lang: str = "es",
-                 privacy: str = "public") -> str | None:
+                 privacy: str = "public", publish_at: str = None) -> str | None:
     """Sube un YouTube Short.
     
     Args:
@@ -115,6 +116,9 @@ def upload_short(video_path: str, title: str, description: str, tags: list,
         print(f"[youtube] ❌ Video no encontrado: {video_path}")
         return None
 
+    if "#shorts" not in title.lower() and "#shorts" not in description.lower():
+        description = (description.strip() + "\n#Shorts").strip()
+
     body = {
         "snippet": {
             "title": title[:100],  # YouTube max 100 chars
@@ -125,9 +129,9 @@ def upload_short(video_path: str, title: str, description: str, tags: list,
             "defaultAudioLanguage": "es" if lang == "es" else "en",
         },
         "status": {
-            "privacyStatus": privacy,
+            "privacyStatus": ("private" if publish_at else privacy),
+            **({"publishAt": publish_at} if publish_at else {}),
             "selfDeclaredMadeForKids": False,
-            "shortsParameters": {"isShort": True},
         },
     }
 
@@ -165,7 +169,7 @@ def upload_short(video_path: str, title: str, description: str, tags: list,
 
 def upload_documentary(video_path: str, title: str, description: str, tags: list,
                        thumbnail_path: str = None, lang: str = "es",
-                       chapters: list = None, privacy: str = "public") -> str | None:
+                       chapters: list = None, privacy: str = "public", publish_at: str = None) -> str | None:
     """Sube un documental largo a YouTube.
     
     Args:
@@ -209,7 +213,8 @@ def upload_documentary(video_path: str, title: str, description: str, tags: list
             "defaultAudioLanguage": "es" if lang == "es" else "en",
         },
         "status": {
-            "privacyStatus": privacy,
+            "privacyStatus": ("private" if publish_at else privacy),
+            **({"publishAt": publish_at} if publish_at else {}),
             "selfDeclaredMadeForKids": False,
         },
     }
@@ -289,52 +294,78 @@ def get_video_analytics(video_id: str) -> dict | None:
         return None
 
 
-def auto_publish_from_folder(folder_path: str, lang: str = "es",
-                             privacy: str = "public") -> str | None:
-    """Lee la ficha de YouTube de una carpeta y sube automáticamente.
-    
-    Busca FICHA_YOUTUBE_COPIAR.txt, extrae título/descripción/tags,
-    y sube el SHORT.mp4 con la miniatura MINIATURA_SHORT.jpg.
-    """
+def auto_publish_from_folder(folder_path: str, lang: str = None,
+                             privacy: str = "public", publish_at: str = None) -> dict:
+    """Lee la ficha de YouTube de una carpeta (Short o Documental Largo) y sube automáticamente."""
     folder = Path(folder_path)
-    ficha = folder / "FICHA_YOUTUBE_COPIAR.txt"
-    video = folder / "SHORT.mp4"
-    thumb = folder / "MINIATURA_SHORT.jpg"
+    if not folder.is_absolute():
+        folder = ROOT / folder_path
+    if not folder.exists():
+        return {"status": "error", "message": f"Carpeta no encontrada: {folder}"}
 
-    if not ficha.exists():
-        print(f"[youtube] ❌ No se encontró FICHA_YOUTUBE_COPIAR.txt en {folder}")
-        return None
+    if not lang:
+        lang = "en" if "/EN/" in folder.as_posix().upper() or "\\EN\\" in str(folder).upper() else "es"
+
+    is_short = (folder / "SHORT.mp4").exists()
+    video = (folder / "SHORT.mp4") if is_short else (folder / "VIDEO.mp4")
+    ficha = (folder / "FICHA_YOUTUBE_COPIAR.txt") if (folder / "FICHA_YOUTUBE_COPIAR.txt").exists() else (folder / "SUBIR_A_YOUTUBE.md")
+    thumb = (folder / "MINIATURA_SHORT.jpg") if is_short else (folder / "MINIATURA_A.jpg")
+
     if not video.exists():
-        print(f"[youtube] ❌ No se encontró SHORT.mp4 en {folder}")
-        return None
+        return {"status": "error", "message": f"No se encontró SHORT.mp4 ni VIDEO.mp4 en {folder.name}"}
+    if not ficha.exists():
+        return {"status": "error", "message": f"No se encontró ficha de YouTube en {folder.name}"}
 
     txt = ficha.read_text(encoding="utf-8", errors="ignore")
 
     # Extraer título (primera opción)
-    title_match = re.search(r"Opci[oó]n A:\s*(.+)", txt) or re.search(r"Option A:\s*(.+)", txt)
+    title_match = (
+        re.search(r"Opci[oó]n A:\s*(.+)", txt)
+        or re.search(r"Option A:\s*(.+)", txt)
+        or re.search(r"1\.\s*\*\*(.+?)\*\*", txt)
+        or re.search(r"^#\s+(.+)", txt, re.MULTILINE)
+    )
     title = title_match.group(1).strip() if title_match else folder.name
 
     # Extraer descripción
     desc_match = re.search(r"\[2\].*?:\s*\n(.+?)(?:\n-{5,}|\n\[)", txt, re.DOTALL)
-    description = desc_match.group(1).strip() if desc_match else f"Investigación exclusiva de Monopolio Cero. #Shorts"
+    description = desc_match.group(1).strip() if desc_match else f"Investigación exclusiva de Monopolio Cero."
 
     # Extraer tags
-    tags_match = re.search(r"\[4\].*?:\s*\n(.+?)(?:\n-{5,}|\n\[)", txt, re.DOTALL)
-    tags = [t.strip() for t in tags_match.group(1).split(",") if t.strip()] if tags_match else ["Shorts", "Monopolio Cero"]
+    tags_match = re.search(r"\[4\].*?:\s*\n(.+?)(?:\n-{5,}|\n\[|\Z)", txt, re.DOTALL)
+    tags = [t.strip() for t in tags_match.group(1).split(",") if t.strip()] if tags_match else ["Monopolio Cero", "Documental"]
 
-    print(f"[youtube] 📋 Ficha leída:")
+    print(f"[youtube] 📋 Ficha leída ({'Short' if is_short else 'Documental'}):")
     print(f"  Título: {title[:60]}")
     print(f"  Tags: {len(tags)} tags")
 
-    return upload_short(
-        video_path=str(video),
-        title=title,
-        description=description,
-        tags=tags,
-        thumbnail_path=str(thumb) if thumb.exists() else None,
-        lang=lang,
-        privacy=privacy
-    )
+    if is_short:
+        vid = upload_short(
+            video_path=str(video),
+            title=title,
+            description=description,
+            tags=tags,
+            thumbnail_path=str(thumb) if thumb.exists() else None,
+            lang=lang,
+            privacy=privacy,
+            publish_at=publish_at
+        )
+    else:
+        vid = upload_documentary(
+            video_path=str(video),
+            title=title,
+            description=description,
+            tags=tags,
+            thumbnail_path=str(thumb) if thumb.exists() else None,
+            lang=lang,
+            privacy=privacy,
+            publish_at=publish_at
+        )
+
+    if vid:
+        url = f"https://youtube.com/shorts/{vid}" if is_short else f"https://youtu.be/{vid}"
+        return {"status": "ok", "video_id": vid, "url": url, "message": f"Subido con éxito: {url}"}
+    return {"status": "error", "message": "No se pudo subir a YouTube (verifica client_secrets.json y dependencias google-api-python-client)."}
 
 
 def _register_upload(video_id: str, title: str, lang: str, video_type: str, file_path: str):
@@ -371,3 +402,42 @@ def get_upload_history() -> list:
             return json.load(f)
     except Exception:
         return []
+
+
+def schedule_weekly_shorts_batch(folders: list[str] = None, start_hour_local: int = 19,
+                                 interval_hours: int = 24, utc_offset_hours: int = -4,
+                                 dry_run: bool = False) -> list[dict]:
+    """Programa automáticamente los Shorts de LISTOS_PARA_SUBIR/ES separados cada 24h (ej. 19:00 local)
+    para evitar la canibalización de subir múltiples Shorts el mismo día."""
+    from datetime import datetime, timedelta, timezone
+
+    es_dir = ROOT / "LISTOS_PARA_SUBIR" / "ES"
+    if folders:
+        target_folders = [Path(f) for f in folders if Path(f).exists()]
+    else:
+        target_folders = sorted([p for p in es_dir.iterdir() if p.is_dir() and (p / "SHORT.mp4").exists()])
+
+    tz_local = timezone(timedelta(hours=utc_offset_hours))
+    now_local = datetime.now(tz_local)
+    first_slot = now_local.replace(hour=start_hour_local, minute=0, second=0, microsecond=0)
+    if first_slot <= now_local + timedelta(minutes=30):
+        first_slot += timedelta(days=1)
+
+    results = []
+    for idx, folder in enumerate(target_folders):
+        slot_local = first_slot + timedelta(hours=interval_hours * idx)
+        slot_utc_iso = slot_local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if dry_run:
+            results.append({
+                "folder": folder.name,
+                "scheduled_local": slot_local.strftime("%Y-%m-%d %H:%M"),
+                "publish_at_utc": slot_utc_iso,
+                "status": "dry_run"
+            })
+        else:
+            res = auto_publish_from_folder(str(folder), lang="es", privacy="private", publish_at=slot_utc_iso)
+            res["folder"] = folder.name
+            res["scheduled_local"] = slot_local.strftime("%Y-%m-%d %H:%M")
+            res["publish_at_utc"] = slot_utc_iso
+            results.append(res)
+    return results

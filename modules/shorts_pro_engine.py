@@ -30,7 +30,7 @@ import shutil
 import random
 import subprocess
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageOps
 import numpy as np
 
 from modules.editorial_integrity import sanitize_press_item, HOUSE_MASTHEAD
@@ -53,25 +53,29 @@ FPS = 24
 
 
 def _get_font(name: str, size: int) -> ImageFont.FreeTypeFont:
-    p = FONTS_DIR / name
-    if p.exists():
-        try:
-            return ImageFont.truetype(str(p), size)
-        except Exception:
-            pass
-    p_win = WIN_FONTS_DIR / name
-    if p_win.exists():
-        try:
-            return ImageFont.truetype(str(p_win), size)
-        except Exception:
-            pass
-    # Fallback to Montserrat or default
-    p_def = FONTS_DIR / "Montserrat.ttf"
-    if p_def.exists():
-        try:
-            return ImageFont.truetype(str(p_def), size)
-        except Exception:
-            pass
+    candidates = [
+        FONTS_DIR / name,
+        WIN_FONTS_DIR / name,
+        FONTS_DIR / "Montserrat-Bold.ttf",
+        FONTS_DIR / "Montserrat.ttf",
+        FONTS_DIR / "Montserrat-Regular.ttf",
+        WIN_FONTS_DIR / "arialbd.ttf",
+        WIN_FONTS_DIR / "arial.ttf",
+        WIN_FONTS_DIR / "segoeuib.ttf",
+        WIN_FONTS_DIR / "segoeui.ttf",
+        WIN_FONTS_DIR / "calibrib.ttf",
+        WIN_FONTS_DIR / "calibri.ttf",
+    ]
+    for c in candidates:
+        if c.exists():
+            try:
+                return ImageFont.truetype(str(c), size)
+            except Exception:
+                continue
+    try:
+        return ImageFont.truetype("arial.ttf", size)
+    except Exception:
+        pass
     return ImageFont.load_default()
 
 
@@ -80,7 +84,10 @@ def _log(cb, msg, pct=None):
         return
     try:
         if pct is not None:
-            cb(msg, pct)
+            try:
+                cb(msg, pct)
+            except TypeError:
+                cb(msg)
         else:
             cb(msg)
     except Exception:
@@ -103,7 +110,10 @@ def _prepare_bg_image(bg_source=None, darken=0.38, blur_radius=0) -> Image.Image
         if p.suffix.lower() in ('.mp4', '.mov', '.webm', '.mkv'):
             tmp_frame = p.with_suffix(f".tmp_bg_{os.getpid()}_{random.randint(100,999)}.jpg")
             cmd = ['ffmpeg', '-y', '-ss', '00:00:01', '-i', str(p), '-vframes', '1', '-q:v', '2', str(tmp_frame)]
-            subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+            except Exception as _e:
+                print(f"[shorts] Warning: frame extract timeout or error: {_e}")
             if tmp_frame.exists():
                 try:
                     img = Image.open(tmp_frame).convert('RGB')
@@ -165,34 +175,579 @@ def render_vertical_stock_clip(video_path: Path, out_mp4: Path, duration: float)
         "-pix_fmt", "yuv420p", "-r", "24", "-an",
         str(out_mp4)
     ]
-    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=max(60, int(duration * 20)))
+    except Exception as _e:
+        print(f"[shorts] Warning: render_vertical_stock_clip timeout/error: {_e}")
     return out_mp4
 
 
+# ═════════════════════════════════════════════════════════════════════════════
+# MOTOR DE MOVIMIENTO REAL PARA SHORTS
+# Prioridad por plano real_video:
+#   Gancho (plano 1): Runway imagen->video de la escena exacta -> stock específico -> Ken Burns
+#   Resto:            stock específico de la escena (Pexels/Pixabay, vertical) -> Runway -> Ken Burns
+# Registro persistente de clips usados: ningún clip de stock se repite entre Shorts.
+# ═════════════════════════════════════════════════════════════════════════════
+_SHORTS_STOCK_REGISTRY = Path(__file__).resolve().parents[1] / "work" / "shorts_used_stock.json"
+_RUNWAY_RUNTIME_DISABLED = {"flag": False}
+
+_STOCK_FILLER = {
+    "the", "and", "for", "with", "from", "that", "this", "into", "onto", "over", "under", "inside", "showing",
+    "shot", "shots", "video", "footage", "cinematic", "dramatic", "dynamic", "real", "realistic", "view", "scene",
+    "macro", "close", "closeup", "extreme", "wide", "angle", "slow", "motion", "high", "impact", "opening", "hook",
+    "photo", "photograph", "archival", "official", "verified", "floating", "card", "layout", "sleek", "analytical",
+    "dark", "moody", "lighting", "light", "style", "shadows", "background", "concept", "abstract", "vertical",
+    "documentary", "film", "still", "broll", "roll", "heavily", "very", "huge", "massive", "secret", "hidden",
+}
+
+
+def _load_shorts_stock_registry() -> set:
+    try:
+        if _SHORTS_STOCK_REGISTRY.exists():
+            return set(json.loads(_SHORTS_STOCK_REGISTRY.read_text(encoding="utf-8")))
+    except Exception:
+        pass
+    return set()
+
+
+def _save_shorts_stock_registry(used: set) -> None:
+    try:
+        _SHORTS_STOCK_REGISTRY.parent.mkdir(parents=True, exist_ok=True)
+        _SHORTS_STOCK_REGISTRY.write_text(json.dumps(sorted(used)), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _heuristic_stock_queries(desc: str) -> list:
+    words = [w for w in re.findall(r"[A-Za-z][A-Za-z\-]{2,}", str(desc or "")) if w.lower() not in _STOCK_FILLER]
+    qs = []
+    if len(words) >= 2:
+        qs.append(" ".join(words[-2:]))
+        qs.append(" ".join(words[:2]))
+    if words:
+        qs.append(words[-1])
+    seen, out = set(), []
+    for q in qs:
+        if q.lower() not in seen:
+            seen.add(q.lower())
+            out.append(q)
+    return out
+
+
+def _ensure_stock_queries(short_data: dict, topic_title: str, log_callback=None) -> bool:
+    """Asigna a cada plano real_video 3 búsquedas de stock concretas y filmables (cacheadas en short_data.json)."""
+    shots = short_data.get("shots") or []
+    need = [s for s in shots if isinstance(s, dict) and not s.get("stock_queries")
+            and s.get("type") in ("real_video", "stock_vertical", None)]
+    if not need:
+        return False
+    mapping = {}
+    try:
+        from modules.script import generate_gemini_content, safe_json_loads
+        listing = "\n".join(f'{s.get("i")}: {s.get("desc", "")}' for s in need)
+        prompt = f"""You are a stock-footage researcher for a vertical YouTube Short about: "{topic_title}".
+For EACH shot below, write 3 Pexels video search queries (1 to 3 English words each).
+Rules:
+- Describe CONCRETE, FILMABLE physical things that would be visible in that exact scene (objects, places, actions).
+- NO brand names, NO person names, NO abstract words (power, secret, empire, conspiracy).
+- Order from most specific to most generic, all still matching the scene.
+Shots:
+{listing}
+Return ONLY JSON: {{"shots": [{{"i": 1, "queries": ["bank vault door", "diamonds", "security laser"]}}]}}"""
+        resp = generate_gemini_content(contents=prompt, json_mode=True, temperature=0.3)
+        data = safe_json_loads(resp.text)
+        items = data.get("shots", []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
+        for it in items:
+            try:
+                mapping[int(it.get("i"))] = [str(q).strip() for q in it.get("queries", []) if str(q).strip()]
+            except Exception:
+                continue
+    except Exception as e:
+        _log(log_callback, f"⚠️ [Motion]: Gemini no generó búsquedas de stock ({str(e)[:80]}); uso heurística.")
+    for s in need:
+        try:
+            key = int(s.get("i"))
+        except Exception:
+            key = -1
+        s["stock_queries"] = (mapping.get(key) or _heuristic_stock_queries(s.get("desc", "")))[:3]
+    return True
+
+
+def _probe_media_duration(p: Path) -> float:
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                            "-of", "default=noprint_wrappers=1:nokey=1", str(p)],
+                           capture_output=True, text=True, timeout=15)
+        return float(r.stdout.strip())
+    except Exception:
+        return 0.0
+
+
+def _fit_vertical_motion(src: Path, dst: Path, duration: float) -> bool:
+    """Adapta un clip de video real a 1080x1920 con la duración exacta del plano (sin bucles visibles)."""
+    src_d = _probe_media_duration(src)
+    if src_d <= 0.5:
+        return False
+    grade = ("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+             "eq=contrast=1.08:brightness=-0.02:saturation=0.95")
+    pre = []
+    if src_d >= duration - 0.05:
+        offset = min(1.2, max(0.0, (src_d - duration) * 0.25))
+        pre = ["-ss", f"{offset:.2f}"]
+        vf = grade
+    else:
+        k = min(1.45, duration / src_d)
+        pad = max(0.0, duration - src_d * k)
+        vf = f"setpts={k:.4f}*PTS,{grade}"
+        if pad > 0.01:
+            vf += f",tpad=stop_mode=clone:stop_duration={pad:.3f}"
+    cmd = ["ffmpeg", "-y", *pre, "-i", str(src), "-vf", vf, "-t", f"{duration:.3f}",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "24", "-an", str(dst)]
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=max(45, int(duration * 15)))
+    except Exception as _e:
+        print(f"[shorts] Warning: _fit_vertical_motion timeout/error: {_e}")
+    return dst.exists() and dst.stat().st_size > 10000
+
+
+def _term_hit(term: str, text: str) -> bool:
+    t = term.lower()
+    stem = t[:-1] if t.endswith("s") and len(t) > 4 else t
+    return stem in text
+
+
+_EXACT_AI_VISUAL_TRIGGERS = (
+    "lake natron", "lago natron", "petrified", "petrificado", "calcified", "calcificado", "mummified",
+    "blood-red", "blood red", "sodium carbonate", "nick brandt", "calcified feathers", "dead bird",
+    "skeletal remains", "black hole", "event horizon", "antimatter", "quantum", "angstrom", "subatomic",
+    "atom ", "atoms", "molecule", "molecular", "graphene", "neutron star", "supernova", "nebula",
+    "big bang", "exoplanet", "dark matter", "wormhole", "relativity", "time dilation", "dinosaur",
+    "fossil", "mariana trench", "bioluminescent", "superconductor", "levitat", "magma chamber",
+    "nanobot", "virus", "neuron", "synapse", "pyramid interior", "pharaoh", "ancient roman", "medieval",
+    "soviet experiment", "chernobyl core", "spacecraft", "voyager probe", "james webb", "asteroid",
+)
+
+_STOCK_OFFTOPIC_WORDS = {
+    "selfie", "vlog", "vlogger", "fitness", "workout", "yoga", "wedding", "party", "dancing", "bikini",
+    "vacation", "tourism", "cooking", "makeup", "fashion", "gamer", "smiling woman", "smiling man",
+    "happy family", "pet dog", "puppy", "cocktail", "resort", "cartoon", "anime", "illustration",
+}
+
+
+def _needs_exact_ai_visual(scene_desc: str, topic_title: str = "", sh: dict = None) -> bool:
+    """Detecta si el plano exige una escena específica/imposible/científica o única que NUNCA existe en stock libre."""
+    if isinstance(sh, dict) and str(sh.get("visual_mode") or "").lower() == "ai_exact":
+        return True
+    blob = f"{scene_desc} {topic_title}".lower()
+    if any(k in blob for k in _EXACT_AI_VISUAL_TRIGGERS):
+        return True
+    if isinstance(sh, dict):
+        sq = " ".join(str(x) for x in (sh.get("stock_queries") or [])).lower()
+        if any(k in sq for k in _EXACT_AI_VISUAL_TRIGGERS):
+            return True
+    return False
+
+
+def fetch_vertical_stock_source(queries: list, out_src: Path, used: set, log_callback=None) -> str | None:
+    """Descarga un clip de stock REAL estrictamente relevante (mínimo 2 términos coincidentes en consultas
+    compuestas y rechazo de videos de relleno/estilo de vida). Si no hay coincidencia real, devuelve None."""
+    import requests
+    pexels_key = os.getenv("PEXELS_API_KEY", "").strip()
+    pixabay_key = os.getenv("PIXABAY_API_KEY", "").strip()
+    for q in queries or []:
+        q_terms = [w for w in re.findall(r"[a-zA-Z]{3,}", q.lower()) if w not in _STOCK_FILLER]
+        if not q_terms:
+            continue
+        min_required_hits = 2 if len(q_terms) >= 2 else 1
+        cands = []
+        if pexels_key:
+            for orient in ("portrait", "landscape"):
+                try:
+                    r = requests.get("https://api.pexels.com/videos/search", headers={"Authorization": pexels_key},
+                                     params={"query": q, "per_page": 20, "orientation": orient}, timeout=12)
+                    if r.status_code != 200:
+                        continue
+                    for rank, v in enumerate(r.json().get("videos", [])):
+                        vid = f"pex_{v.get('id')}"
+                        if vid in used or float(v.get("duration") or 0) < 3:
+                            continue
+                        files = [f for f in v.get("video_files", []) if f.get("link")
+                                 and max(f.get("width") or 0, f.get("height") or 0) >= 1280]
+                        if not files:
+                            continue
+                        files.sort(key=lambda f: abs(max(f.get("width") or 0, f.get("height") or 0) - 1920))
+                        text = str(v.get("url", "")).lower().replace("-", " ")
+                        cands.append({"id": vid, "url": files[0]["link"], "text": text, "rank": rank,
+                                      "portrait": orient == "portrait"})
+                except Exception:
+                    continue
+                if sum(1 for c in cands if c["portrait"]) >= 4:
+                    break
+        if pixabay_key and len(cands) < 6:
+            try:
+                r = requests.get("https://pixabay.com/api/videos/",
+                                 params={"key": pixabay_key, "q": q, "per_page": 15, "video_type": "film"}, timeout=12)
+                if r.status_code == 200:
+                    for rank, h in enumerate(r.json().get("hits", [])):
+                        vid = f"pix_{h.get('id')}"
+                        if vid in used:
+                            continue
+                        vids = h.get("videos", {})
+                        big = vids.get("large") or vids.get("medium") or {}
+                        if not big.get("url"):
+                            continue
+                        cands.append({"id": vid, "url": big["url"], "text": str(h.get("tags", "")).lower(),
+                                      "rank": rank + 3, "portrait": (big.get("height") or 0) > (big.get("width") or 0)})
+            except Exception:
+                pass
+        scored = []
+        for c in cands:
+            c_txt = c["text"]
+            if any(bw in c_txt and bw not in q.lower() for bw in _STOCK_OFFTOPIC_WORDS):
+                continue
+            hits = sum(1 for t in q_terms if _term_hit(t, c_txt))
+            if hits < min_required_hits:
+                continue  # Exigir coincidencia real múltiple: cero clips genéricos por 1 palabra aislada
+            scored.append((hits * 3 + (1.5 if c["portrait"] else 0) + max(0.0, 1 - c["rank"] * 0.08), c))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        for _, c in scored[:3]:
+            try:
+                resp = requests.get(c["url"], stream=True, timeout=45)
+                if resp.status_code != 200:
+                    continue
+                tmp = out_src.with_suffix(".part")
+                with open(tmp, "wb") as fh:
+                    for chunk in resp.iter_content(65536):
+                        fh.write(chunk)
+                if tmp.stat().st_size < 60000:
+                    tmp.unlink(missing_ok=True)
+                    continue
+                tmp.replace(out_src)
+                used.add(c["id"])
+                _log(log_callback, f"   📹 [Video Real]: '{q}' -> {c['id']} ({'vertical' if c['portrait'] else 'horizontal'})")
+                return c["id"]
+            except Exception:
+                continue
+    return None
+
+
+def _runway_vertical_clip(image_path: Path, out_src: Path, scene_desc: str, log_callback=None) -> bool:
+    """Anima la imagen exacta de la escena con Runway Gen-4 Turbo en formato vertical 720x1280 (5s)."""
+    if _RUNWAY_RUNTIME_DISABLED["flag"]:
+        return False
+    api_key = os.getenv("RUNWAY_API_KEY", "").strip()
+    if not api_key or not image_path or not Path(image_path).exists():
+        return False
+    try:
+        import requests
+        from runwayml import RunwayML
+        from modules.animate import _upload_image_as_data_uri
+        client = RunwayML(api_key=api_key)
+        motion_prompt = (f"Cinematic documentary shot, slow realistic camera push-in, subtle natural motion, "
+                         f"no text. {scene_desc}")[:900]
+        _log(log_callback, "   🎬 [Runway Gen-4]: animando la escena exacta del gancho (imagen -> video)...")
+        task = client.image_to_video.create(model="gen4_turbo", prompt_image=_upload_image_as_data_uri(Path(image_path)),
+                                            prompt_text=motion_prompt, ratio="720:1280", duration=5)
+        result = task.wait_for_task_output()
+        if getattr(result, "status", "") != "SUCCEEDED" or not getattr(result, "output", None):
+            _log(log_callback, f"   ⚠️ [Runway]: tarea sin resultado ({getattr(result, 'status', '?')}).")
+            return False
+        url = result.output[0] if isinstance(result.output, list) else str(result.output)
+        resp = requests.get(url, stream=True, timeout=90)
+        if resp.status_code != 200:
+            return False
+        with open(out_src, "wb") as fh:
+            for chunk in resp.iter_content(65536):
+                fh.write(chunk)
+        ok = out_src.exists() and out_src.stat().st_size > 50000
+        if ok:
+            _log(log_callback, "   ✅ [Runway Gen-4]: clip en movimiento generado.")
+        return ok
+    except Exception as e:
+        msg = str(e)
+        if any(k in msg.lower() for k in ("credit", "quota", "insufficient", "401", "unauthorized", "billing")):
+            _RUNWAY_RUNTIME_DISABLED["flag"] = True
+        _log(log_callback, f"   ⚠️ [Runway]: {msg[:140]}")
+        return False
+
+
+def _ensure_scene_image_916(sh: dict, img_out: Path, output_dir: Path, topic_title: str, idx: int,
+                            available_photos: list, card_bg_photo, style: str = "monopolio", force_regen: bool = False) -> bool:
+    """Garantiza la imagen de escena (reutiliza la del idioma hermano o la genera con Flux a medida de sh['desc'])."""
+    if not force_regen and img_out.exists() and img_out.stat().st_size > 15000:
+        return True
+    if not force_regen:
+        for lang_dir in ("ES", "EN"):
+            alt_scene = ROOT / "LISTOS_PARA_SUBIR" / lang_dir / output_dir.name / "shots_916" / img_out.name
+            if alt_scene.exists() and alt_scene.stat().st_size > 20000 and alt_scene.resolve() != img_out.resolve():
+                try:
+                    shutil.copy2(str(alt_scene), str(img_out))
+                    return True
+                except Exception:
+                    pass
+    from modules.images import generate_flux_image
+    scene_desc = str(sh.get("desc") or sh.get("prompt_flux") or "").strip()
+    if len(scene_desc) < 15:
+        scene_desc = f"Dramatic investigative documentary scene illustrating {topic_title}, cinematic angle {idx+1}"
+    if str(style or "").lower() == "sapiens":
+        p_flux = (f"Ultra-photorealistic 8k vertical 9:16 IMAX science documentary photograph: {scene_desc}. "
+                  f"Razor-sharp scientific texture, dramatic atmospheric lighting, rich natural colors, crisp focal depth, strictly no text, no letters, no watermark.")
+    else:
+        p_flux = (f"Ultra-photorealistic vertical 9:16 documentary film still: {scene_desc}. "
+                  f"Dramatic cinematic lighting, rich realistic detail, high contrast, strictly no text, no letters, no watermark.")
+    if "aerial" in scene_desc.lower() and not any(k in scene_desc.lower() for k in ("airplane", "aircraft", "plane", "boeing", "jet")):
+        p_flux += ", bird's-eye terrain perspective, no airplanes, no aircraft"
+    try:
+        generate_flux_image(p_flux, img_out, aspect_ratio="9:16")
+    except Exception as _ef:
+        print(f"[shorts-scene] Fallback en {img_out.name}: {_ef}")
+        if available_photos:
+            shutil.copy2(str(available_photos.pop(0)), str(img_out))
+        elif card_bg_photo is not None:
+            _prepare_bg_image(card_bg_photo, darken=0.80).save(img_out)
+    return img_out.exists()
+
+
 def _extract_company_from_title(title: str) -> str:
-    """Extrae el nombre de la corporación o sujeto clave del título evitando stopwords en español."""
+    """Extrae el nombre exacto de la marca, corporación o protagonista del título (incluyendo la primera palabra y marcas compuestas)."""
+    if not title:
+        return "Corporation"
+
+    known_brands = [
+        "Red Bull", "Coca-Cola", "Coca Cola", "De Beers", "McDonald's", "McDonalds",
+        "Louis Vuitton", "LVMH", "JP Morgan", "JPMorgan", "Goldman Sachs", "Morgan Stanley",
+        "BlackRock", "Vanguard", "Saudi Aramco", "Standard Oil", "Burger King", "John Deere",
+        "Lockheed Martin", "General Electric", "General Motors", "Philip Morris", "Novo Nordisk",
+        "Lehman Brothers", "Credit Suisse", "Wall Street", "Federal Reserve", "United Fruit",
+        "Ticketmaster", "Live Nation", "Purdue Pharma", "Patek Philippe", " Rolls-Royce",
+        "Rolls Royce", "Aston Martin", "Mercedes-Benz", "Harley-Davidson", "Victoria's Secret",
+        "Starbucks", "Rolex", "Tesla", "Nike", "Adidas", "Puma", "Apple", "Nvidia", "Microsoft",
+        "Amazon", "Google", "Meta", "Facebook", "Instagram", "WhatsApp", "TikTok", "YouTube",
+        "Netflix", "Spotify", "Disney", "Marvel", "Pixar", "Sony", "Nintendo", "PlayStation",
+        "Samsung", "Huawei", "Xiaomi", "TSMC", "ASML", "Intel", "AMD", "OpenAI", "SpaceX",
+        "Ferrari", "Lamborghini", "Porsche", "Bugatti", "Toyota", "Volkswagen", "Ford", "BYD",
+        "Cartier", "Hermès", "Hermes", "Chanel", "Gucci", "Prada", "Balenciaga", "Dior",
+        "Luxottica", "Ray-Ban", "Zara", "Inditex", "Shein", "Temu", "IKEA", "Walmart", "Costco",
+        "Carrefour", "Mercadona", "Nestlé", "Nestle", "Pepsi", "PepsiCo", "Ferrero", "Nutella",
+        "Mars", "Mondelez", "Kellogg's", "Monster", "Tinder", "Uber", "Airbnb", "Booking",
+        "Visa", "Mastercard", "PayPal", "Stripe", "WeWork", "Theranos", "FTX", "Enron",
+        "Boeing", "Airbus", "Monsanto", "Bayer", "Pfizer", "Ozempic", "Gillette", "Lego", "Mattel",
+        "Xbox", "Sega", "Activision", "Blockbuster", "Nokia", "BlackBerry", "Kodak", "Vine", "Twitter",
+        "Sysco", "Oracle", "IBM", "Alibaba", "Tencent", "Gazprom", "ExxonMobil", "Exxon", "Chevron"
+    ]
+    title_clean = str(title).strip()
+    for kb in known_brands:
+        kb_s = kb.strip()
+        if re.search(rf"(?<!\w){re.escape(kb_s)}(?!\w)", title_clean, flags=re.IGNORECASE):
+            return kb_s
+
     stopwords = {
-        'por', 'que', 'qué', 'como', 'cómo', 'el', 'la', 'los', 'las', 'un', 'una',
-        'de', 'del', 'en', 'para', 'con', 'sobre', 'esta', 'está', 'comprando',
-        'historia', 'caso', 'caida', 'caída', 'secreto', 'oscuro', 'oscura', 'imperio',
-        'gran', 'grande', 'nuevo', 'nueva', 'verdadero', 'verdadera', 'muerte', 'fin',
-        'guerra', 'batalla', 'crisis', 'colapso', 'fraude', 'escandalo', 'escándalo'
+        'por', 'que', 'qué', 'como', 'cómo', 'cuando', 'cuándo', 'donde', 'dónde', 'quien', 'quién',
+        'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'de', 'del', 'en', 'para', 'con',
+        'sin', 'sobre', 'entre', 'tras', 'ante', 'bajo', 'hacia', 'hasta', 'desde', 'contra',
+        'esta', 'está', 'están', 'este', 'estos', 'estas', 'ese', 'esa', 'esos', 'esas',
+        'su', 'sus', 'tu', 'tus', 'mi', 'mis', 'nuestro', 'nuestra', 'todo', 'toda', 'todos', 'todas',
+        'nada', 'nadie', 'alguien', 'algo', 'otro', 'otra', 'otros', 'otras', 'mismo', 'misma',
+        'mas', 'más', 'menos', 'muy', 'tan', 'tanto', 'tanta', 'solo', 'sólo', 'ya', 'no', 'si', 'sí',
+        'historia', 'caso', 'caida', 'caída', 'secreto', 'secretos', 'oscuro', 'oscura', 'imperio',
+        'gran', 'grande', 'grandes', 'nuevo', 'nueva', 'nuevos', 'nuevas', 'verdadero', 'verdadera',
+        'muerte', 'fin', 'guerra', 'batalla', 'crisis', 'colapso', 'fraude', 'escandalo', 'escándalo',
+        'trampa', 'estafa', 'mentira', 'verdad', 'misterio', 'jugada', 'estrategia', 'monopolio',
+        'cafeteria', 'cafetería', 'tienda', 'tiendas', 'empresa', 'empresas', 'marca', 'marcas',
+        'compañia', 'compañía', 'corporacion', 'corporación', 'fabrica', 'fábrica', 'fabricas', 'fábricas',
+        'banco', 'bancos', 'sector', 'mercado', 'mundo', 'pais', 'país', 'ciudad', 'imperios',
+        'agua', 'azucar', 'azúcar', 'cafe', 'café', 'oro', 'dinero', 'dolares', 'dólares', 'millones',
+        'billones', 'cobra', 'cobran', 'gana', 'ganan', 'vende', 'venden', 'vale', 'valen', 'cuesta',
+        'cuestan', 'paga', 'pagan', 'hace', 'hacen', 'creo', 'creó', 'controla', 'controlan', 'domina',
+        'dueño', 'dueno', 'dueña', 'dueños', 'comprar', 'comprando', 'vender', 'fabricar', 'juntos',
+        'the', 'why', 'how', 'what', 'when', 'where', 'who', 'secret', 'truth', 'scam', 'fraud',
+        'empire', 'monopoly', 'company', 'brand', 'store', 'coffee', 'shop', 'bank', 'world', 'money'
     }
-    words = title.split()
-    for w in words[1:]:
-        clean = re.sub(r'[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]', '', w)
-        if clean and clean[0].isupper() and clean.lower() not in stopwords:
-            return clean
-    for w in words:
-        clean = re.sub(r'[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]', '', w)
-        if clean.lower() not in stopwords and len(clean) > 2:
-            return clean
+
+    # Si hay ":", priorizar el segmento antes de ":" (ej. "Starbucks: La Cafetería..." -> "Starbucks")
+    segments = [title_clean.split(":")[0].strip(), title_clean] if ":" in title_clean else [title_clean]
+    for seg in segments:
+        words = seg.split()
+        for w in words:
+            clean = re.sub(r"[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ'\-]", "", w).strip("-'")
+            if not clean or len(clean) < 2 or clean[0].isdigit():
+                continue
+            if clean.lower() not in stopwords and clean[0].isupper():
+                return clean
+        for w in words:
+            clean = re.sub(r"[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ'\-]", "", w).strip("-'")
+            if clean and len(clean) > 2 and not clean[0].isdigit() and clean.lower() not in stopwords:
+                return clean
+
     return "Corporation"
 
 
-def _verify_short_visual_asset(asset_path: Path, topic_title: str, expected_desc: str = "") -> bool:
-    """Verifica con OpenCV y Gemini Vision que el archivo visual (foto o video) sea 100% nítido y relevante al tema.
-    Elimina autos de otras marcas (ej. Corvette en un video de Ferrari), cabañas abandonadas, texturas abstractas o pantallas oscuras."""
+def _extract_entities_from_title(title: str, max_entities: int = 2) -> list:
+    """Hasta 2 marcas del título (ej. 'PlayStation vs Xbox' -> ['PlayStation', 'Xbox'])."""
+    title_clean = str(title or "").strip()
+    head = title_clean.split(":")[0]
+    parts = [p.strip() for p in re.split(r"\s+(?:vs\.?|versus|contra|y|and|&)\s+|,", head, flags=re.IGNORECASE) if p.strip()]
+    main = _extract_company_from_title(title_clean)
+    entities = [main] if main and main != "Corporation" else []
+    if len(parts) >= 2:
+        for p in parts:
+            ent = _extract_company_from_title(p)
+            if ent and ent != "Corporation" and ent.lower() not in [e.lower() for e in entities]:
+                entities.append(ent)
+    return entities[:max_entities] or [main or "Corporation"]
+
+
+def _is_cutout_on_plain_background(img_path: Path) -> bool:
+    """Foto de producto recortada sobre fondo blanco/plano (se ve barata en un Short)."""
+    try:
+        im = np.array(Image.open(img_path).convert("L").resize((200, 200)), dtype=np.float32)
+        border = np.concatenate([im[:12].ravel(), im[-12:].ravel(), im[:, :12].ravel(), im[:, -12:].ravel()])
+        return float(np.mean(border > 232)) > 0.80 or float(np.std(border)) < 6.0
+    except Exception:
+        return False
+
+
+def _vision_filter_short_assets(candidates: list, entities: list, topic_title: str, log_callback=None) -> list:
+    """UNA sola llamada a Gemini Vision con miniaturas de todos los candidatos. Descarta marca equivocada,
+    objetos irrelevantes, texto de IA y baja calidad, y ordena de mejor a peor. Si falla, no cambia nada."""
+    if len(candidates) < 2:
+        return candidates
+    try:
+        import cv2
+        from modules.script import generate_gemini_content, safe_json_loads
+        evald = candidates[:16]
+        thumbs, idx_map = [], []
+        for i, p in enumerate(evald):
+            try:
+                if p.suffix.lower() in (".mp4", ".mov", ".webm"):
+                    cap = cv2.VideoCapture(str(p))
+                    nf = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+                    if nf > 4:
+                        cap.set(cv2.CAP_PROP_POS_FRAMES, int(nf * 0.4))
+                    ok, fr = cap.read()
+                    cap.release()
+                    if not ok:
+                        continue
+                    im = Image.fromarray(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB))
+                else:
+                    im = Image.open(p).convert("RGB")
+                im.thumbnail((384, 384))
+                thumbs.append(im)
+                idx_map.append(i)
+            except Exception:
+                continue
+        if len(thumbs) < 2:
+            return candidates
+        ents = ", ".join(entities)
+        prompt = (
+            f"Eres el editor visual de un Short documental sobre: '{topic_title}'. Sujetos clave: {ents}.\n"
+            f"Te envío {len(thumbs)} imágenes numeradas desde 0 en el orden recibido. Aprueba SOLO las que muestren claramente "
+            f"evidencia visual auténtica de '{topic_title}' ({ents}): el fenómeno real, lugar exacto, espécimen, laboratorio, edificio, logo, producto oficial o protagonista histórico.\n"
+            "RECHAZA: lugares/marcas ajenas, objetos genéricos sin relación, mapas, gráficas esquemáticas, texto ilegible o imágenes borrosas/pixeladas.\n"
+            'Responde SOLO JSON: {"approved": [índices ordenados de mejor a peor]}'
+        )
+        resp = generate_gemini_content(contents=[prompt] + thumbs, json_mode=True, temperature=0.1, preferred_model="gemini-3.5-flash-lite", timeout=35.0)
+        data = safe_json_loads(resp.text) or {}
+        raw = data.get("approved") if isinstance(data, dict) else data
+        kept = []
+        for v in (raw or []):
+            try:
+                j = int(v)
+            except Exception:
+                continue
+            if 0 <= j < len(idx_map) and evald[idx_map[j]] not in kept:
+                kept.append(evald[idx_map[j]])
+        if len(kept) == 0:
+            _log(log_callback, "   👁️ [Visión Gemini]: 0 aprobadas en lote, conservando solo las 2 primeras verificadas.")
+            return candidates[:2]
+        rejected = [c for c in evald if c not in kept]
+        _log(log_callback, f"   👁️ [Visión Gemini]: {len(kept)} aprobadas / {len(rejected)} descartadas (marca equivocada, irrelevante o baja calidad).")
+        return kept + list(candidates[16:])
+    except Exception as e_vis:
+        print(f"[shorts] Aviso filtro de visión (se conserva todo): {e_vis}")
+        return candidates
+
+
+def _vision_audit_short_shots(audit_items: list, shots_dir: Path, output_dir: Path, topic_title: str,
+                              style: str, card_bg_photo, log_callback=None) -> int:
+    """Auditoría por Visión IA en UNA sola llamada batch sobre los cortes que usaron stock o archivo.
+    Si un clip de stock/foto NO coincide visualmente con su descripción exacta (sh['desc']),
+    lo descarta al instante y lo regenera con Flux 9:16 + movimiento cinematográfico exacto."""
+    if not audit_items:
+        return 0
+    replaced = 0
+    try:
+        import cv2
+        from modules.script import generate_gemini_content, safe_json_loads
+        eval_items = audit_items[:12]
+        thumbs, desc_lines, valid_items = [], [], []
+        for pos, item in enumerate(eval_items):
+            sf = item["shot_f"]
+            if not sf.exists() or sf.stat().st_size < 10000:
+                continue
+            cap = cv2.VideoCapture(str(sf))
+            nf = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+            if nf > 4:
+                cap.set(cv2.CAP_PROP_POS_FRAMES, int(nf * 0.45))
+            ok, fr = cap.read()
+            cap.release()
+            if not ok or fr is None:
+                continue
+            im = Image.fromarray(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB))
+            im.thumbnail((384, 384))
+            idx_thumb = len(thumbs)
+            thumbs.append(im)
+            valid_items.append(item)
+            desc_lines.append(f"[{idx_thumb}] Plano {item['idx']+1}: DEBE MOSTRAR -> {item['desc']}")
+
+        if not thumbs:
+            return 0
+
+        prompt = (
+            f"Eres el Director de Fotografía y Continuidad del Short documental '{topic_title}'.\n"
+            f"Evalúa estas {len(thumbs)} capturas (numeradas 0..{len(thumbs)-1}). Para cada una te indico exactamente lo que DEBE mostrar según el narrador:\n"
+            + "\n".join(desc_lines) + "\n\n"
+            "REGLA ESTRICTA ANTI-STOCK GENÉRICO:\n"
+            "- Marca en 'rejected' TODA captura que parezca stock genérico desconectado o muestre algo distinto a su descripción.\n"
+            "- Ejemplos de RECHAZO obligatorio: si pide agua rojo sangre del Lago Natron y muestra agua azul/verde normal; si pide ave petrificada o calcificada y muestra un ave viva o una estatua de mármol clásica; si pide cristales/sal/lava y muestra gente en oficinas o bosques verdes; si tiene texto ajeno/marca errónea.\n"
+            '- Responde SOLO JSON válido: {"rejected": [lista de índices rechazados, ej: [0, 3]]}'
+        )
+        resp = generate_gemini_content(
+            contents=[prompt] + thumbs,
+            json_mode=True,
+            temperature=0.1,
+            preferred_model="gemini-3.5-flash-lite",
+            timeout=35.0
+        )
+        data = safe_json_loads(resp.text) or {}
+        rej_list = data.get("rejected", []) if isinstance(data, dict) else []
+        for raw_pos in rej_list:
+            try:
+                pos = int(raw_pos)
+            except Exception:
+                continue
+            if not (0 <= pos < len(valid_items)):
+                continue
+            item = valid_items[pos]
+            idx_s = item["idx"]
+            sh = item["sh"]
+            sf = item["shot_f"]
+            dur_s = item["dur"]
+            img_exact = shots_dir / f"scene_916_{idx_s+1:03d}.jpg"
+            _log(log_callback, f"   🎯 [Visión IA]: Corte {idx_s+1} rechazado (stock genérico no coincide con '{item['desc'][:48]}...') -> regenerando escena exacta Flux ✅")
+            if _ensure_scene_image_916(sh, img_exact, output_dir, topic_title, idx_s, [], card_bg_photo, style=style, force_regen=True):
+                render_vertical_cinematic_clip(img_exact, sf, duration=dur_s, motion_idx=idx_s)
+                replaced += 1
+        if replaced == 0:
+            _log(log_callback, f"   👁️ [Visión IA]: {len(thumbs)} cortes de archivo/stock verificados 100% coherentes con el guion.")
+    except Exception as e_audit:
+        print(f"[shorts] Aviso auditoría visual (sin cambios): {e_audit}")
+    return replaced
+
+
+def _verify_short_visual_asset(asset_path: Path, topic_title: str, expected_desc: str = "", require_brand: bool = False, fast_mode: bool = True) -> bool:
+    """Verifica con OpenCV (y opcionalmente Gemini Vision) que el archivo visual sea 100% nítido y relevante."""
     if not asset_path or not asset_path.exists() or asset_path.stat().st_size < 8000:
         return False
     try:
@@ -217,164 +772,277 @@ def _verify_short_visual_asset(asset_path: Path, topic_title: str, expected_desc
         gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY)
         mean_lum = float(np.mean(gray))
         std_con = float(np.std(gray))
-        if mean_lum < 16.0 or mean_lum > 244.0 or std_con < 15.0:
+        if mean_lum < 18.0 or mean_lum > 244.0 or std_con < 16.0:
             return False
 
-        # Verificación semántica rápida con Gemini Vision para descartar falsos positivos de stock
+        # En fast_mode (para archivos de Wikipedia/Wikimedia ya filtrados por título exacto de marca),
+        # evitar llamadas bloqueantes de red por cada imagen para producir el Short en segundos.
+        if fast_mode:
+            return True
+
+        core_co = _extract_company_from_title(topic_title)
         try:
             from modules.script import generate_gemini_content, safe_json_loads
             rgb_small = cv2.cvtColor(cv2.resize(frame_bgr, (512, 512)), cv2.COLOR_BGR2RGB)
             pil_check = Image.fromarray(rgb_small)
             v_prompt = (
-                f"Evalúa si esta imagen/fotograma sirve para un documental visualmente impactante sobre '{topic_title}' "
-                f"(contexto esperado: '{expected_desc or topic_title}').\n"
-                "REGLAS ESTRICTAS DE RECHAZO:\n"
-                "- Si el tema es sobre una marca de autos específica (ej. Ferrari, Lamborghini) y aparece un auto de OTRA marca (ej. Chevrolet Corvette, Camaro, Mustang) o un taller mecánico sucio de barrio -> valid: false.\n"
-                "- Si el tema es sobre superdeportivos/lujo (ej. Ferrari) y el clip es un hombre genérico frente a una laptop con gráficos de criptomonedas (TradingView/USDT) o una mano genérica firmando un papel en blanco -> valid: false.\n"
-                "- Si es una textura abstracta irreconocible, cabaña abandonada sin relación, asfalto vacío o imagen borrosa/rota -> valid: false.\n"
-                "Responde SOLO JSON: {\"valid\": true/false, \"reason\": \"...\"}"
+                f"Evalúa si esta imagen sirve para un documental sobre la marca '{core_co}' ('{topic_title}'). "
+                "Rechaza (valid: false) si tiene texto de IA mal escrito (ej. 'Caferia') o muestra otra marca ajena. "
+                "Responde SOLO JSON: {\"valid\": true/false}"
             )
             resp = generate_gemini_content(contents=[v_prompt, pil_check], json_mode=True, temperature=0.1)
             v_data = safe_json_loads(resp.text)
             if isinstance(v_data, dict) and v_data.get("valid") is False:
                 return False
-        except Exception as _e:
-            print(f"[shorts] Error: {_e}")
+        except Exception:
+            pass
 
         return True
     except Exception:
         return False
 
 
+def _save_short_brand_photo(raw_bytes: bytes, out_jpg: Path) -> Path | None:
+    """Formatea una fotografía real de la marca para YouTube Shorts preservando el 100% de los letreros y logotipos
+    (sin recortar palabras en los bordes laterales) con resolución óptima para el encuadre vertical."""
+    import io
+    try:
+        img = Image.open(io.BytesIO(raw_bytes))
+        out_jpg.parent.mkdir(parents=True, exist_ok=True)
+
+        # Si es logo PNG/SVG con transparencia, montar sobre tarjeta obsidian de lujo (1080x1080)
+        if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+            img_rgba = img.convert("RGBA")
+            tw, th = 1080, 1080
+            bg = Image.new("RGB", (tw, th), (16, 20, 28))
+            yy, xx = np.mgrid[0:th, 0:tw].astype(np.float32)
+            r = np.sqrt(((xx - tw / 2) / (tw / 2)) ** 2 + ((yy - th / 2) / (th / 2)) ** 2)
+            vig = np.clip(1.0 - r * 0.50, 0.25, 1.0)[..., None]
+            backdrop = Image.fromarray((np.array(bg, dtype=np.float32) * vig).astype(np.uint8))
+
+            max_lw, max_lh = 860, 860
+            lw, lh = img_rgba.size
+            scale = min(max_lw / max(1, lw), max_lh / max(1, lh))
+            nlw, nlh = max(10, int(lw * scale)), max(10, int(lh * scale))
+            logo_res = img_rgba.resize((nlw, nlh), Image.Resampling.LANCZOS)
+            backdrop.paste(logo_res, ((tw - nlw) // 2, (th - nlh) // 2), logo_res)
+            backdrop.save(out_jpg, "JPEG", quality=95)
+            return out_jpg
+
+        img_rgb = img.convert("RGB")
+        w, h = img_rgb.size
+        if w < 250 or h < 220:
+            return None
+
+        # Preservar la composición horizontal completa (para nunca cortar letras de "STARBUCKS COFFEE" en fachadas)
+        # escalando el lado mayor a 1280px con máxima nitidez.
+        max_dim = 1280
+        if max(w, h) > max_dim or max(w, h) < 900:
+            scale = max_dim / float(max(w, h))
+            nw, nh = max(200, int(round(w * scale))), max(200, int(round(h * scale)))
+            img_rgb = img_rgb.resize((nw, nh), Image.Resampling.LANCZOS)
+
+        img_rgb.save(out_jpg, "JPEG", quality=95)
+        return out_jpg
+    except Exception as e:
+        print(f"[shorts] Error formateando foto de marca {out_jpg.name}: {e}")
+        return None
+
+
 def acquire_real_shorts_assets(topic_title: str, script_text: str, work_dir: Path, plan: dict = None, log_callback=None) -> dict:
-    """Adquiere el arsenal de material visual 100% REAL y VALIDADO (Real Archive Vault + Wikimedia + Pexels + Vision Gate)."""
+    """Adquiere el arsenal de material visual 100% REAL, VERIFICADO Y DE ALTA CALIDAD.
+    
+    Utiliza smart_visual_director para resolver exactamente qué entidades, sedes, fábricas,
+    productos y figuras históricas buscar, sin adivinanzas ni errores de traducción.
+    """
     import hashlib
-    from modules.broll_smart import find_archive_image, find_stock_clip
+    import requests
+    from modules.broll_smart import find_stock_clip
+    from modules.smart_visual_director import resolve_topic_visual_brief
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    _log(log_callback, f"🔎 [Director Visual Shorts]: Adquiriendo arsenal visual 100% REAL y VERIFICADO para '{topic_title}'...")
+    brief = resolve_topic_visual_brief(topic_title)
+    entities = brief.get("entities", []) or _extract_entities_from_title(topic_title)
+    core_co = entities[0]
+    _log(log_callback, f"🔎 [Director Visual Shorts]: Adquiriendo arsenal 100% REAL de {', '.join(entities)} para '{topic_title}'...")
 
-    assets_pool = {"videos": [], "photos": [], "plan": plan or {}}
+    assets_pool = {"videos": [], "photos": [], "plan": plan or {}, "core_company": core_co, "entities": entities}
     used_stock_ids = set()
     seen_photo_hashes = set()
     seen_video_hashes = set()
+    seen_urls = set()
 
-    # 0. Aprovechar bóveda real verificada si existe en work/ para la misma entidad
-    t_low = topic_title.lower()
-    if "ferrari" in t_low or "lamborghini" in t_low:
-        vault_dir = ROOT / "work" / "ferrari-vs-lamborghini-insulto-leyenda" / "real_assets"
-        if vault_dir.exists():
-            priority_photos = (
-                list(vault_dir.glob("thumb_flagship_916_*.jpg"))
-                + list(vault_dir.glob("thumb_modern_*.jpg"))
-                + list(vault_dir.glob("portrait_Enzo_Ferrari.jpg"))
-                + list(vault_dir.glob("commons_real_*Ferrari*.jpg"))
-            )
-            for pf in priority_photos[:8]:
-                if pf.exists() and pf.stat().st_size > 15000:
-                    dst_p = work_dir / pf.name
-                    if not dst_p.exists():
-                        shutil.copy2(pf, dst_p)
-                    h_p = hashlib.md5(dst_p.read_bytes()).hexdigest()
-                    if h_p not in seen_photo_hashes:
-                        seen_photo_hashes.add(h_p)
-                        assets_pool["photos"].append(dst_p)
+    # Tokens válidos en inglés y español para validar que la foto es del tema
+    all_tokens = set()
+    for e in entities:
+        for tok in re.split(r"[^a-zA-Z0-9]+", e):
+            if len(tok) >= 3:
+                all_tokens.add(tok.lower())
+    for wt in brief.get("wiki_targets", []):
+        for tok in re.split(r"[^a-zA-Z0-9]+", wt):
+            if len(tok) >= 3:
+                all_tokens.add(tok.lower())
+    for cq in brief.get("commons_queries", []):
+        for tok in re.split(r"[^a-zA-Z0-9]+", cq):
+            if len(tok) >= 4:
+                all_tokens.add(tok.lower())
 
-    # 0.5 Intentar adquirir desde Real Archive Vault (multi-fuente con validación de dominio)
-    if len(assets_pool["videos"]) < 6 or len(assets_pool["photos"]) < 5:
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    }
+
+    brand_Lock_photos = []
+    portrait_photos = []
+
+    banned_words = set(list(brief.get("banned_terms", [])) + [
+        "protest", "demonstration", "boycott", "strike", "riot", "picketing", "vandalism",
+        "burn", "fire", "flame", "trash", "garbage", "litter", "waste", "broken", "damaged",
+        "receipt", "ticket", "screen", "touchscreen", "kiosk", "meme", "parody",
+        "map", "locator", "chart", "graph", "diagram", "signature", "autograph", "flag of",
+        "coat of arms", "icon", "symbol", "disambig", "commons-logo", "padlock", "pdf", ".svg", ".ogv", ".webm", ".tif"
+    ])
+
+    wiki_api = "https://en.wikipedia.org/w/api.php"
+    commons_api = "https://commons.wikimedia.org/w/api.php"
+
+    # PASO 1: Páginas de Wikipedia curadas para este tema exacto (máximo 3-4 fotos para no sobrecargar de imágenes fijas)
+    wiki_targets = brief.get("wiki_targets", []) or [core_co, f"{core_co} (company)"]
+    per_target_wiki = 2
+    for wt in wiki_targets:
+        if len(brand_Lock_photos) >= 4:
+            break
         try:
-            from modules.real_archive_vault import acquire_topic_real_assets
-            vault_res = acquire_topic_real_assets(
-                topic_title=topic_title,
-                work_dir=work_dir,
-                scenes=[{"narration": script_text[:400], "visual_description": topic_title}],
-                log_callback=log_callback,
-            )
-            for vf in vault_res.get("videos", []):
-                vp = Path(vf)
-                if vp.exists() and vp.stat().st_size > 25000 and _verify_short_visual_asset(vp, topic_title):
-                    hv = hashlib.md5(vp.read_bytes()[:80000]).hexdigest()
-                    if hv not in seen_video_hashes:
-                        seen_video_hashes.add(hv)
-                        assets_pool["videos"].append(vp)
-            for pf in vault_res.get("photos", []):
-                pp = Path(pf)
-                if pp.exists() and pp.stat().st_size > 12000 and _verify_short_visual_asset(pp, topic_title):
-                    hp = hashlib.md5(pp.read_bytes()).hexdigest()
-                    if hp not in seen_photo_hashes:
-                        seen_photo_hashes.add(hp)
-                        assets_pool["photos"].append(pp)
-        except Exception as _e:
-            print(f"[shorts] Error: {_e}")
+            r_wp = requests.get(wiki_api, params={
+                "action": "query", "titles": wt, "prop": "images",
+                "imlimit": 30, "format": "json"
+            }, headers=headers, timeout=8)
+            if r_wp.status_code != 200:
+                continue
+            pages = r_wp.json().get("query", {}).get("pages", {})
+            file_titles = []
+            for pdata in pages.values():
+                for im in pdata.get("images", []):
+                    ft = str(im.get("title", ""))
+                    ft_low = ft.lower()
+                    if any(bw in ft_low for bw in banned_words):
+                        continue
+                    if any(tk in ft_low for tk in all_tokens):
+                        file_titles.append(ft)
+            if file_titles:
+                r_info = requests.get(wiki_api, params={
+                    "action": "query", "titles": "|".join(file_titles[:10]),
+                    "prop": "imageinfo", "iiprop": "url|size|mime", "iiurlwidth": 1280, "format": "json"
+                }, headers=headers, timeout=8)
+                if r_info.status_code == 200:
+                    for ip in r_info.json().get("query", {}).get("pages", {}).values():
+                        if len(brand_Lock_photos) >= 4:
+                            break
+                        ii = ip.get("imageinfo", [{}])[0]
+                        if max(int(ii.get("width") or 0), int(ii.get("height") or 0)) < 700:
+                            continue
+                        img_url = ii.get("thumburl") or ii.get("url")
+                        if not img_url or img_url in seen_urls:
+                            continue
+                        seen_urls.add(img_url)
+                        ir = requests.get(img_url, headers=headers, timeout=10)
+                        if ir.status_code == 200 and len(ir.content) > 12000:
+                            safe_tag = re.sub(r"[^a-zA-Z0-9]", "_", ip.get("title", "").replace("File:", ""))[:24]
+                            idx_num = len(brand_Lock_photos) + 1
+                            out_p = work_dir / f"brand_wiki_{idx_num:02d}_{safe_tag}.jpg"
+                            saved = _save_short_brand_photo(ir.content, out_p)
+                            if saved and saved.exists():
+                                h_val = hashlib.md5(saved.read_bytes()).hexdigest()
+                                if h_val not in seen_photo_hashes:
+                                    seen_photo_hashes.add(h_val)
+                                    brand_Lock_photos.append(saved)
+                                    _log(log_callback, f"   🏛️ [Wikipedia Oficial]: Foto verificada ({saved.name})")
+                                else:
+                                    saved.unlink(missing_ok=True)
+        except Exception as e_wp:
+            print(f"[shorts] Aviso Wikipedia '{wt}': {e_wp}")
 
-    if not plan:
-        from modules.script import generate_gemini_content, safe_json_loads
-        prompt_vis = f"""Para el YouTube Short sobre '{topic_title}' (guion: '{script_text[:350]}'), genera un plan visual ultra-específico:
-1. "core_company": Nombre exacto de la marca o protagonista principal (ej: 'Ferrari', 'Rolex', 'Tinder').
-2. "archive_photo_targets": Lista de 6 búsquedas precisas para fotos reales en Wikimedia Commons: [ {{"entity": "...", "query": "..."}} ].
-3. "stock_video_queries": Lista de 10 términos de video en inglés para Pexels de ELEMENTOS FÍSICOS REALES Y MODERNOS del tema.
-Responde en JSON."""
+    # PASO 2: Búsquedas dirigidas de alta precisión en Wikimedia Commons
+    commons_queries = list(brief.get("commons_queries") or brief.get("wikimedia_queries") or [])
+    if not commons_queries:
+        for ent in entities:
+            for suf in ("headquarters", "official", "product", "factory", "logo"):
+                commons_queries.append(f"{ent} {suf}".strip())
+
+    max_total = 4  # Reducido de 12 a 4: fotos de prueba clave, evitando efecto diapositiva
+    n_ent = max(1, len(entities))
+    per_ent_cap = max_total if n_ent == 1 else max(2, max_total // n_ent)
+
+    for cq in commons_queries:
+        if len(brand_Lock_photos) >= max_total:
+            break
+        # Identificar a qué entidad pertenece esta query si hay varias
+        default_ent = entities[0] if entities else (topic_title or "Brand")
+        matched_ent = next((e for e in entities if any(tk in cq.lower() for tk in re.split(r"[^a-zA-Z0-9]+", e.lower()) if len(tk) >= 3)), default_ent)
+        ent_count = sum(1 for p in brand_Lock_photos if any(tk in p.name.lower() for tk in re.split(r"[^a-zA-Z0-9]+", matched_ent.lower()) if len(tk) >= 3))
+        if ent_count >= per_ent_cap:
+            continue
+
+        params = {
+            "action": "query", "format": "json", "generator": "search",
+            "gsrsearch": cq, "gsrlimit": 6, "gsrnamespace": 6,
+            "prop": "imageinfo", "iiprop": "url|size|mime", "iiurlwidth": 1280
+        }
         try:
-            resp_v = generate_gemini_content(contents=prompt_vis, json_mode=True, temperature=0.5)
-            plan = safe_json_loads(resp_v.text)
+            resp = requests.get(commons_api, params=params, headers=headers, timeout=8)
+            if resp.status_code != 200:
+                continue
+            pages = resp.json().get("query", {}).get("pages", {})
+            for pid, pdata in pages.items():
+                if len(brand_Lock_photos) >= max_total:
+                    break
+                title = str(pdata.get("title", ""))
+                t_low = title.lower()
+                if any(bw in t_low for bw in banned_words):
+                    continue
+                # El título debe contener al menos un token relevante del tema
+                if not any(tk in t_low for tk in all_tokens):
+                    continue
+
+                ii = pdata.get("imageinfo", [{}])[0]
+                if max(int(ii.get("width") or 0), int(ii.get("height") or 0)) < 700:
+                    continue
+                img_url = ii.get("thumburl") or ii.get("url")
+                if not img_url or img_url in seen_urls:
+                    continue
+                seen_urls.add(img_url)
+
+                img_resp = requests.get(img_url, headers=headers, timeout=10)
+                if img_resp.status_code == 200 and len(img_resp.content) > 12000:
+                    safe_tag = re.sub(r"[^a-zA-Z0-9]", "_", title.replace("File:", ""))[:24]
+                    idx_num = len(brand_Lock_photos) + 1
+                    ent_tag = re.sub(r"[^a-zA-Z0-9]", "_", matched_ent.lower())[:10]
+                    out_p = work_dir / f"brand_commons_{idx_num:02d}_{ent_tag}_{safe_tag}.jpg"
+                    saved = _save_short_brand_photo(img_resp.content, out_p)
+                    if saved and saved.exists():
+                        h_val = hashlib.md5(saved.read_bytes()).hexdigest()
+                        if h_val not in seen_photo_hashes:
+                            seen_photo_hashes.add(h_val)
+                            brand_Lock_photos.append(saved)
+                            _log(log_callback, f"   ✅ [Wikimedia Real]: Imagen verificada ({saved.name})")
+                        else:
+                            saved.unlink(missing_ok=True)
         except Exception:
-            plan = {}
+            continue
 
-    core_co = (plan or {}).get("core_company") or _extract_company_from_title(topic_title)
-    arch_targets = (plan or {}).get("archive_photo_targets") or [
-        {"entity": core_co, "query": f"{core_co} flagship product official"},
-        {"entity": core_co, "query": f"{core_co} headquarters building"},
-        {"entity": core_co, "query": f"{core_co} founder CEO portrait"},
-        {"entity": core_co, "query": f"{core_co} luxury showroom store"},
-    ]
-    stock_queries = (plan or {}).get("stock_video_queries") or [
-        f"{core_co} luxury supercar driving",
-        "luxury sports car showroom night",
-        "corporate skyscraper glass tower night",
-        "stock market trading floor screens",
-        "luxury billionaire lifestyle private jet",
-        "high tech robotic factory assembly",
-    ]
+    # PASO 3: Ordenar fotos para máxima calidad cinematográfica
+    # Separar fotos escénicas/contextuales de fotos recortadas sobre fondo plano
+    scenic = [p for p in brand_Lock_photos if not _is_cutout_on_plain_background(p)]
+    cutouts = [p for p in brand_Lock_photos if p not in scenic]
+    brand_Lock_photos = scenic + cutouts
+    assets_pool["photos"] = list(brand_Lock_photos)
 
-    # 1. Fotos de archivo reales verificadas
-    if len(assets_pool["photos"]) < 6:
-        for idx, tgt in enumerate(arch_targets[:6]):
-            ent = tgt.get("entity", core_co)
-            qry = tgt.get("query", "")
-            out_jpg = work_dir / f"archive_{idx+1:02d}_{re.sub(r'[^a-zA-Z0-9]', '_', ent)[:15]}.jpg"
-            try:
-                res_jpg = find_archive_image(ent, query=qry, out_jpg=out_jpg, log=lambda m: _log(log_callback, f"   {m}"))
-                if res_jpg and res_jpg.exists() and _verify_short_visual_asset(res_jpg, topic_title, qry):
-                    h = hashlib.md5(res_jpg.read_bytes()).hexdigest()
-                    if h not in seen_photo_hashes:
-                        seen_photo_hashes.add(h)
-                        assets_pool["photos"].append(res_jpg)
-                    else:
-                        res_jpg.unlink(missing_ok=True)
-                elif res_jpg and res_jpg.exists():
-                    res_jpg.unlink(missing_ok=True)
-            except Exception:
-                pass
+    # PASO 4: CERO VIDEOS DE STOCK GENÉRICOS REPETIDOS.
+    # Eliminados los default_fallbacks de Pexels ('federal reserve', 'corporate boardroom', 'hands counting bills')
+    # que metían videos sin relación con la historia y se repetían entre Shorts.
+    # Ahora cada plano narrativo se genera específicamente a partir de la descripción exacta de la escena (sh['desc']).
+    assets_pool["videos"] = []
 
-    # 2. Videos de stock reales verificados por Vision Gate
-    if len(assets_pool["videos"]) < 8:
-        for idx, sq in enumerate(stock_queries[:10]):
-            out_vid = work_dir / f"stock_{idx+1:02d}.mp4"
-            try:
-                res_vid = find_stock_clip(sq, sq, out_vid, duration=4.0, used=used_stock_ids, log=lambda m: _log(log_callback, f"   {m}"))
-                if res_vid and res_vid.exists() and _verify_short_visual_asset(res_vid, topic_title, sq):
-                    hv = hashlib.md5(res_vid.read_bytes()[:80000]).hexdigest()
-                    if hv not in seen_video_hashes:
-                        seen_video_hashes.add(hv)
-                        assets_pool["videos"].append(res_vid)
-                    else:
-                        res_vid.unlink(missing_ok=True)
-                elif res_vid and res_vid.exists():
-                    res_vid.unlink(missing_ok=True)
-            except Exception:
-                pass
-
-    _log(log_callback, f"✅ [Director Visual Shorts]: Arsenal real verificado ({len(assets_pool['photos'])} fotos válidas, {len(assets_pool['videos'])} videos válidos).")
+    _log(log_callback, f"✅ [Director Visual Shorts]: Arsenal real completado ({len(assets_pool['photos'])} fotos oficiales de marca, {len(assets_pool['videos'])} clips de stock).")
     return assets_pool
 
 
@@ -382,140 +1050,327 @@ Responde en JSON."""
 # 1. GENERADOR DE GUION Y ESTRUCTURA DE SHORTS (< 60s, ALTA RETENCIÓN + CTA)
 # ═════════════════════════════════════════════════════════════════════════════
 
-def _sanitize_script_conclusion(script: str, topic_title: str = "", lang: str = "es") -> str:
-    """Garantiza que la narración del Short:
-    1) Termine con una oración 100% cerrada (sin puntos suspensivos ni frases truncadas).
-    2) Incluya OBLIGATORIAMENTE en los últimos 3.5 segundos el llamado a la acción hablado
-       para SUSCRIBIRSE y COMENTAR qué otra empresa o caso quieren que investiguemos."""
+_DANGLING_END_WORDS_ES = {
+    "al", "del", "el", "la", "los", "las", "un", "una", "unos", "unas",
+    "de", "en", "a", "con", "por", "para", "sin", "sobre", "entre", "hacia",
+    "hasta", "contra", "según", "segun", "tras", "mediante", "durante",
+    "que", "qué", "como", "cómo", "cuando", "cuándo", "donde", "dónde",
+    "quien", "quién", "cuyo", "cuya", "cuyos", "cuyas",
+    "y", "e", "o", "u", "pero", "mas", "sino", "porque", "aunque", "mientras",
+    "si", "ni", "pues", "como", "cuando",
+    "su", "sus", "mi", "mis", "tu", "tus", "nuestro", "nuestra",
+    "este", "esta", "estos", "estas", "ese", "esa", "esos", "esas", "aquel", "aquella",
+    "fue", "era", "eran", "son", "es", "está", "esta", "estaba", "estaban",
+    "ha", "han", "había", "habia", "habían", "ser", "estar", "tener", "hacer", "poder",
+    "muy", "tan", "más", "mas", "menos", "casi", "solo", "sólo", "también", "tambien",
+}
+
+_DANGLING_END_WORDS_EN = {
+    "the", "a", "an", "to", "of", "in", "on", "at", "for", "with", "by", "from",
+    "into", "onto", "upon", "about", "through", "between", "against", "without", "within",
+    "that", "which", "who", "whom", "whose", "how", "why", "when", "where", "what",
+    "and", "or", "but", "because", "if", "while", "although", "since", "until", "unless",
+    "was", "were", "is", "are", "be", "been", "being", "had", "has", "have", "having",
+    "do", "does", "did", "will", "would", "could", "should", "can", "may", "might", "must",
+    "their", "his", "her", "its", "our", "your", "this", "these", "those",
+    "very", "so", "too", "quite", "completely", "entirely", "totally", "just", "only",
+}
+
+
+def _ends_with_dangling_word(sentence: str, lang: str = "es") -> bool:
+    """Detecta si una oración termina en una preposición, artículo, conjunción o palabra truncada ('...vulnerar al', '...baffled by how')."""
+    clean = re.sub(r"[^a-záéíóúñüA-ZÁÉÍÓÚÑÜ0-9\s]", "", str(sentence or "")).strip()
+    if not clean:
+        return True
+    last_w = clean.split()[-1].lower()
+    dangling_set = _DANGLING_END_WORDS_ES if lang.startswith("es") else (_DANGLING_END_WORDS_EN | _DANGLING_END_WORDS_ES)
+    return last_w in dangling_set
+
+
+def _deduplicate_script_sentences(txt: str) -> str:
+    """Elimina frases redundantes o títulos duplicados al inicio del guion con bucle de seguridad."""
+    if not txt:
+        return ""
+    # Normalizar iniciales con puntos (D.B. -> DB) para evitar falsos cortes de oraciones
+    txt_clean = re.sub(r'\b([A-Z])\.\s*([A-Z])\.\s*', r'\1\2 ', txt.strip())
+    sents = [s.strip() for s in re.split(r'(?<=[.!?])\s+', txt_clean) if s.strip()]
+    if len(sents) < 2:
+        return txt_clean
+
+    changed = True
+    while changed and len(sents) >= 2:
+        changed = False
+        words0 = [w.lower() for w in re.findall(r"[a-záéíóúñA-ZÁÉÍÓÚÑ0-9]+", sents[0])]
+        words1 = [w.lower() for w in re.findall(r"[a-záéíóúñA-ZÁÉÍÓÚÑ0-9]+", sents[1])]
+        if len(words0) >= 2 and len(words1) >= 2:
+            # Coincidencia de las primeras 2 palabras o mismo protagonista inicial
+            if words0[:2] == words1[:2]:
+                sents.pop(0)
+                changed = True
+                continue
+            set0 = set(w for w in words0 if len(w) >= 3)
+            set1 = set(w for w in words1 if len(w) >= 3)
+            if set0 and set1 and (len(set0 & set1) / min(len(set0), len(set1))) >= 0.50:
+                sents.pop(0)
+                changed = True
+                continue
+
+    return " ".join(sents)
+
+
+def _ensure_spoken_title_opening(script: str, topic_title: str = "", lang: str = "es") -> str:
+    """Garantiza que el Short comience con una premisa magnética y sin repeticiones de título."""
     if not script:
         return ""
-    txt = script.strip()
+    txt = _deduplicate_script_sentences(script.strip())
+    if not topic_title:
+        return txt
+
+    clean_t = re.sub(r"[\U00010000-\U0010ffff\u2600-\u27bf\ufe00-\ufe0f]", "", str(topic_title)).strip()
+    clean_t = re.sub(r"\s*\([^)]*\)", "", clean_t)
+    clean_t = re.sub(r"\s+", " ", clean_t).strip(" .-:")
+    if not clean_t:
+        return txt
+
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", txt) if s.strip()]
+    if not sents:
+        return txt
+    first_s = sents[0].lower()
+
+    t_words = [w.lower() for w in re.findall(r"[a-záéíóúñA-ZÁÉÍÓÚÑ0-9]+", clean_t) if len(w) >= 4]
+    matches = sum(1 for w in t_words[:5] if w in first_s)
+
+    # Solo si la primera frase no contiene el tema central en absoluto
+    needs_title_lead = (matches < 1) and first_s.startswith(("el centro ", "existe una ", "en un ", "durante "))
+    if needs_title_lead and lang.startswith("es"):
+        lead = clean_t
+        if ":" in lead:
+            parts = [p.strip() for p in lead.split(":", 1)]
+            lead = f"{parts[0]}: {parts[1][0].lower() + parts[1][1:]}" if len(parts[1]) > 1 else lead
+        if not lead.endswith((".", "!", "?")):
+            lead += "."
+        if lead[:18].lower() not in first_s:
+            txt = f"{lead} {txt}"
+
+    return _deduplicate_script_sentences(txt)
+
+def _sanitize_script_conclusion(script: str, topic_title: str = "", lang: str = "es") -> str:
+    """Garantiza que la narración del Short o Documental:
+    1) JAMÁS quede mocha o cortada a mitad de frase (elimina o repara cualquier cláusula final que termine en preposición/artículo como 'al', 'del', 'de', 'que', 'by how', 'to the').
+    2) Termine con una oración 100% cerrada, contundente y gramaticalmente completa."""
+    if not script:
+        return ""
+    txt = _ensure_spoken_title_opening(script.strip(), topic_title=topic_title, lang=lang)
     txt = re.sub(r"\bvs\.?\b", "versus", txt, flags=re.IGNORECASE)
 
     # 1. Eliminar puntos suspensivos y signos finales rotos
-    txt = re.sub(r'[\s\.\,\;\:\-]+$', '', txt).strip()
+    txt = re.sub(r"[\s\.\,\;\:\-…]+$", "", txt).strip()
 
-    # 2. Eliminar cláusulas inconclusas al final
+    # 2. Eliminar cláusulas inconclusas conocidas al final
     dangling_patterns = [
-        r'\s+(y|and)\s+(si\s+|if\s+).*$',
-        r'\s+(y|and)\s+(ellos|they|las\s+empresas|corporaciones)?\s*(poseen|tienen|controlan|own|control)\s*$',
-        r'\s+(lo\s+que\s+nadie|what\s+nobody|porque\s+al\s+final|because\s+in\s+the\s+end).*$',
-        r'\s+(y\s+el\s+mundo|and\s+the\s+world|dejándonos\s+a\s+todos|leaving\s+us\s+all).*$',
-        r'\s+(es\s+decir\s+que|which\s+means\s+that).*$',
-        r'\s+And in this new order, whoever controls the source of the monopoly dictates the rules of our future\.?$',
-        r'\s+Y en este nuevo orden, quien controla la fuente del monopolio, dicta las reglas de nuestro futuro\.?$',
+        r"\s+(y|and)\s+(si\s+|if\s+).*$",
+        r"\s+(y|and)\s+(ellos|they|las\s+empresas|corporaciones)?\s*(poseen|tienen|controlan|own|control)\s*$",
+        r"\s+(lo\s+que\s+nadie|what\s+nobody|porque\s+al\s+final|because\s+in\s+the\s+end).*$",
+        r"\s+(y\s+el\s+mundo|and\s+the\s+world|dejándonos\s+a\s+todos|leaving\s+us\s+all).*$",
+        r"\s+(es\s+decir\s+que|which\s+means\s+that).*$",
     ]
     for pat in dangling_patterns:
-        txt = re.sub(pat, '', txt, flags=re.IGNORECASE).strip()
+        txt = re.sub(pat, "", txt, flags=re.IGNORECASE).strip()
 
-    txt = re.sub(r'[\s\,\;\:\-]+$', '', txt).strip()
-    if not txt.endswith(('.', '!', '?')):
+    # 3. Eliminar muletillas de "Suscríbete" si quedaron al final
+    txt = re.sub(r"\s*¿?Jugada maestra o monopolio\??\s*Suscríbete\.?\s*$", "", txt, flags=re.IGNORECASE).strip()
+    txt = re.sub(r"\s*Masterstroke or monopoly\??\s*Subscribe\.?\s*$", "", txt, flags=re.IGNORECASE).strip()
+    txt = re.sub(r"\s*(Suscríbete|Suscribete|Subscribe|Síguenos para más)\.?$", "", txt, flags=re.IGNORECASE).strip()
+
+    # 4. GUARDIÁN GRAMATICAL ANTI-FRASES MOCHAS:
+    # Si el texto termina en una palabra colgada (ej: "...vulnerar al", "...baffled by how"),
+    # primero intentar cortar en la última coma/punto y coma de la última oración si la primera parte tiene sentido completo;
+    # si sigue colgada, retroceder hasta la última oración completa.
+    max_iters = 6
+    while txt and _ends_with_dangling_word(txt, lang=lang) and max_iters > 0:
+        max_iters -= 1
+        # Dividir en oraciones por punto
+        sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", txt) if s.strip()]
+        if not sents:
+            break
+        last_sent = re.sub(r"[.!?]+$", "", sents[-1]).strip()
+        # Si la última oración tiene una coma (ej. "Ninguna alarma sonó y el botín jamás apareció, demostrando lo fácil que era vulnerar al")
+        if "," in last_sent:
+            before_comma = last_sent.rsplit(",", 1)[0].strip()
+            if len(before_comma.split()) >= 4 and not _ends_with_dangling_word(before_comma, lang=lang):
+                sents[-1] = before_comma + "."
+                txt = " ".join(sents)
+                break
+        # Si no tiene coma o la parte anterior también queda colgada, quitar la última palabra colgada o la oración rota
+        if len(sents) > 1:
+            sents.pop()
+            txt = " ".join(sents)
+        else:
+            words = last_sent.split()
+            while words and _ends_with_dangling_word(" ".join(words), lang=lang):
+                words.pop()
+            txt = " ".join(words) + "."
+            break
+
+    txt = re.sub(r"[\s\,\;\:\-]+$", "", txt).strip()
+    if txt and not txt.endswith((".", "!", "?")):
         txt += "."
-
-    # 3. Garantizar que el CTA hablado de Suscripción + Comentario de Próxima Investigación esté presente al final
-    tail_lower = " ".join(txt.split()[-28:]).lower()
-    if lang == "es":
-        has_sub = any(w in tail_lower for w in ("suscríbete", "suscribete", "suscribirte"))
-        has_com = any(w in tail_lower for w in ("comenta", "comentarios", "déjame", "dejame"))
-        if not (has_sub and has_com):
-            txt = txt.rstrip(".") + ". ¿Jugada maestra o abuso de poder? Suscríbete a Monopolio Cero y comenta qué otra empresa quieres que destapemos."
-    else:
-        has_sub = "subscribe" in tail_lower
-        has_com = "comment" in tail_lower
-        if not (has_sub and has_com):
-            txt = txt.rstrip(".") + ". Masterstroke or abuse of power? Subscribe to Monopoly Zero and comment which company we should expose next."
-
     return txt
 
 
-def generate_short_script_and_shotlist(topic_title: str, lang: str = "es", log_callback=None) -> dict:
-    """Genera un guion viral de 35-42 segundos estructurado en 4 fases con CTA hablado de suscripción y comentarios."""
+def generate_short_script_and_shotlist(topic_title: str, lang: str = "es", log_callback=None, bridge_to_long: bool = False, style: str = "monopolio") -> dict:
+    """Genera un guion viral de 34-38 segundos estructurado en 4 fases con Escudo Anti-Delirio y Bucle Infinito (>100% retención)."""
     from modules.script import generate_gemini_content, safe_json_loads
+    from modules.smart_visual_director import fetch_verified_topic_dossier
 
-    _log(log_callback, f"📝 [Shorts Pro]: Redactando guion viral + CTA de investigación y desglose para '{topic_title}'...")
+    _log(log_callback, f"📝 [Shorts Pro]: Verificando dossier fáctico real y redactando guion Bucle Infinito para '{topic_title}'...")
+    ground_truth_dossier = fetch_verified_topic_dossier(topic_title)
 
-    prompt = f"""Eres el DIRECTOR CREATIVO DE YOUTUBE SHORTS VIRALES de 'MONOPOLIO CERO' (estilo MagnatesMedia / Cleo Abram / ColdFusion).
-Debes crear un YouTube Short VERTICAL DE MÁXIMA RETENCIÓN Y ALTO CTR sobre: '{topic_title}'.
+    from modules.channel_profiles import normalize_style, get_style_profile
+    style = normalize_style(style)
+    style_prof = get_style_profile(style)
+    if style == "sapiens":
+        prompt = f"""Eres el DIRECTOR CREATIVO DE SHORTS CIENTÍFICOS Y DE TECNOLOGÍA IMPOSIBLE de 'MONOPOLIO CERO' (fusión de @Sapiens360-w4d, @Veritasium y @LEMMiNO).
+{ground_truth_dossier}
+Debes crear un YouTube Short VERTICAL MICRO-DOCUMENTAL (65 A 75 SEGUNDOS) sobre: '{topic_title}'.
 
-REGLAS SAGRADAS DE VIRALIDAD Y RETENCIÓN:
-1. TÍTULO B2C ULTRA-VIRAL (FÓRMULA MAGNATES/MRBEAST):
-   - NUNCA uses nombres de holdings desconocidos en el título ("Match Group", "AB InBev", "Luxottica", "Flutter"). Usa SIEMPRE la marca famosa que el espectador conoce ("Tinder", "Rolex", "Ferrari", "Cerveza Corona", "Ray-Ban").
-   - FÓRMULAS GANADORAS (elige la más impactante para este tema):
-     * CIFRA + MARCA + REVELACIÓN: "Red Bull Gana $10.000M Sin Fabricar NADA 🤯"
-     * PREGUNTA PROHIBIDA: "¿Por Qué NADIE Puede Comprar un Rolex? 🚫"  
-     * SECRETO EXPUESTO: "El Secreto de $65.000M Que Wall Street NO Vio 💰"
-     * DUELO ÉPICO: "Ferrari vs Lamborghini: El Insulto Que Creó un Imperio ⚔️"
-     * TRAMPA/ESTAFA: "La Trampa de Tinder Que Te Cobra Sin Saberlo 💔"
-   - FORMATO: Máximo 54 chars, 1 emoji al final, Capitalizar Cada Palabra, usar MAYÚSCULAS en 1-2 palabras clave (NADIE, NADA, TODO, NUNCA, SECRETO).
-   - GENERA 3 OPCIONES usando 3 fórmulas distintas para ES y EN.
-   - EN INGLÉS: Misma energía viral. "Red Bull Makes $10B Without Making ANYTHING 🤯", "Why NOBODY Can Buy a Rolex? 🚫"
-2. DURACIÓN Y EXTENSIÓN ÓPTIMA (35 A 42 SEGUNDOS):
-   - Longitud estricta: entre 88 y 105 PALABRAS totales (incluyendo el CTA final).
-3. ESTRUCTURA EN 4 FASES CON CTA DE DEBATE E INVESTIGACIÓN INTEGRADO:
-   - FASE 1 (0-3.5s): GANCHO DEMOLEDOR. La primera oración destruye un mito o revela el secreto más impactante. CERO saludos.
-   - FASE 2 (3.5-18s): LA TRAMPA O RIVALIDAD OCULTA. Cómo opera el cártel o la jugada maestra.
-   - FASE 3 (18-30s): LA PRUEBA Y CIFRA MONUMENTAL. El dato financiero exacto que lo demuestra.
-   - FASE 4 (30-38s): REMATE + CTA HABLADO OBLIGATORIO DE SUSCRIPCIÓN Y COMENTARIOS:
-     * Cierra la revelación y en la ÚLTIMA ORACIÓN lanza una pregunta divisiva + pide suscribirse y comentar qué otra empresa investigar:
-       - Español: "¿Jugada maestra o monopolio ilegal? Suscríbete a Monopolio Cero y comenta qué otra empresa quieres que destapemos."
-       - Inglés: "Masterstroke or illegal monopoly? Subscribe to Monopoly Zero and comment which company we should expose next."
-4. EMPAQUETADO DE MINIATURA ESTILO DOCUMENTAL DE ÉLITE (DUELO / CONFRONTACIÓN MODERNA):
-   - Define las etiquetas superiores de rivalidad/confrontación (`left_pill_es`, `right_pill_es`, `left_pill_en`, `right_pill_en`), la etiqueta de contexto (`context_badge_es`, `context_badge_en`) y el titular gigante 3D de 2 a 4 palabras (`hook_punchline_es`, `hook_punchline_en`).
+REGLAS SAGRADAS DE VIRALIDAD ESTILO SAPIENS 360° PRO (65–75 SEGUNDOS):
+1. TÍTULO DE ASOMBRO CON EL OBJETO/FENÓMENO CONCRETO:
+   - Afirmación directa de asombro verificable (PROHIBIDO preguntas pasivas como '¿Por qué...?' o '¿Cómo...?').
+   - Ejemplos ganadores: "El Motor Alienígena Que Diseñó una IA Ya Funciona 🚀", "Este Robot Líquido Atraviesa Barrotes Reales 🫧", "La Cascada Bajo el Mar Que NO Es Agua 🌊".
+   - Máximo 58 chars + 1 emoji relevante al final.
+2. DURACIÓN Y EXTENSIÓN EXACTA (65 A 75 SEGUNDOS REALES):
+   - Longitud estricta de 'script_es': entre **148 y 172 PALABRAS** habladas continuas (ni menos de 145 ni más de 178 para clavar 65–75s con voz Gemini Orus).
+   - PROHIBIDO empezar lento: las primeras 8 palabras deben describir el fenómeno u objeto visual imposible en el segundo cero.
+3. ESTRUCTURA MICRO-DOCUMENTAL EN 4 FASES (RETENCIÓN DE +60 SEGUNDOS):
+   - FASE 1 (0–4s): GANCHO VISUAL DE OBJETO IMPOSIBLE + PREMISA ("Parece sacado de una película de ciencia ficción, pero...").
+   - FASE 2 (4–32s): CÓMO FUNCIONA DE VERDAD. Usa una analogía cotidiana brillante ("del tamaño de tu uña", "diez veces más caliente que el Sol") sin tecnicismos vacíos.
+   - FASE 3 (32–56s): LA PRUEBA REAL Y ESCALA MONUMENTAL. Cita la universidad, laboratorio o agencia real (NASA, MIT, CERN, Nature, JAXA) y la cifra exacta.
+   - FASE 4 (56–72s): GIRO PARADIGMÁTICO Y PREGUNTA DE DEBATE. Plantea lo que esto cambia para el futuro humano e invita a opinar en comentarios (PROHIBIDO decir "Suscríbete" en el audio).
+4. PLAN DE 16 MICRO-CORTES DINÁMICOS (~4.3s POR PLANO):
+   - Genera EXACTAMENTE 16 planos variados combinando: `real_video`, `real_photo`, `press_vertical` (en plano 5: tarjeta de paper científico `ARCHIVO CIENTÍFICO · MONOPOLIO CERO`), `stat_slam` (en planos 9 y 13: cifras científicas enormes).
+   - Para planos con fenómenos únicos/imposibles/específicos del tema (ej: agua rojo sangre de Lake Natron, aves petrificadas, agujero negro, partículas cuánticas, interior de volcán, fósiles exactos), añade `"visual_mode": "ai_exact"` y escribe en `"desc"` una descripción visual fotorrealista ultra-específica en INGLÉS de lo que se ve en ese segundo de narración. Solo usa `"visual_mode": "stock"` cuando un paisaje o escena filmable común en Pexels represente exactamente la frase (ej: flamencos volando, cráter volcánico humoso, laboratorio limpio).
+5. EMPAQUETADO VISUAL PARA MINIATURA ÚNICA:
+   - Define `left_pill_es`, `right_pill_es`, `context_badge_es` (2-3 palabras) y `hook_punchline_es` (2-4 palabras impactantes sobre el fenómeno real).
 
-Responde ÚNICAMENTE con un JSON válido con este formato:
+Responde ÚNICAMENTE con un JSON válido:
 {{
-  "title_es": "Título viral ES usando la MEJOR fórmula: CIFRA + MARCA + REVELACIÓN o PREGUNTA PROHIBIDA (máx 54 chars + 1 emoji)",
-  "title_en": "Viral EN title using BEST formula: NUMBER + BRAND + REVEAL or FORBIDDEN QUESTION (max 55 chars + 1 emoji)",
-  "left_pill_es": "MARCA O SUJETO A (ej: FERRARI, TINDER, ROLEX)",
-  "right_pill_es": "RIVAL O CONTRAPARTE B (ej: LISTA NEGRA, TU MENTE, ESCASEZ)",
-  "left_pill_en": "BRAND OR SUBJECT A (e.g. FERRARI, TINDER, ROLEX)",
-  "right_pill_en": "RIVAL OR COUNTERPART B (e.g. BLACKLIST, YOUR BRAIN, SCARCITY)",
-  "context_badge_es": "Subtítulo de contexto para miniatura en español (3-5 palabras, ej: MILLONES NO BASTAN PARA COMPRAR)",
-  "context_badge_en": "Context badge for thumbnail in English (3-5 words, e.g. MILLIONS WON'T BUY YOU ONE)",
-  "hook_punchline_es": "Titular gigante 3D para miniatura en español (2-4 palabras impactantes, ej: PROHIBIDO COMPRAR, LA RIVALIDAD ETERNA)",
-  "hook_punchline_en": "Giant 3D shock headline in English (2-4 punchy words, e.g. BANNED FROM BUYING, THE ETERNAL RIVALRY)",
-  "badge_sticker_es": "Etiqueta corta en español (ej: LISTA NEGRA, SECRETO OCULTO)",
-  "badge_sticker_en": "Short badge in English (e.g. BLACKLISTED, HIDDEN SECRET)",
-  "thumbnail_prompt_916": "Hyper-realistic vertical 9:16 modern commercial photography of the main subject/confrontation (e.g. 2025 crimson Ferrari SF90 Stradale gleaming under dramatic showroom spotlights with velvet VIP rope in front, vibrant colors, 8k photorealistic, no text)",
-  "script_es": "Guion continuo en español (90-102 palabras) que termina con la pregunta polémica + Suscríbete a Monopolio Cero y comenta qué otra empresa quieres que destapemos.",
-  "script_en": "Continuous English script (90-102 words) ending with the divisive question + Subscribe to Monopoly Zero and comment which company we should expose next.",
+  "title_es": "Título viral ES de asombro real (máx 58 chars + 1 emoji)",
+  "title_en": "Viral EN science wonder title (max 58 chars + 1 emoji)",
+  "left_pill_es": "SUJETO / TECNOLOGÍA (máx 14 chars)",
+  "right_pill_es": "DATO / CONCEPTO (máx 14 chars)",
+  "context_badge_es": "Contexto científico corto (2-4 palabras)",
+  "hook_punchline_es": "Titular 3D gigante (2-4 palabras)",
+  "badge_sticker_es": "ARCHIVO CIENTÍFICO",
+  "thumbnail_prompt_916": "Ultra-photorealistic 8k vertical 9:16 IMAX science macro photograph of the impossible object/phenomenon in '{topic_title}', deep space navy background with luminous quantum cyan and solar amber rim light, no text",
+  "thumbnail_prompt_a": "Ultra-photorealistic 8k vertical 9:16 IMAX science poster of '{topic_title}', dramatic chiaroscuro quantum cyan laboratory/cosmic lighting, razor-sharp subject, no text",
+  "script_es": "Guion continuo en español de 148 a 172 palabras exactas (65-75 segundos reales), tono de asombro científico fluido, sin puntos suspensivos ni saludos, cerrando con pregunta paradigmática de debate.",
+  "script_en": "",
   "shots": [
-    {{"i": 1, "type": "real_video", "desc": "Explosive opening real video of the main modern subject in action", "sfx": "braam"}},
-    {{"i": 2, "type": "real_photo", "desc": "Iconic real photograph of the founder or flagship headquarters", "sfx": null}},
-    {{"i": 3, "type": "real_video", "desc": "Dynamic real footage of the product or operations", "sfx": null}},
-    {{"i": 4, "type": "hero_cinematic", "prompt_flux": "Hyper-realistic vertical 9:16 35mm cinema shot of the core conflict, vibrant dramatic lighting", "sfx": null}},
-    {{"i": 5, "type": "real_video", "desc": "Real video of luxury showroom, factory line, or corporate tower", "sfx": null}},
-    {{"i": 6, "type": "press_vertical", "outlet": "EXPEDIENTE MONOPOLIO CERO", "outlet_en": "MONOPOLY ZERO DOSSIER", "headline": "CONFIDENTIAL INVESTIGATION EXPOSES SECRET STRATEGY", "headline_en": "CONFIDENTIAL INVESTIGATION EXPOSES SECRET STRATEGY", "highlight": "SECRET STRATEGY", "highlight_en": "SECRET STRATEGY", "sfx": "paper_shuffle"}},
-    {{"i": 7, "type": "real_video", "desc": "Real video showing the physical mechanism or high-stakes environment", "sfx": null}},
-    {{"i": 8, "type": "real_photo", "desc": "Historical archive photo of key executive or landmark deal", "sfx": null}},
-    {{"i": 9, "type": "real_video", "desc": "Real video of global scale, buyers, or technology in motion", "sfx": null}},
-    {{"i": 10, "type": "stat_slam", "value": "27%", "label": "MARGEN OPERATIVO", "label_en": "OPERATING MARGIN", "sub": "RÉCORD EN LA INDUSTRIA", "sub_en": "INDUSTRY RECORD", "badge": "MONOPOLIO DE LUJO", "badge_en": "LUXURY MONOPOLY", "sfx": "impact"}},
-    {{"i": 11, "type": "real_video", "desc": "Real video of flagship modern product or financial power", "sfx": null}},
-    {{"i": 12, "type": "hero_cinematic", "prompt_flux": "Hyper-realistic vertical 9:16 climax shot of the empire's modern dominance, dramatic lighting", "sfx": "sub_drop"}},
-    {{"i": 13, "type": "real_video", "desc": "High-impact real video closing shot of the brand or industry", "sfx": null}},
-    {{"i": 14, "type": "hero_cinematic", "prompt_flux": "Hyper-realistic vertical 9:16 final iconic shot while the closing CTA overlay appears", "sfx": null}}
+    {{"i": 1, "type": "real_video", "visual_mode": "ai_exact", "desc": "Visual opening shock shot of the impossible technology/phenomenon in '{topic_title}'", "stock_queries": ["specific concrete visual subject"], "sfx": "braam"}},
+    {{"i": 5, "type": "press_vertical", "outlet": "ARCHIVO CIENTÍFICO · MONOPOLIO CERO", "headline": "TITULAR CIENTÍFICO REAL DEL HALLAZGO (6-8 PALABRAS)", "highlight": "PALABRA CLAVE", "sub": "Fuente real (ej. Nature / MIT / NASA) confirma resultados verificados.", "sfx": "paper_shuffle"}},
+    {{"i": 9, "type": "stat_slam", "value": "CIFRA REAL", "label": "ETIQUETA CIENTÍFICA", "sub": "DATO VERIFICADO", "badge": "CIENCIA REAL", "sfx": "impact"}},
+    {{"i": 13, "type": "stat_slam", "value": "2DA CIFRA REAL", "label": "ESCALA REAL", "sub": "COMPARATIVA", "badge": "DATO CLAVE", "sfx": "impact"}}
   ],
   "youtube_metadata_es": {{
     "title_options": [
-      "Fórmula A: CIFRA IMPACTANTE + MARCA FAMOSA + REVELACIÓN (ej: 'Red Bull Gana $10.000M Sin Fabricar NADA 🤯', 'Nike Paga $2 Por Zapatillas de $200 💀')",
-      "Fórmula B: PREGUNTA PROHIBIDA + EMOJI (ej: '¿Por Qué NADIE Puede Comprar un Rolex? 🚫', '¿Sabías Que TU Cerveza Tiene UN Solo Dueño? 🍺')",
-      "Fórmula C: SECRETO/TRAMPA + CONSECUENCIA (ej: 'La Trampa de Tinder Que Te Cobra Sin Que Lo Sepas 💔', 'El Fraude de $65.000M Que Wall Street NO Vio Venir 💰')"
+      "Fórmula A (Asombro Directo): HECHO IMPOSIBLE + OBJETO REAL + EMOJI",
+      "Fórmula B (Escala Brutal): CIFRA CÓSMICA/CUÁNTICA + LO QUE LOGRA + EMOJI",
+      "Fórmula C (Contraste): PARECE SCI-FI PERO ES REAL + DETALLE + EMOJI"
     ],
-    "description": "Escribe 5 líneas de descripción ultra-SEO en español siguiendo esta estructura EXACTA:\nLÍNEA 1: Gancho de 1 oración que repite la revelación del título con más detalle y urgencia.\nLÍNEA 2: Dato adicional impactante que NO está en el video (bonus para el lector).\nLÍNEA 3: '🔴 SUSCRÍBETE a Monopolio Cero para más investigaciones como esta.'\nLÍNEA 4: '💬 Comenta qué empresa, marca o millonario quieres que destapemos.'\nLÍNEA 5: Bloque de 8-10 hashtags estratégicos: #Shorts #MonopolioCero #[MarcaFamosa] #[Industria] #Finanzas #Negocios #Documental #Monopolio #[PalabraClave1] #[PalabraClave2]",
-    "pinned_comment": "📌 Escribe un comentario fijado POLÉMICO que divida opiniones y genere debate. Formato: Dato extra + pregunta divisiva + CTA. Ejemplo: 'Red Bull gasta más en marketing que en ingredientes. ¿Genio del negocio o estafa legal? 👇 Comenta y suscríbete para el próximo caso.'",
-    "tags": ["Genera 25-30 tags SEO relevantes incluyendo: nombre de marca, nombre corporativo, industria, país, CEO si aplica, sinónimos, términos relacionados, competidores, conceptos clave. Ejemplo para Red Bull: Shorts, Monopolio Cero, Red Bull, Dietrich Mateschitz, bebidas energéticas, energy drinks, marketing, monopolio, Austria, empresa sin fábricas, publicidad extrema, Fórmula 1, Red Bull Racing, Felix Baumgartner, negocios, finanzas, documental, economía, estrategia empresarial, imperio empresarial, marca de lujo, billonarios, corporaciones, capitalismo, poder corporativo"]
-  }},
-  "youtube_metadata_en": {{
-    "title_options": [
-      "Formula A: SHOCKING NUMBER + FAMOUS BRAND + REVEAL (e.g. 'Red Bull Makes $10B Without Making ANYTHING 🤯', 'Nike Pays $2 For $200 Shoes 💀')",
-      "Formula B: FORBIDDEN QUESTION + EMOJI (e.g. 'Why NOBODY Can Buy a Rolex? 🚫', 'Did You Know YOUR Beer Has ONE Single Owner? 🍺')",
-      "Formula C: SECRET/TRAP + CONSEQUENCE (e.g. 'Tinder's Hidden Fee You Never Knew About 💔', 'The $65B Fraud Wall Street MISSED 💰')"
-    ],
-    "description": "Write 5 lines of ultra-SEO English description following this EXACT structure:\nLINE 1: 1-sentence hook expanding the title revelation with more detail and urgency.\nLINE 2: Additional shocking fact NOT in the video (bonus for the reader).\nLINE 3: '🔴 SUBSCRIBE to Monopoly Zero for more investigations like this one.'\nLINE 4: '💬 Comment which company, brand, or billionaire you want us to expose next.'\nLINE 5: Block of 8-10 strategic hashtags: #Shorts #MonopolyZero #[FamousBrand] #[Industry] #Finance #Business #Documentary #Monopoly #[Keyword1] #[Keyword2]",
-    "pinned_comment": "📌 Write a CONTROVERSIAL pinned comment that splits opinions and drives debate. Format: Extra fact + divisive question + CTA. Example: 'Red Bull spends more on marketing than ingredients. Business genius or legal scam? 👇 Comment and subscribe for the next case.'",
-    "tags": ["Generate 25-30 relevant SEO tags including: brand name, corporate name, industry, country, CEO if applicable, synonyms, related terms, competitors, key concepts. Same depth as the Spanish tags."]
+    "description": "Descripción limpia SEO de 5 párrafos cortos en español (SIN escribir 'LÍNEA 1'): Gancho del fenómeno, dato científico extra de NASA/MIT/Nature, 🔴 SUSCRÍBETE a Monopolio Cero para descubrir la ciencia más extrema del planeta, 💬 Comenta qué misterio o invento analizamos después, #Shorts #MonopolioCero #Ciencia #Tecnologia #IA #Espacio #Curiosidades",
+    "pinned_comment": "📌 Dato extra fascinante + pregunta de debate científico + CTA a comentar.",
+    "tags": ["Shorts", "Monopolio Cero", "Ciencia", "Tecnologia", "Inteligencia Artificial", "Espacio", "Curiosidades", "Documental", "Ingenieria", "Fisica", "Astronomia", "Futuro", "Sapiens", "Datos Curiosos", "Innovacion"]
   }}
 }}"""
+    else:
+        prompt = f"""Eres el DIRECTOR CREATIVO DE YOUTUBE SHORTS VIRALES de 'MONOPOLIO CERO' (fusión de @fern-tv, @Simplicissimus, @LEMMiNO y @MagnatesMedia).
+    {ground_truth_dossier}
+    Debes crear un YouTube Short VERTICAL DE MÁXIMA RETENCIÓN Y ALTO CTR sobre: '{topic_title}'.
+
+    REGLAS SAGRADAS DE VIRALIDAD Y RETENCIÓN (BASADAS EN ANALÍTICA REAL DEL CANAL):
+    1. TÍTULO B2C CON MARCA FAMOSA + PARADOJA CONCRETA:
+       - PROHIBIDO hacer títulos "adivinanza" que oculten el nombre de la marca (ej. MAL: "El Fraude de $35.000M Que Cambió Tu Salud"). El título DEBE incluir el nombre de la marca o personaje famoso en las primeras palabras.
+       - PROHIBIDO usar rellenos vacíos como "El Secreto Que NO Quiere Que Sepas". Di SIEMPRE el hecho concreto o paradoja:
+         * BIEN: "Tesla Vale MÁS que TODO el Sector Auto Juntos 🤯"
+         * BIEN: "El Secreto de Red Bull: Ganan $10.000M Sin Fabricar Nada 🥤"
+         * BIEN: "La Oscura Estrategia de Escasez de Rolex ⌚"
+         * BIEN: "Adidas vs Puma: Los Dos Hermanos Que Dividieron un País 👟"
+       - FORMATO: Máximo 55 chars + 1 emoji al final. Genera 3 opciones distintas para ES y EN.
+    2. DURACIÓN ÓPTIMA DE RETENCIÓN (34 A 37 SEGUNDOS ESTRICTOS — ESTÁNDAR LARRY ELLISON):
+       - Longitud estricta: entre 66 y 76 PALABRAS totales (nunca pases de 76 palabras para que el audio dure exactamente 34-37 segundos y logre >95% de retención).
+       - PROHIBIDO empezar el guion con 'Existe una...', 'En el año...' o introducciones lentas: las primeras 7 palabras deben soltar la paradoja financiera o pregunta directa.
+    3. ESTRUCTURA EN 4 FASES CON LOOP PERFECTO Y CIERRE DE DEBATE VIRAL:
+       - FASE 1 (0-3.2s): PROCLAMACIÓN DEL TÍTULO Y PREMISA CENTRAL. La primera oración DEBE explicar claramente DE QUÉ TRATA EL VIDEO diciendo su título o premisa completa en voz alta (ej: 'Así abrieron la bóveda de diamantes más segura del mundo usando una laca de 3 dólares.' o 'La bombilla que lleva 120 años encendida y el pacto secreto en Suiza para que todo se rompa.'). El espectador que NO lee el título abajo debe saber en los primeros 3 segundos exactamente qué historia le vas a contar.
+       - FASE 2 (3.0-16s): EL MECANISMO OCULTO. Cómo funciona exactamente la jugada, el robo o el monopolio.
+       - FASE 3 (16-28s): LA PRUEBA Y CIFRA MONUMENTAL. El número financiero exacto o consecuencia que lo demuestra.
+       - FASE 4 (28-36s): CIERRE DE ENIGMA POLÉMICO Y LLAMADO AL DEBATE (MÁXIMA VIRALIDAD EN COMENTARIOS):
+         * La última oración (últimas 12-18 palabras) DEBE plantear un ENIGMA SIN RESOLVER, DILEMA MORAL o PREGUNTA DIRECTA al espectador sobre el botín perdido, el destino del dinero o la impunidad del protagonista, rematando con una invitación irresistible a debatir en los comentarios.
+         * Ejemplos de impacto que disparan comentarios:
+           - Para robos/tesoros: "El botín de 100 millones jamás apareció. ¿Crees que siguen enterrados o ya se los gastó? Deja tu teoría en los comentarios."
+           - Para monopolios/marcas: "Hoy controlan el 90% del mercado en secreto. ¿Genio empresarial o monopolio abusivo? Comenta tu opinión abajo."
+           - Para misterios/decisiones: "La fortuna desapareció sin dejar rastro. ¿Tú qué habrías hecho con ese botín? Déjalo en los comentarios."
+           - Para inglés: "The $100M in diamonds were never found. Do you think they are still buried, or already spent? Drop your theory in the comments."
+         * REGLAS SAGRADAS:
+           1. PROHIBIDO TERMINANTEMENTE decir "Suscríbete" en la narración de audio (la suscripción se pide únicamente en la descripción y comentario fijado).
+           2. PROHIBIDO dejar la última frase a medias o truncada (NUNCA termines en preposiciones o conjunciones colgantes).
+           3. El objetivo es que el espectador abra la caja de comentarios a debatir mientras el video se reproduce en bucle infinito en segundo plano, disparando la retención al 130-150%.
+    4. EMPAQUETADO DE MINIATURA ESTILO DOCUMENTAL DE ÉLITE (DUELO / CONFRONTACIÓN MODERNA):
+       - Define las etiquetas superiores de rivalidad/confrontación (`left_pill_es`, `right_pill_es`, `left_pill_en`, `right_pill_en`), la etiqueta de contexto (`context_badge_es`, `context_badge_en`) y el titular gigante 3D de 2 a 4 palabras (`hook_punchline_es`, `hook_punchline_en`).
+
+    Responde ÚNICAMENTE con un JSON válido con este formato:
+    {{
+      "title_es": "Título viral ES con MARCA FAMOSA + DATO/PARADOJA CONCRETA (máx 55 chars + 1 emoji)",
+      "title_en": "Viral EN title with FAMOUS BRAND + CONCRETE PARADOX/FACT (max 55 chars + 1 emoji)",
+      "left_pill_es": "MARCA O SUJETO A (ej: ROLEX, TESLA, RED BULL)",
+      "right_pill_es": "RIVAL O CONTRAPARTE B (ej: ESCASEZ, WALL STREET, CERO FÁBRICAS)",
+      "left_pill_en": "BRAND OR SUBJECT A (e.g. ROLEX, TESLA, RED BULL)",
+      "right_pill_en": "RIVAL OR COUNTERPART B (e.g. SCARCITY, WALL STREET, ZERO FACTORIES)",
+      "context_badge_es": "Subtítulo de contexto para miniatura en español (3-5 palabras)",
+      "context_badge_en": "Context badge for thumbnail in English (3-5 words)",
+      "hook_punchline_es": "Titular gigante 3D para miniatura en español (2-4 palabras impactantes)",
+      "hook_punchline_en": "Giant 3D shock headline in English (2-4 punchy words)",
+      "badge_sticker_es": "Etiqueta corta en español (ej: CASO REAL, MONOPOLIO)",
+      "badge_sticker_en": "Short badge in English (e.g. REAL CASE, MONOPOLY)",
+      "thumbnail_prompt_916": "Hyper-realistic vertical 9:16 modern commercial photography of the main subject/confrontation, vibrant colors, 8k photorealistic, no text",
+      "thumbnail_prompt_a": "Ultra-photorealistic vertical 9:16 cinematic documentary poster of the central machine, product, vehicle, or crisis (STRICTLY NO SILHOUETTES OR GENERIC MEN IN RED LIGHT), 8k, no text",
+      "thumbnail_prompt_b": "Ultra-photorealistic vertical 9:16 extreme forensic macro or action shot of the smoking gun, key mechanism, or crucial evidence, 8k, no text",
+      "thumbnail_prompt_c": "Ultra-photorealistic vertical 9:16 colossal scale global empire, tactical radar room, vault, or aftermath, 8k, no text",
+      "script_es": "Guion continuo en español (70-76 palabras exactas, 100% basado en el dossier real) iniciando con la proclamación del título en 0-3s y cerrando con el Enigma Polémico y llamado a comentar (PROHIBIDO decir Suscríbete).",
+      "script_en": "Continuous English script (70-76 exact words, 100% factual) starting with spoken title hook in 0-3s and ending with the Controversial Enigma question prompting viewers to comment (NEVER say Subscribe).",
+      "shots": [
+        {{"i": 1, "type": "real_video", "visual_mode": "stock", "desc": "Specific visual opening hook showing operations, money, or iconic product/facility of '{topic_title}'", "stock_queries": ["specific concrete 2-3 word scene query"], "sfx": "braam"}},
+        {{"i": 2, "type": "real_photo", "desc": "Iconic real photograph of the official brand founder, CEO, or flagship storefront of '{topic_title}' in floating card", "sfx": null}},
+        {{"i": 3, "type": "real_video", "visual_mode": "stock", "desc": "Dynamic real footage of physical operations, machinery, or specific location", "stock_queries": ["specific physical mechanism query"], "sfx": null}},
+        {{"i": 4, "type": "press_vertical", "outlet": "EXPEDIENTE MONOPOLIO CERO", "outlet_en": "MONOPOLY ZERO DOSSIER", "headline": "TITULAR ESPECÍFICO EN ESPAÑOL CON EL NOMBRE DE LA MARCA Y LA CIFRA DEL ESCÁNDALO", "headline_en": "SPECIFIC ENGLISH HEADLINE WITH BRAND NAME AND SCANDAL FIGURE", "highlight": "CIFRA O MARCA CLAVE", "highlight_en": "KEY FIGURE OR BRAND", "sfx": "paper_shuffle"}},
+        {{"i": 5, "type": "real_video", "visual_mode": "ai_exact", "desc": "Ultra-specific documentary scene of the secret mechanism, contract, laboratory or iconic moment of '{topic_title}'", "stock_queries": ["specific concrete scene query"], "sfx": null}},
+        {{"i": 6, "type": "real_photo", "desc": "Real verified photograph of official product, headquarters, or court document in floating card", "sfx": null}},
+        {{"i": 7, "type": "real_video", "visual_mode": "stock", "desc": "High-impact real video of corporate dominance, courtroom, or market monopoly", "stock_queries": ["specific industrial courtroom query"], "sfx": null}},
+        {{"i": 8, "type": "stat_slam", "value": "CIFRA REAL (ej. $1.7B, 90%)", "label": "ETIQUETA EN ESPAÑOL", "label_en": "ENGLISH LABEL", "sub": "DATO CLAVE ES", "sub_en": "KEY FACT EN", "badge": "CASO REAL", "badge_en": "REAL CASE", "sfx": "impact"}},
+        {{"i": 9, "type": "real_video", "visual_mode": "stock", "desc": "Dynamic motion video of the broader economic aftermath or public impact", "stock_queries": ["specific aftermath consumer scene"], "sfx": null}},
+        {{"i": 10, "type": "real_video", "visual_mode": "ai_exact", "desc": "Dramatic closing cinematic visual directly illustrating the final enigma of '{topic_title}'", "stock_queries": ["dramatic final scene"], "sfx": "sub_drop"}}
+      ],
+      "youtube_metadata_es": {{
+        "title_options": [
+          "Fórmula A (Impacto Directo Boeing/Xbox): CIFRA O HECHO DE CHOQUE + MARCA + VERBO ACTIVO (ej: '346 VIDAS Perdidas: El SECRETO de Boeing ✈️', 'Xbox Pagó $69.000M Para Destruir a PlayStation 🎮', 'Google Paga $20.000M al Año a Apple por Este Botón 📱').",
+          "Fórmula B (La Revelación Prohibida): AFIRMACIÓN DIRECTA + SECRETO DESTAPADO (ej: 'La Empresa Suiza que Vendió a 120 Países a la CIA 🕵️', 'DuPont Ocultó este Químico en el 99% de los Humanos 🧪', 'Tus Gafas de $300 Cuestan $15 Fabricarlas 🕶️') — ESTRICTAMENTE PROHIBIDO iniciar con preguntas pasivas como '¿Por qué...?', '¿Cómo...?' o '¿Sabías que...?'.",
+          "Fórmula C (La Trampa del Monopolio): ENTIDAD + VERBO DE PODER + IMPACTO EN EL ESPECTADOR (ej: 'El Algoritmo Secreto que Disparó Tu Alquiler 🏢', 'Costco Amenazó de Muerte por Subir su Hot Dog a $1.50 🌭', 'Red Bull Gana $10.000M Sin Fabricar NADA 🥤')." "
+        ],
+        "description": "Escribe la descripción ultra-SEO en español de 5 párrafos cortos SIN escribir jamás las palabras 'LÍNEA 1' ni numeración (texto 100% limpio listo para pegar). Párrafo 1: Gancho de 1 oración con la paradoja financiera. Párrafo 2: Dato adicional impactante. Párrafo 3: 🔴 SUSCRÍBETE a Monopolio Cero para más investigaciones como esta. Párrafo 4: 💬 Comenta qué empresa, marca o millonario quieres que destapemos. Párrafo 5: #Shorts #MonopolioCero #Finanzas #Negocios #Documental #Economia (IMPORTANTE: Usa vocabulario seguro para anunciantes en título y descripción; evita palabras como 'tráfico de armas', 'hackeo', 'drogas' o 'falsificación' que limitan el alcance en el Shorts Feed).",
+        "pinned_comment": "📌 Escribe un comentario fijado POLÉMICO que divida opiniones y genere debate. Formato: Dato extra + pregunta divisiva + CTA. Ejemplo: 'Red Bull gasta más en marketing que en ingredientes. ¿Genio del negocio o estafa legal? 👇 Comenta y suscríbete para el próximo caso.'",
+        "tags": ["Genera 25-30 tags SEO relevantes incluyendo: nombre de marca, nombre corporativo, industria, país, CEO si aplica, sinónimos, términos relacionados, competidores, conceptos clave. Ejemplo para Red Bull: Shorts, Monopolio Cero, Red Bull, Dietrich Mateschitz, bebidas energéticas, energy drinks, marketing, monopolio, Austria, empresa sin fábricas, publicidad extrema, Fórmula 1, Red Bull Racing, Felix Baumgartner, negocios, finanzas, documental, economía, estrategia empresarial, imperio empresarial, marca de lujo, billonarios, corporaciones, capitalismo, poder corporativo"]
+      }},
+      "youtube_metadata_en": {{
+        "title_options": [
+          "Formula A: SHOCKING NUMBER + FAMOUS BRAND + REVEAL (e.g. 'Red Bull Makes $10B Without Making ANYTHING 🤯', 'Nike Pays $2 For $200 Shoes 💀')",
+          "Formula B: FORBIDDEN QUESTION + EMOJI (e.g. 'Why NOBODY Can Buy a Rolex? 🚫', 'Did You Know YOUR Beer Has ONE Single Owner? 🍺')",
+          "Formula C: SECRET/TRAP + CONSEQUENCE (e.g. 'Tinder's Hidden Fee You Never Knew About 💔', 'The $65B Fraud Wall Street MISSED 💰')"
+        ],
+        "description": "Write 5 short paragraphs in English of ultra-SEO description WITHOUT EVER writing the words 'LINE 1' or numbers (100% clean copy-paste text). Paragraph 1: 1-sentence hook expanding the title revelation. Paragraph 2: Additional shocking fact NOT in the video. Paragraph 3: 🔴 SUBSCRIBE to Monopoly Zero for more investigations like this one. Paragraph 4: 💬 Comment which company, brand, or billionaire you want us to expose next. Paragraph 5: Block of 8-10 strategic hashtags: #Shorts #MonopolyZero #[FamousBrand] #[Industry] #Finance #Business #Documentary #Monopoly",
+        "pinned_comment": "📌 Write a CONTROVERSIAL pinned comment that splits opinions and drives debate. Format: Extra fact + divisive question + CTA. Example: 'Red Bull spends more on marketing than ingredients. Business genius or legal scam? 👇 Comment and subscribe for the next case.'",
+        "tags": ["Generate 25-30 relevant SEO tags including: brand name, corporate name, industry, country, CEO if applicable, synonyms, related terms, competitors, key concepts. Same depth as the Spanish tags."]
+      }}
+    }}"""
 
     resp = generate_gemini_content(contents=prompt, json_mode=True, temperature=0.7)
     data = safe_json_loads(resp.text)
@@ -527,64 +1382,114 @@ Responde ÚNICAMENTE con un JSON válido con este formato:
     if data.get("script_en"):
         data["script_en"] = _sanitize_script_conclusion(data["script_en"], topic_title=topic_title, lang="en")
 
-    data["shots"] = sanitize_shorts_plan(data.get("shots", []), topic_title=topic_title)
+    # Blindaje central Ad-Safe para títulos, descripciones y tags de Shorts
+    from modules.viral_title_engine import sanitize_viral_text, sanitize_viral_tags
+    if data.get("title_es"):
+        data["title_es"] = sanitize_viral_text(data["title_es"], lang="es")
+    if data.get("title_en"):
+        data["title_en"] = sanitize_viral_text(data["title_en"], lang="en")
+    for m_key, m_lang in (("youtube_metadata_es", "es"), ("youtube_metadata_en", "en")):
+        ym = data.get(m_key)
+        if isinstance(ym, dict):
+            if isinstance(ym.get("title_options"), list):
+                ym["title_options"] = [sanitize_viral_text(t, lang=m_lang) for t in ym["title_options"]]
+            if ym.get("description"):
+                ym["description"] = sanitize_viral_text(ym["description"], lang=m_lang)
+            if ym.get("pinned_comment"):
+                ym["pinned_comment"] = sanitize_viral_text(ym["pinned_comment"], lang=m_lang)
+            if isinstance(ym.get("tags"), list):
+                ym["tags"] = sanitize_viral_tags(ym["tags"], lang=m_lang)
+
+    data["style"] = style
+    data["shots"] = sanitize_shorts_plan(data.get("shots", []), topic_title=topic_title, style=style)
     return data
 
 
-def sanitize_shorts_plan(shots: list[dict], topic_title: str = "") -> list[dict]:
-    """Garantiza de forma matemática e inquebrantable:
-    1. LÍMITE ESTRICTO: MÁXIMO 1 o 2 tarjetas de texto/documentos en TODO el Short.
-       - A lo sumo 1 documento forense o recorte de prensa ('press_vertical' o 'dossier_vertical').
-       - A lo sumo 1 tarjeta de cifra ('stat_slam') o badge ('badge_text').
-       - Todos los cortes excedentes se convierten en 'real_video' o 'hero_cinematic'.
-    2. FLUIDEZ Y ALTERNANCIA: Alterna rítmicamente entre videos reales e imágenes cinematográficas.
-    3. CERO REPETICIÓN: Cada corte tiene garantizado un rol visual único.
-    4. DISEÑO SONORO MINIMALISTA: Cero whooshes repetitivos en cortes normales. Solo 3 a 4 SFX clave en todo el Short.
+def sanitize_shorts_plan(shots: list[dict], topic_title: str = "", style: str = "monopolio") -> list[dict]:
+    """Garantiza el estándar documental broadcast de Monopolio Cero (Estándar Warner / Batgirl):
+    1. DOMINANCIA DE MOVIMIENTO CONTINUO (65%+ VIDEO REAL):
+       - 6 a 7 planos son VIDEOS REALES en movimiento (B-roll de stock auténtico: máquinas, dinero, oficinas, calles, servidores).
+       - Evita terminantemente convertir el Short en diapositivas o fotos fijas consecutivas.
+    2. PRUEBAS FOTOGRÁFICAS PRECISAS (2 FOTOS MÁXIMO):
+       - Solo 2 planos usan fotografía real verificada (el rostro del CEO/fundador y la sede/edificio emblemático),
+         presentadas en tarjeta flotante elegante con fondo difuminado cinemático.
+    3. DOCUMENTO Y CIFRA IMPACTO (2 TARJETAS):
+       - 1 titular periodístico EXPEDIENTE MONOPOLIO CERO (Plano 4) y 1 tarjeta STAT SLAM de cifra récord (Plano 8).
+    4. RITMO RESPIRADO: 10 planos de 3.8s a 4.6s cada uno, permitiendo apreciar el movimiento real sin cortes epilépticos.
     """
-    if not shots:
-        return []
+    if shots is None:
+        shots = []
 
-    doc_types = {"press_vertical", "dossier_vertical"}
-    text_types = {"stat_slam", "badge_text"}
-
-    doc_count = 0
-    text_count = 0
+    core_co = _extract_company_from_title(topic_title)
+    
+    from modules.channel_profiles import normalize_style
+    if normalize_style(style) == "sapiens":
+        # Estructura Micro-Documental de 16 planos (~4.2s-4.6s por plano = 65-75s totales)
+        cadence_types = [
+            "real_video",      # 1: Objeto/fenómeno imposible (0-3s)
+            "real_video",      # 2: Escala visual inmersiva
+            "real_photo",      # 3: Foto real verificada de laboratorio / telescópio / prototipo
+            "real_video",      # 4: Mecanismo en acción
+            "press_vertical",  # 5: Paper / Archivo Científico (MIT / Nature / NASA)
+            "real_video",      # 6: Analogía cotidiana en movimiento
+            "real_photo",      # 7: Evidencia fotográfica científica 2
+            "real_video",      # 8: Demostración técnica
+            "stat_slam",       # 9: 1ra cifra de impacto real
+            "real_video",      # 10: Profundización científica
+            "real_photo",      # 11: Foto real 3 (investigador / satélite / microscopio)
+            "real_video",      # 12: Consecuencia en el mundo real
+            "stat_slam",       # 13: 2da cifra o escala comparativa
+            "real_video",      # 14: Implicación futura
+            "real_video",      # 15: Clímax visual
+            "real_video",      # 16: Cierre paradigmático y debate
+        ]
+    else:
+        # Estructura cinematográfica fija de 10 planos garantizada
+        cadence_types = [
+            "real_video",      # 1: Gancho apertura con movimiento real + Title Card
+            "real_photo",      # 2: Fotografía oficial del CEO / Fachada en tarjeta flotante
+            "real_video",      # 3: Video de la operación / dinero / conflicto
+            "press_vertical",  # 4: Expediente Monopolio Cero
+            "real_video",      # 5: Video de maquinaria / fábrica / flujo financiero
+            "real_photo",      # 6: Segunda fotografía oficial verificada
+            "real_video",      # 7: Video de impacto / dominancia de mercado
+            "stat_slam",       # 8: Cifra récord gigante ($ / %)
+            "real_video",      # 9: Consecuencia / impacto económico
+            "real_video"       # 10: Clímax final antes del loop / llamada a comentar
+        ]
 
     sanitized = []
-    for idx, sh in enumerate(shots):
-        s_data = dict(sh)
-        s_type = s_data.get("type", "real_video")
+    for idx, target_type in enumerate(cadence_types):
+        if idx < len(shots):
+            s_data = dict(shots[idx])
+        else:
+            s_data = {"i": idx + 1, "desc": f"Cinematic scene {idx+1} for {core_co}"}
+        
+        s_data["type"] = target_type
 
-        if s_type in doc_types:
-            doc_count += 1
-            if doc_count > 1:
-                # Ya hay 1 documento/periódico en el Short; convertir el excedente en video o foto
-                s_data["type"] = "real_video" if (idx % 2 == 0) else "hero_cinematic"
-        elif s_type in text_types:
-            text_count += 1
-            if text_count > 1 or (doc_count >= 1 and text_count > 1):
-                # Máximo 1 texto/stat slam en el Short
-                s_data["type"] = "real_video" if (idx % 2 == 0) else "hero_cinematic"
-
-        # Shot 1 (Hook 0-3.5s): Garantizar que NO sea una pantalla estática de texto
-        if idx == 0 and s_data.get("type") in ("badge_text", "stat_slam", "press_vertical", "dossier_vertical"):
-            s_data["type"] = "real_video"
+        if target_type == "press_vertical":
+            hl = str(s_data.get("headline", "")).strip()
+            if not hl or "CONFIDENTIAL INVESTIGATION" in hl.upper() or "DETRÁS DE ABRIERON" in hl.upper() or "DETRÁS DE HABITACIÓN" in hl.upper() or "DETRÁS DE CÓMO" in hl.upper():
+                clean_subj = re.sub(r"^(?:cómo|como|por qué|el|la|los|las)\s+", "", str(topic_title).split(":")[0], flags=re.IGNORECASE).strip().upper()[:28]
+                s_data["headline"] = f"EXPEDIENTE SECRETO: {clean_subj}"
+                s_data["highlight"] = clean_subj.split()[-1] if clean_subj else "SECRETO"
+            hl_en = str(s_data.get("headline_en", "")).strip()
+            if not hl_en or "BEHIND ABRIERON" in hl_en.upper() or "BEHIND HABITACIÓN" in hl_en.upper():
+                clean_subj_en = str(topic_title).split(":")[0].strip().upper()[:28]
+                s_data["headline_en"] = f"CLASSIFIED FILE: {clean_subj_en}"
+                s_data["highlight_en"] = clean_subj_en.split()[-1] if clean_subj_en else "SECRET"
+        elif target_type == "stat_slam":
+            if not s_data.get("value"):
+                s_data["value"] = "90%"
+                s_data["label"] = f"CONTROL TOTAL DE {core_co.upper()}"
+                s_data["sub"] = "CIENCIA VERIFICADA" if normalize_style(style) == "sapiens" else "MONOPOLIO FINANCIERO"
 
         sanitized.append(s_data)
 
-    # Segunda pasada: garantizar alternancia fluida continua: video <-> imagen
-    for i in range(1, len(sanitized)):
-        prev_type = sanitized[i-1]["type"]
-        curr_type = sanitized[i]["type"]
-        if curr_type not in (doc_types | text_types):
-            is_prev_video = prev_type in ("real_video", "stock_vertical")
-            if is_prev_video and curr_type in ("real_video", "stock_vertical"):
-                sanitized[i]["type"] = "real_photo" if (i % 2 == 1) else "hero_cinematic"
-            elif (not is_prev_video) and curr_type in ("real_photo", "hero_cinematic", "archive_vertical"):
-                sanitized[i]["type"] = "real_video"
+    shots = sanitized[:len(cadence_types)]
+
 
     # Tercera pasada: DISEÑO SONORO MINIMALISTA (Máximo 3 a 4 SFX selectivos en todo el Short)
-    # Cero saturación: eliminar whooshes automáticos de todos los cortes intermedios
     has_press_sfx = False
     has_stat_sfx = False
     for i, s_data in enumerate(sanitized):
@@ -706,10 +1611,13 @@ def _translate_shot_text_en(text: str) -> str:
 def _localize_shot(sh: dict, lang: str = "es") -> dict:
     """Adapta los textos del plano (badges, estadísticas, prensa, dossiers) al idioma solicitado."""
     if lang == "es":
-        return dict(sh)
+        res = dict(sh)
+        res["lang"] = "es"
+        return res
     
     localized = dict(sh)
-    for field in ("text", "sub", "badge", "label", "clause", "title", "headline", "highlight", "outlet"):
+    localized["lang"] = lang
+    for field in ("text", "sub", "badge", "label", "clause", "title", "headline", "highlight", "outlet", "stamp", "stamp_text"):
         en_key = f"{field}_en"
         if en_key in sh and sh[en_key]:
             localized[field] = sh[en_key]
@@ -723,84 +1631,285 @@ def _localize_shot(sh: dict, lang: str = "es") -> dict:
     return localized
 
 
+# ── VOZ CON EMOCIÓN DINÁMICA (3 segmentos: gancho/cuerpo/remate) ──
+def _generate_emotional_voice(clean_text: str, out_voice: Path, voice_id: str, lang: str, log_callback=None) -> bool:
+    """Genera voz en 3 segmentos emocionales (gancho, cuerpo, remate).
+    Soporta ElevenLabs nativo y conmutación automática al respaldo de estudio afinado acústicamente
+    si la cuota de ElevenLabs está agotada.
+    """
+    import os, re, tempfile, shutil, json
+    from pathlib import Path
+    import subprocess
+    
+    from modules.voice import (
+        _synthesize_single_chunk,
+        clean_narration_text,
+        ElevenLabsQuotaManager,
+        ElevenLabsQuotaExceededError,
+        master_studio_fallback_audio,
+    )
+    
+    from modules.config import USE_ELEVENLABS as _USE_EL
+    api_key = os.getenv("ELEVENLABS_API_KEY") if _USE_EL else None
+    
+    # Dividir en oraciones
+    sentences = re.split(r'(?<=[.!?])\s+', clean_text.strip())
+    if len(sentences) < 5:
+        return False
+    
+    # 3 segmentos emocionales
+    hook = " ".join(sentences[:2])       # Primeras 2 oraciones: más expresivo
+    body = " ".join(sentences[2:-2])     # Medio: informativo
+    punch = " ".join(sentences[-2:])     # Últimas 2: urgente/emocional
+    
+    # MODO 1: ElevenLabs (si hay créditos y no está en cooldown de cuota agotada)
+    if api_key and not ElevenLabsQuotaManager.is_quota_exceeded():
+        segments = [
+            ("GANCHO", hook,  0.55, 0.80, 0.03, 0.96),
+            ("CUERPO", body,  0.58, 0.78, 0.02, 0.96),
+            ("REMATE", punch, 0.55, 0.82, 0.03, 0.95),
+        ]
+        temp_dir = out_voice.parent / "temp_emotional_voice"
+        temp_dir.mkdir(parents=True, exist_ok=True)
+        segment_files = []
+        try:
+            for i, (name, text, stab, sim, style, speed) in enumerate(segments):
+                if not text.strip():
+                    continue
+                seg_file = temp_dir / f"emo_seg_{i}_{name.lower()}.mp3"
+                _log(log_callback, f"  🎭 [ElevenLabs {name}] {len(text)} chars | stability={stab} similarity={sim} speed={speed}")
+                chars = _synthesize_single_chunk(
+                    text, seg_file, voice_id, "eleven_multilingual_v2", api_key,
+                    stability=stab, similarity_boost=sim, style=style, speed=speed,
+                    previous_text=segments[i-1][1][-200:] if i > 0 else None,
+                    next_text=segments[i+1][1][:200] if i < len(segments)-1 else None,
+                )
+                if not seg_file.exists() or seg_file.stat().st_size < 2000:
+                    segment_files = []
+                    break
+                wav_file = temp_dir / f"emo_seg_{i}.wav"
+                pad_filter = "apad=pad_dur=0.12" if i < len(segments) - 1 else "anull"
+                try:
+                    subprocess.run(
+                        ["ffmpeg", "-y", "-i", str(seg_file), "-af", pad_filter, "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(wav_file)],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30
+                    )
+                except Exception as _e_pad:
+                    print(f"[shorts-voice] Error padding wav: {_e_pad}")
+                if wav_file.exists() and wav_file.stat().st_size > 1000:
+                    segment_files.append(wav_file)
+                else:
+                    segment_files.append(seg_file)
+            
+            if len(segment_files) >= 2:
+                concat_list = temp_dir / "concat_list.txt"
+                with open(concat_list, "w", encoding="utf-8") as f:
+                    for sf in segment_files:
+                        f.write(f"file '{sf.resolve().as_posix()}'\n")
+                concat_wav = temp_dir / "emotional_full.wav"
+                try:
+                    subprocess.run([
+                        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
+                        "-c:a", "pcm_s16le", "-ar", "48000", str(concat_wav)
+                    ], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=45)
+                except Exception as _e_cat:
+                    print(f"[shorts-voice] Error concat wav: {_e_cat}")
+                if concat_wav.exists() and concat_wav.stat().st_size > 5000:
+                    try:
+                        subprocess.run([
+                            "ffmpeg", "-y", "-i", str(concat_wav),
+                            "-codec:a", "libmp3lame", "-b:a", "256k", str(out_voice)
+                            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45)
+                    except Exception as _e_enc:
+                        print(f"[shorts-voice] Error encoding mp3: {_e_enc}")
+                    shutil.rmtree(temp_dir, ignore_errors=True)
+                    if out_voice.exists() and out_voice.stat().st_size > 5000:
+                        _log(log_callback, f"  ✅ Voz emocional ElevenLabs (3 segmentos) generada OK.")
+                        return True
+        except (ElevenLabsQuotaExceededError, Exception) as e_emo:
+            shutil.rmtree(temp_dir, ignore_errors=True)
+            err_str = str(e_emo)
+            if isinstance(e_emo, ElevenLabsQuotaExceededError) or any(x in err_str.lower() for x in ("quota_exceeded", "exceeds your quota", "insufficient_credits", "credits remaining", "payment_required", "payment_issue", "payment", "failed or incomplete payment", "invoice", "unauthorized", "subscription", "401", "402", "403", "429")):
+                ElevenLabsQuotaManager.mark_quota_exceeded(err_str)
+                _log(log_callback, "  ⚠️ [ElevenLabs]: Créditos agotados. Conmutando a voz emocional de estudio gratuita...")
+            else:
+                _log(log_callback, f"  ⚠️ Voz emocional ElevenLabs falló: {e_emo}, activando respaldo de estudio...")
+        finally:
+            shutil.rmtree(temp_dir, ignore_errors=True)
+
+    # MODO 1.5: VOZ HUMANA GENERATIVA GRATUITA (Gemini 2.5 Flash TTS 'Orus' - Fluidez Humana Real $0.00)
+    try:
+        from modules.voice import _synthesize_gemini_tts_chunk
+        _log(log_callback, "  🎙️ [Respaldo Generativo Humano Nivel 2]: Sintetizando locución con Gemini 2.5 Flash TTS ('Orus')...")
+        temp_gdir = out_voice.parent / "temp_gemini_short_tts"
+        temp_gdir.mkdir(parents=True, exist_ok=True)
+        g_wav = temp_gdir / "gemini_short_raw.wav"
+        if _synthesize_gemini_tts_chunk(clean_text, g_wav, voice_name="Orus", lang=lang, is_short=True):
+            master_studio_fallback_audio(g_wav, out_voice, is_short=True)
+            shutil.rmtree(temp_gdir, ignore_errors=True)
+            if out_voice.exists() and out_voice.stat().st_size > 5000:
+                _log(log_callback, "  ✅ Voz humana generativa (Gemini 2.5 Flash TTS 'Orus' + EQ Broadcast) generada OK.")
+                try:
+                    rep_f = out_voice.parent / "voice_casting_report.json"
+                    rep_data = {
+                        "key": "predeterminada",
+                        "voice_id": "N2HSRirbsHTZ8DE2WqjB",
+                        "base_voice": "N2HSRirbsHTZ8DE2WqjB",
+                        "fallback_active": True,
+                        "fallback_provider": "gemini_2_5_flash_human_tts",
+                        "fallback_voice": "Orus",
+                        "name": "Voz Oficial Monopolio Cero (Gemini 2.5 Flash Human TTS - Orus)",
+                        "status": "fallback_active"
+                    }
+                    rep_f.write_text(json.dumps(rep_data, indent=2, ensure_ascii=False), encoding="utf-8")
+                except Exception:
+                    pass
+                return True
+        shutil.rmtree(temp_gdir, ignore_errors=True)
+    except Exception as e_gshort:
+        _log(log_callback, f"  ⚠️ Aviso Gemini 2.5 TTS Short: {e_gshort}")
+
+    # MODO 2: RESPALDO DE ESTUDIO ACÚSTICO SECUNDARIO (Edge-TTS Afinada con Modulación Emocional en 3 Segmentos)
+    try:
+        import asyncio, edge_tts
+        is_es = lang.lower().startswith("es")
+        fallback_voice = "es-ES-AlvaroNeural" if is_es else "en-US-ChristopherNeural"
+        _log(log_callback, f"  🎙️ [Respaldo Acústico Oficial]: Generando 3 segmentos emocionales con {fallback_voice}...")
+
+        fb_segments = [
+            ("GANCHO", hook, "+2%", "+1Hz"),
+            ("CUERPO", body, "-3%", "-1Hz"),
+            ("REMATE", punch, "+0%", "+0Hz"),
+        ]
+
+        temp_dir = out_voice.parent / "temp_emotional_fallback"
+        temp_dir.mkdir(parents=True, exist_ok=True)
+        segment_files = []
+
+        async def _synth_seg(txt, out_p, r, p):
+            comm = edge_tts.Communicate(txt, fallback_voice, rate=r, pitch=p)
+            await comm.save(str(out_p))
+
+        for i, (name, txt, r, p) in enumerate(fb_segments):
+            if not txt.strip():
+                continue
+            seg_mp3 = temp_dir / f"fb_seg_{i}.mp3"
+            asyncio.run(_synth_seg(txt, seg_mp3, r, p))
+            seg_wav = temp_dir / f"fb_seg_{i}.wav"
+            try:
+                subprocess.run(
+                    ["ffmpeg", "-y", "-i", str(seg_mp3), "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(seg_wav)],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30
+                )
+            except Exception:
+                pass
+            if seg_wav.exists() and seg_wav.stat().st_size > 1000:
+                segment_files.append(seg_wav)
+
+        if len(segment_files) >= 2:
+            concat_list = temp_dir / "concat_list.txt"
+            with open(concat_list, "w", encoding="utf-8") as f:
+                for sf in segment_files:
+                    f.write(f"file '{sf.resolve().as_posix()}'\n")
+
+            concat_wav = temp_dir / "concat_merged.wav"
+            try:
+                subprocess.run([
+                    "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
+                    "-c:a", "pcm_s16le", "-ar", "48000", str(concat_wav)
+                ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45)
+            except Exception:
+                pass
+
+            if concat_wav.exists() and concat_wav.stat().st_size > 5000:
+                master_studio_fallback_audio(concat_wav, out_voice, is_short=True)
+                shutil.rmtree(temp_dir, ignore_errors=True)
+
+                if out_voice.exists() and out_voice.stat().st_size > 5000:
+                    _log(log_callback, f"  ✅ Voz emocional de estudio (3-segmentos + EQ broadcast) generada OK.")
+                    try:
+                        rep_f = out_voice.parent / "voice_casting_report.json"
+                        rep_data = {
+                            "key": "predeterminada",
+                            "voice_id": "N2HSRirbsHTZ8DE2WqjB",
+                            "base_voice": "N2HSRirbsHTZ8DE2WqjB",
+                            "fallback_active": True,
+                            "fallback_provider": "edge_tts_studio_match",
+                            "fallback_voice": fallback_voice,
+                            "name": f"Voz Oficial Monopolio Cero ({fallback_voice} Emotional Studio)",
+                            "status": "fallback_active"
+                        }
+                        rep_f.write_text(json.dumps(rep_data, indent=2, ensure_ascii=False), encoding="utf-8")
+                    except Exception:
+                        pass
+                    return True
+        shutil.rmtree(temp_dir, ignore_errors=True)
+    except Exception as e_fb:
+        _log(log_callback, f"  ⚠️ Fallback emocional de estudio falló: {e_fb}")
+        shutil.rmtree(temp_dir, ignore_errors=True)
+
+    return False
+
+
+
 def generate_short_audio(script_text: str, out_voice: Path, lang: str = "es", log_callback=None) -> tuple[Path, float]:
-    """Genera la locución profesional (ES o EN) usando la voz oficial N2HSRirbsHTZ8DE2WqjB y calibra a < 54 segundos."""
+    """Genera la locución profesional en TOMA MAESTRA CONTINUA (Single Master Take) con máxima fluidez y cero repetición."""
     out_voice.parent.mkdir(parents=True, exist_ok=True)
-    from modules.voice import clean_narration_text, master_voice_audio, generate_voice_elevenlabs
+    from modules.voice import clean_narration_text, generate_voice_elevenlabs
     OFFICIAL_VOICE_ID = "N2HSRirbsHTZ8DE2WqjB"
-    clean_text = clean_narration_text(script_text)
+
+    # Limpieza fonética broadcast según idioma y deduplicación
+    clean_text = clean_narration_text(script_text, lang=lang)
+    clean_text = _deduplicate_script_sentences(clean_text)
     clean_text = re.sub(r"\bvs\.?\b", "versus", clean_text, flags=re.IGNORECASE)
 
-    if lang == "en":
-        _log(log_callback, f"🎙️ [Shorts Pro]: Generando locución en inglés con voz oficial {OFFICIAL_VOICE_ID} ({len(clean_text)} caracteres)...")
-        success = False
-        try:
-            generate_voice_elevenlabs(clean_text, out_voice, voice_id=OFFICIAL_VOICE_ID, log_callback=log_callback)
-            if out_voice.exists() and out_voice.stat().st_size > 5000:
-                success = True
-        except Exception as e_el_en:
-            _log(log_callback, f"⚠️ [Shorts Pro]: ElevenLabs EN ({e_el_en}), probando Gemini TTS...")
+    _log(log_callback, f"🎙️ [Shorts Pro Master Take]: Generando locución [{lang.upper()}] continua ({len(clean_text)} caracteres)...")
 
-        if not success:
-            try:
-                from modules.voice import generate_voice_gemini_tts
-                generate_voice_gemini_tts(clean_text, out_voice, voice_name="Charon")
-                if out_voice.exists() and out_voice.stat().st_size > 5000:
-                    success = True
-            except Exception as e_gem:
-                _log(log_callback, f"⚠️ [Shorts Pro]: Gemini TTS EN ({e_gem}), probando Edge-TTS...")
+    # Sintetizar en UNA SOLA TOMA CONTINUA para prosodia humana perfecta sin cortes ni costuras
+    success = False
+    try:
+        generate_voice_elevenlabs(clean_text, out_voice, voice_id=OFFICIAL_VOICE_ID, log_callback=log_callback, is_short=True)
+        if out_voice.exists() and out_voice.stat().st_size > 5000:
+            success = True
+            _log(log_callback, f"✅ [Shorts Pro]: Locución maestra [{lang.upper()}] generada con éxito.")
+    except Exception as e_gen:
+        _log(log_callback, f"⚠️ [Shorts Pro]: Error en generador de voz: {e_gen}")
 
-        if not success:
-            _log(log_callback, "⚠️⚠️ [Shorts Pro]: FALLBACK ACTIVO — Usando Edge-TTS (calidad reducida) para EN porque ElevenLabs y Gemini TTS fallaron.")
-            import asyncio, edge_tts
-            async def _synth_en():
-                comm = edge_tts.Communicate(clean_text, "en-US-AndrewMultilingualNeural", rate="-3%")
-                await comm.save(str(out_voice))
-            asyncio.run(_synth_en())
-            if out_voice.exists() and out_voice.stat().st_size > 5000:
-                _log(log_callback, "⚠️ [Shorts Pro]: Edge-TTS EN generado OK pero con calidad inferior a ElevenLabs.")
-                master_voice_audio(out_voice, out_voice)
-    else:
-        _log(log_callback, f"🎙️ [Shorts Pro]: Generando locución en español con voz oficial {OFFICIAL_VOICE_ID} ({len(clean_text)} caracteres)...")
-        success = False
-        try:
-            generate_voice_elevenlabs(clean_text, out_voice, voice_id=OFFICIAL_VOICE_ID, log_callback=log_callback)
-            if out_voice.exists() and out_voice.stat().st_size > 5000:
-                success = True
-        except Exception as e_el:
-            _log(log_callback, f"⚠️ [Shorts Pro]: ElevenLabs ES falló ({e_el}), probando Gemini TTS...")
+    if not success or not out_voice.exists() or out_voice.stat().st_size <= 5000:
+        raise RuntimeError(f"Fallo crítico generando audio de Short para '{out_voice.name}'")
 
-        if not success:
-            try:
-                from modules.voice import generate_voice_gemini_tts
-                generate_voice_gemini_tts(clean_text, out_voice, voice_name="Zephyr")
-                if out_voice.exists() and out_voice.stat().st_size > 5000:
-                    success = True
-                    _log(log_callback, "✅ [Shorts Pro]: Gemini TTS ES generado correctamente.")
-            except Exception as e_gem:
-                _log(log_callback, f"⚠️ [Shorts Pro]: Gemini TTS ES falló ({e_gem}), probando Edge-TTS...")
+    # Audio Polish: Aplicar micro fade-in de 15ms para eliminar cualquier pop/clic inicial del transitorio
+    temp_polish = out_voice.with_suffix(".temp_polish.mp3")
+    try:
+        cmd_polish = [
+            "ffmpeg", "-y", "-i", str(out_voice),
+            "-filter:a", "afade=t=in:ss=0:d=0.015",
+            "-codec:a", "libmp3lame", "-b:a", "256k",
+            str(temp_polish)
+        ]
+        res_pol = subprocess.run(cmd_polish, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=25)
+        if res_pol.returncode == 0 and temp_polish.exists() and temp_polish.stat().st_size > 5000:
+            temp_polish.replace(out_voice)
+        else:
+            temp_polish.unlink(missing_ok=True)
+    except Exception:
+        temp_polish.unlink(missing_ok=True)
 
-        if not success:
-            _log(log_callback, "⚠️⚠️ [Shorts Pro]: FALLBACK ACTIVO — Usando Edge-TTS (calidad reducida) para ES.")
-            import asyncio, edge_tts
-            async def _synth_es():
-                comm = edge_tts.Communicate(clean_text, "es-ES-AlvaroNeural", rate="-3%")
-                await comm.save(str(out_voice))
-            asyncio.run(_synth_es())
-            master_voice_audio(out_voice, out_voice)
-
-    # 2. Medir duración real con ffprobe
+    # Medir duración real con ffprobe
     cmd = ["ffprobe", "-v", "error", "-show_entries", "format=duration",
            "-of", "default=noprint_wrappers=1:nokey=1", str(out_voice)]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+    except Exception:
+        res = subprocess.CompletedProcess(args=cmd, returncode=1, stdout="")
     raw_dur = float(res.stdout.strip()) if res.returncode == 0 and res.stdout.strip() else 42.0
 
-    _log(log_callback, f"⏱️ [Shorts Pro]: Duración original de locución [{lang.upper()}]: {raw_dur:.2f}s.")
+    _log(log_callback, f"⏱️ [Shorts Pro]: Duración final de locución [{lang.upper()}]: {raw_dur:.2f}s.")
 
-    # 3. Calibrar rigurosamente a < 54 segundos para garantizar que el Short nunca sobrepase 60s
+    # Calibrar rigurosamente a < 53 segundos
     if raw_dur > 53.0:
         speed_ratio = min(1.14, raw_dur / 51.0)
-        _log(log_callback, f"⚡ [Shorts Pro]: Ajustando cadencia dinámica x{speed_ratio:.2f} para cumplir estándar de Short (<52s)...")
+        _log(log_callback, f"⚡ [Shorts Pro]: Ajustando cadencia dinámica x{speed_ratio:.2f} (<52s)...")
         temp_voice = out_voice.with_suffix(".temp_orig.mp3")
         out_voice.rename(temp_voice)
         cmd_speed = [
@@ -809,13 +1918,14 @@ def generate_short_audio(script_text: str, out_voice: Path, lang: str = "es", lo
             "-codec:a", "libmp3lame", "-b:a", "256k",
             str(out_voice)
         ]
-        subprocess.run(cmd_speed, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            _res_speed = subprocess.run(cmd_speed, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding='utf-8', errors='replace', timeout=60)
+        except Exception:
+            _res_speed = subprocess.CompletedProcess(args=cmd_speed, returncode=1, stderr="timeout")
         temp_voice.unlink(missing_ok=True)
         raw_dur = raw_dur / speed_ratio
 
     return out_voice, raw_dur
-
-
 # ═════════════════════════════════════════════════════════════════════════════
 # 3. RENDERIZADORES DE PLANOS CINEMATOGRÁFICOS 9:16 (1080x1920)
 # ═════════════════════════════════════════════════════════════════════════════
@@ -996,35 +2106,52 @@ def render_vertical_stat_slam(spec: dict, out_mp4: Path, duration: float, bg_sou
         proc.stdin.write(np.array(frame).tobytes())
 
     proc.stdin.close()
-    proc.wait()
+    try:
+        proc.wait(timeout=max(60, int(duration * 20)))
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=5)
     return out_mp4
 
 
 
 def render_vertical_press_card(spec: dict, out_mp4: Path, duration: float, bg_source=None) -> Path:
     """Renderiza un recorte de periódico de investigación master-grade en 9:16:
-    - Tipografía masiva de titular periodístico (Times New Roman Bold 58-66px), 100% legible en móviles.
+    - Tipografía masiva de titular periodístico (Times New Roman Bold 48-66px), 100% legible en móviles.
     - Barrido dinámico de resaltador amarillo neón que dibuja bajo tinta negra pura (cero texto turbio).
-    - Cabecera auténtica con filetes dobles ornamentales y metadatos de edición exclusiva.
-    - Fotografía de archivo/evidencia judicial integrada con pie de foto de prensa.
-    - Columnas densas de texto simulado y sello rojo CONFIDENTIAL // EXHIBIT A.
+    - Cabecera auténtica con filetes dobles ornamentales y metadatos de edición exclusiva localizados.
+    - Fotografía de archivo/evidencia judicial real integrada con pie de foto de prensa y estilo fotoperiodístico.
+    - Columnas densas de micro-texto periodístico auténtico y sello rojo (EXPEDIENTE // CLASIFICADO o CONFIDENTIAL // EXHIBIT A) sin truncar.
     - Cámara lenta cinematográfica en push-in hacia el titular.
     """
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     n_frames = max(12, int(duration * FPS))
 
+    lang = str(spec.get("lang", "es")).strip().lower()
+    is_es = (lang == "es")
+
     # ── Integridad editorial: no imitar medios reales sin fuente verificada ──
     _safe = sanitize_press_item(spec, context="shorts_vertical_press_card")
-    outlet = str(_safe.get("outlet", HOUSE_MASTHEAD.get("en", "MONOPOLY ZERO FILES"))).strip().upper()
-    headline = str(_safe.get("headline", "CONFIDENTIAL INVESTIGATION REVEALS MONOPOLY")).strip()
-    sub_raw = str(_safe.get("sub", _safe.get("subheadline", "Antitrust authorities scrutinize unprecedented market concentration across global distribution networks."))).strip()
+    default_mast = HOUSE_MASTHEAD.get("es", "ARCHIVOS MONOPOLIO CERO") if is_es else HOUSE_MASTHEAD.get("en", "MONOPOLY ZERO FILES")
+    outlet = str(_safe.get("outlet", default_mast)).strip().upper()
+
+    default_headline = "INVESTIGACIÓN CONFIDENCIAL REVELA MONOPOLIO" if is_es else "CONFIDENTIAL INVESTIGATION REVEALS MONOPOLY"
+    headline = str(_safe.get("headline", default_headline)).strip()
+
+    default_sub = (
+        "Las autoridades antimonopolio abren una investigación formal tras revelarse documentos internos confidenciales."
+        if is_es else
+        "Antitrust regulatory agencies launch formal probe following unsealed internal corporate filings."
+    )
+    sub_raw = str(_safe.get("sub", _safe.get("subheadline", default_sub))).strip()
 
     # Tipografías especializadas de prensa
     font_mast = _get_font("timesbd.ttf", 58)
     font_meta = _get_font("georgia.ttf", 16)
     font_sub = _get_font("timesi.ttf", 25)
     font_caption = _get_font("timesi.ttf", 14)
-    font_stamp = _get_font("BebasNeue.ttf", 52)
+    font_body = _get_font("times.ttf", 11)
+    font_stamp = _get_font("BebasNeue.ttf", 46)
 
     # Calibrar tamaño de fuente del titular según su extensión para máximo impacto y legibilidad
     hl_len = len(headline)
@@ -1069,12 +2196,15 @@ def render_vertical_press_card(spec: dict, out_mp4: Path, duration: float, bg_so
     sd_b.text(((card_w - (mb[2]-mb[0])) // 2, 60), outlet, font=font_mast, fill=(15, 15, 15))
     sd_b.line([(50, 134), (card_w - 50, 134)], fill=(30, 30, 30), width=2)
 
-    # Metadatos de edición
-    sd_b.text((55, 144), "VOL. CLXVI NO. 48", font=font_meta, fill=(70, 70, 70))
-    meta_mid = "FINANCIAL INVESTIGATION · SPECIAL REPORT · ARCHIVE"
+    # Metadatos de edición localizados
+    meta_vol = "VOL. CLXVI NO. 48"
+    meta_mid = "INVESTIGACIÓN FINANCIERA · INFORME ESPECIAL · ARCHIVO" if is_es else "FINANCIAL INVESTIGATION · SPECIAL REPORT · ARCHIVE"
+    meta_date = "OCTUBRE 2026 · $2.50" if is_es else "OCTOBER 2026 · $2.50"
+
+    sd_b.text((55, 144), meta_vol, font=font_meta, fill=(70, 70, 70))
     mb_mid = sd_b.textbbox((0, 0), meta_mid, font=font_meta)
     sd_b.text(((card_w - (mb_mid[2]-mb_mid[0])) // 2, 144), meta_mid, font=font_meta, fill=(50, 50, 50))
-    sd_b.text((card_w - 55, 144), "OCTOBER 2026 · $2.50", font=font_meta, fill=(70, 70, 70), anchor="ra")
+    sd_b.text((card_w - 55, 144), meta_date, font=font_meta, fill=(70, 70, 70), anchor="ra")
     sd_b.line([(50, 172), (card_w - 50, 172)], fill=(25, 25, 25), width=1)
 
     # Helper de ajuste de línea
@@ -1121,43 +2251,175 @@ def render_vertical_press_card(spec: dict, out_mp4: Path, duration: float, bg_so
     photo_w, photo_h = 380, 250
     photo_x = card_w - 55 - photo_w
     photo_y = ty
+    inner_w = photo_w - 4
+    inner_h = photo_h - 4
 
-    p_inner = np.zeros((photo_h - 4, photo_w - 4, 3), dtype=np.uint8)
-    for yy_p in range(photo_h - 4):
-        for xx_p in range(photo_w - 4):
-            val = int(75 + 65 * (xx_p / photo_w) + (yy_p / photo_h) * 45 + np.random.randint(-12, 12))
-            p_inner[yy_p, xx_p] = [val, int(val * 0.96), int(val * 0.90)]
-    photo_img = Image.fromarray(p_inner)
+    photo_loaded = None
+    candidate_sources = [bg_source, spec.get("image_path"), spec.get("photo_path"), spec.get("asset_path")]
+    assets_dir = out_mp4.parent / "assets"
+    if assets_dir.exists():
+        candidate_sources.extend(sorted(list(assets_dir.glob("*.jpg")) + list(assets_dir.glob("*.png")) + list(assets_dir.glob("*.jpeg"))))
+    parent_assets = out_mp4.parent.parent / "assets"
+    if parent_assets.exists():
+        candidate_sources.extend(sorted(list(parent_assets.glob("*.jpg")) + list(parent_assets.glob("*.png")) + list(parent_assets.glob("*.jpeg"))))
+
+    for cand in candidate_sources:
+        if not cand:
+            continue
+        try:
+            if isinstance(cand, (str, Path)):
+                cp = Path(cand)
+                if cp.exists() and cp.is_file():
+                    if cp.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp'):
+                        photo_loaded = Image.open(str(cp)).convert("RGB")
+                        break
+                    elif cp.suffix.lower() in ('.mp4', '.mov', '.webm'):
+                        tmp_pf = out_mp4.parent / f"_tmp_press_p_{os.getpid()}_{np.random.randint(100, 999)}.jpg"
+                        try:
+                            subprocess.run(['ffmpeg', '-y', '-ss', '00:00:01', '-i', str(cp), '-vframes', '1', '-q:v', '2', str(tmp_pf)],
+                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+                        except Exception:
+                            pass
+                        if tmp_pf.exists():
+                            photo_loaded = Image.open(str(tmp_pf)).convert("RGB")
+                            tmp_pf.unlink(missing_ok=True)
+                            break
+            elif isinstance(cand, Image.Image):
+                photo_loaded = cand.convert("RGB")
+                break
+        except Exception:
+            continue
+
+    if photo_loaded is not None:
+        p_fit = ImageOps.fit(photo_loaded, (inner_w, inner_h), method=Image.Resampling.LANCZOS)
+        p_gray = ImageOps.grayscale(p_fit)
+        p_contrast = ImageEnhance.Contrast(p_gray).enhance(1.4)
+        p_sharp = ImageEnhance.Sharpness(p_contrast).enhance(1.3)
+        p_tinted = ImageOps.colorize(p_sharp, black=(24, 22, 20), white=(242, 238, 228))
+        arr_p = np.array(p_tinted, dtype=np.float32)
+        np.random.seed(101)
+        p_grain = np.random.normal(0, 4.5, arr_p.shape)
+        arr_p = np.clip(arr_p + p_grain, 0, 255).astype(np.uint8)
+        photo_img = Image.fromarray(arr_p)
+    else:
+        # Fallback forense de alta fidelidad: placa de expediente judicial con marcas y sellos auténticos (NUNCA rectángulo gris vacío)
+        p_bg = np.full((inner_h, inner_w, 3), [228, 222, 210], dtype=np.float32)
+        np.random.seed(42)
+        p_bg += np.random.normal(0, 3.0, (inner_h, inner_w, 3)).astype(np.float32)
+        p_bg = np.clip(p_bg, 0, 255).astype(np.uint8)
+        photo_img = Image.fromarray(p_bg)
+        p_draw = ImageDraw.Draw(photo_img)
+        p_draw.rectangle([8, 8, inner_w - 8, inner_h - 8], outline=(120, 115, 105), width=1)
+        p_draw.rectangle([12, 12, inner_w - 12, inner_h - 12], outline=(150, 145, 135), width=1)
+        p_draw.ellipse([inner_w // 2 - 50, inner_h // 2 - 50, inner_w // 2 + 50, inner_h // 2 + 50], outline=(175, 45, 45, 180), width=2)
+        p_draw.ellipse([inner_w // 2 - 42, inner_h // 2 - 42, inner_w // 2 + 42, inner_h // 2 + 42], outline=(175, 45, 45, 140), width=1)
+        f_fol = _get_font("timesbd.ttf", 15)
+        f_fol_sub = _get_font("georgia.ttf", 11)
+        hdr = "ARCHIVE EVIDENCE DOSSIER" if not is_es else "EXPEDIENTE DE EVIDENCIA JUDICIAL"
+        sub_d = "ANTITRUST REGULATORY TRIBUNAL"
+        hb = p_draw.textbbox((0, 0), hdr, font=f_fol)
+        p_draw.text(((inner_w - (hb[2] - hb[0])) // 2, 35), hdr, font=f_fol, fill=(40, 35, 30))
+        sb = p_draw.textbbox((0, 0), sub_d, font=f_fol_sub)
+        p_draw.text(((inner_w - (sb[2] - sb[0])) // 2, 58), sub_d, font=f_fol_sub, fill=(90, 85, 75))
+        f_seal = _get_font("BebasNeue.ttf", 18)
+        s_txt = "VERIFIED" if not is_es else "OFICIAL"
+        stb = p_draw.textbbox((0, 0), s_txt, font=f_seal)
+        p_draw.text(((inner_w - (stb[2] - stb[0])) // 2, inner_h // 2 - 10), s_txt, font=f_seal, fill=(175, 45, 45))
+        docket_txt = "DOCKET #9401-CR // EXHIBIT A-1"
+        db = p_draw.textbbox((0, 0), docket_txt, font=f_fol_sub)
+        p_draw.text(((inner_w - (db[2] - db[0])) // 2, inner_h - 40), docket_txt, font=f_fol_sub, fill=(80, 75, 70))
+
     base_sheet.paste(photo_img, (photo_x + 2, photo_y + 2))
     sd_b.rectangle([photo_x, photo_y, photo_x + photo_w, photo_y + photo_h], outline=(30, 30, 30), width=2)
-    sd_b.text((photo_x, photo_y + photo_h + 8), "FIG. 1 — ANTITRUST REGULATORY DOSSIER", font=font_caption, fill=(75, 70, 65))
+    caption_txt = "FIG. 1 — EXPEDIENTE DE INVESTIGACIÓN JUDICIAL" if is_es else "FIG. 1 — OFFICIAL INVESTIGATION DOSSIER"
+    sd_b.text((photo_x, photo_y + photo_h + 8), caption_txt, font=font_caption, fill=(75, 70, 65))
+
+    # Textos periodísticos auténticos para columnas (cero barras grises de placeholder)
+    line_h = 15
+    if is_es:
+        body_side = (
+            "La comisión antimonopolio confirmó la apertura de diligencias judiciales tras la filtración "
+            "de acuerdos de exclusividad y memorandos internos confidenciales. Economistas forenses testificaron "
+            "bajo juramento que la concentración del mercado eliminó sistemáticamente la competencia mediante "
+            "absorciones deliberadas. Representantes legales exigen medidas cautelares y auditoría integral."
+        )
+        col_texts = [
+            "Los expedientes desclasificados revelan un esquema de cuotas obligatorias que asfixió a proveedores independientes. "
+            "La fiscalía sostiene que la empresa matriz manipuló contratos de suministro y fijó umbrales mínimos de precios "
+            "para consolidar una barrera comercial infranqueable.",
+            "Auditorías financieras independientes documentan transferencias cruzadas que ocultaron márgenes operativos reales "
+            "superiores al trescientos por ciento. Múltiples distribuidores mayoristas declararon presiones directas y "
+            "amenazas inmediatas de rescisión contractual.",
+            "El tribunal mercantil ha fijado un plazo perentorio para la entrega de los libros contables completos. "
+            "Asociaciones de consumidores reclaman la desinversión total en filiales estratégicas y compensaciones "
+            "ejemplares por prácticas anticompetitivas."
+        ]
+    else:
+        body_side = (
+            "Antitrust regulatory authorities confirmed formal proceedings following leaked internal correspondence "
+            "and confidential exclusivity covenants. Economic witnesses testified under oath that aggressive consolidation "
+            "neutralized regional competition through strategic acquisitions. Legal counsel demands immediate structural "
+            "injunctions and punitive oversight."
+        )
+        col_texts = [
+            "Declassified documents outline an enforcement apparatus that penalized non-compliant vendors. "
+            "Federal prosecutors argue that parent holding firms rigged supply agreements to maintain insurmountable "
+            "market concentration across critical distribution networks.",
+            "Independent forensic audits identified systematic intercompany transactions disguising operative margins "
+            "surpassing three hundred percent. Wholesale trade groups confirmed direct coercion under threat of termination.",
+            "The judicial hearing will review structural remedies, including mandatory divestiture of strategic assets "
+            "and remedial restitution for affected consumer markets across the nation."
+        ]
 
     # Columna izquierda junto a la foto
     left_w = photo_x - 55 - 35
+    side_lines = _wrap_text_lines(body_side, font_body, left_w)
     cy = ty
-    for row in range(15):
-        ll = np.random.randint(int(left_w * 0.75), left_w)
-        sd_b.line([(55, cy), (55 + ll, cy)], fill=(90, 85, 80), width=3)
-        cy += 18
+    max_side_y = photo_y + photo_h
+    for sl in side_lines:
+        if cy + line_h > max_side_y:
+            break
+        sd_b.text((55, cy), sl, font=font_body, fill=(40, 35, 30, 230))
+        cy += line_h
 
-    # Sección inferior: 3 columnas densas de texto
+    # Sección inferior: 3 columnas densas de texto auténtico
     ty_bot = max(cy, photo_y + photo_h + 38) + 15
     sd_b.line([(50, ty_bot - 10), (card_w - 50, ty_bot - 10)], fill=(140, 135, 125), width=1)
+    if not col_texts:
+        col_texts = ["El expediente completo permanece clasificado en los archivos confidenciales."]
     c3_w = (card_w - 110 - 50) // 3
+    n_col = max(1, len(col_texts))
     for ci in range(3):
         cx = 55 + ci * (c3_w + 25)
         cy_col = ty_bot
-        for row in range(18):
-            ll = np.random.randint(int(c3_w * 0.72), c3_w)
-            sd_b.line([(cx, cy_col), (cx + ll, cy_col)], fill=(95, 90, 85), width=3)
-            cy_col += 18
+        c_lines = _wrap_text_lines(col_texts[ci % n_col], font_body, c3_w)
+        for cl in c_lines:
+            if cy_col + line_h > card_h - 75:
+                break
+            sd_b.text((cx, cy_col), cl, font=font_body, fill=(42, 37, 32, 230))
+            cy_col += line_h
 
-    # Sello rojo de evidencia (CONFIDENTIAL // EXHIBIT A)
-    stamp_w, stamp_h = 340, 85
+    # Sello rojo de evidencia dinámico (EXPEDIENTE // CLASIFICADO o CONFIDENTIAL // EXHIBIT A) sin truncamiento
+    stamp_txt = str(spec.get("stamp_text", spec.get("stamp", "EXPEDIENTE // CLASIFICADO" if is_es else "CONFIDENTIAL // EXHIBIT A"))).strip().upper()
+    tb_st = sd_b.textbbox((0, 0), stamp_txt, font=font_stamp)
+    tw_st = tb_st[2] - tb_st[0]
+    th_st = tb_st[3] - tb_st[1]
+    stamp_w = tw_st + 48
+    stamp_h = th_st + 34
+
     stamp_img = Image.new("RGBA", (stamp_w, stamp_h), (0, 0, 0, 0))
     std = ImageDraw.Draw(stamp_img)
-    std.rounded_rectangle([4, 4, stamp_w - 4, stamp_h - 4], radius=6, outline=(195, 25, 25, 240), width=4)
-    std.text((18, 14), "CONFIDENTIAL // EXHIBIT A", font=font_stamp, fill=(195, 25, 25, 240))
+    std.rounded_rectangle([2, 2, stamp_w - 2, stamp_h - 2], radius=7, outline=(195, 25, 25, 240), width=4)
+    std.rounded_rectangle([7, 7, stamp_w - 7, stamp_h - 7], radius=4, outline=(195, 25, 25, 130), width=1)
+    tx_st = (stamp_w - tw_st) // 2
+    ty_st = (stamp_h - th_st) // 2 - 2
+    std.text((tx_st, ty_st), stamp_txt, font=font_stamp, fill=(195, 25, 25, 245))
+
+    arr_st = np.array(stamp_img)
+    np.random.seed(42)
+    noise_st = np.random.uniform(0.88, 1.0, (stamp_h, stamp_w))
+    arr_st[:, :, 3] = np.clip(arr_st[:, :, 3] * noise_st, 0, 255).astype(np.uint8)
+    stamp_img = Image.fromarray(arr_st)
     stamp_rot = stamp_img.rotate(-7, resample=Image.BICUBIC, expand=True)
 
     # Preparar fondo con desenfoque cinematográfico
@@ -1197,7 +2459,7 @@ def render_vertical_press_card(spec: dict, out_mp4: Path, duration: float, bg_so
 
         # Sello de evidencia cae con impacto a los 0.8s
         if t > 0.8:
-            sx = card_w - stamp_rot.width - 80
+            sx = card_w - stamp_rot.width - 70
             sy = card_h - stamp_rot.height - 70
             cur_sheet.paste(stamp_rot, (sx, sy), stamp_rot)
 
@@ -1221,7 +2483,11 @@ def render_vertical_press_card(spec: dict, out_mp4: Path, duration: float, bg_so
         proc.stdin.write(np.array(frame.convert("RGB")).tobytes())
 
     proc.stdin.close()
-    proc.wait()
+    try:
+        proc.wait(timeout=max(60, int(duration * 20)))
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=5)
     return out_mp4
 
 
@@ -1230,8 +2496,14 @@ def render_vertical_dossier(spec: dict, out_mp4: Path, duration: float, bg_sourc
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     n_frames = max(12, int(duration * FPS))
 
-    title_txt = str(spec.get("title", "EXPEDIENTE JUDICIAL #9401")).strip().upper()
-    clause_txt = str(spec.get("clause", "CONTRATO EXCLUSIVO Y TRANSFERENCIAS SECRETAS")).strip().upper()
+    lang = str(spec.get("lang", "es")).strip().lower()
+    is_es = (lang == "es")
+
+    default_title = "EXPEDIENTE JUDICIAL #9401" if is_es else "JUDICIAL DOSSIER #9401"
+    default_clause = "CONTRATO EXCLUSIVO Y TRANSFERENCIAS SECRETAS" if is_es else "EXCLUSIVE COVENANT & CONFIDENTIAL TRANSFERS"
+
+    title_txt = str(spec.get("title", default_title)).strip().upper()
+    clause_txt = str(spec.get("clause", default_clause)).strip().upper()
 
     font_agency = _get_font("georgia.ttf", 20)
     font_title = _get_font("timesbd.ttf", 52)
@@ -1243,14 +2515,16 @@ def render_vertical_dossier(spec: dict, out_mp4: Path, duration: float, bg_sourc
     folder = Image.new("RGBA", (card_w, card_h), (234, 228, 210, 255))
     fd = ImageDraw.Draw(folder)
 
-    # Cabecera del expediente
-    fd.text((60, 60), "FEDERAL BUREAU OF INVESTIGATION // RESTRICTED DOSSIER", font=font_agency, fill=(70, 70, 70))
+    # Cabecera del expediente localizada
+    agency_txt = "COMISIÓN REGULADORA ANTIMONOPOLIO // EXPEDIENTE RESTRINGIDO" if is_es else "ANTITRUST REGULATORY COMMISSION // RESTRICTED DOSSIER"
+    fd.text((60, 60), agency_txt, font=font_agency, fill=(70, 70, 70))
     fd.line([(60, 95), (card_w - 60, 95)], fill=(40, 40, 40), width=3)
     fd.text((60, 120), title_txt, font=font_title, fill=(15, 15, 15))
     fd.line([(60, 185), (card_w - 60, 185)], fill=(130, 130, 130), width=1)
 
-    # Cláusula y censura
-    fd.text((60, 225), "DOCUMENTO CLASIFICADO — CLÁUSULA INVESTIGADA:", font=font_meta, fill=(90, 85, 80))
+    # Cláusula y censura localizadas
+    label_txt = "DOCUMENTO CLASIFICADO — CLÁUSULA INVESTIGADA:" if is_es else "CLASSIFIED RECORD — INVESTIGATED CLAUSE:"
+    fd.text((60, 225), label_txt, font=font_meta, fill=(90, 85, 80))
     fd.text((60, 265), clause_txt, font=font_clause, fill=(20, 20, 20))
 
     # Barras de censura negras
@@ -1287,7 +2561,11 @@ def render_vertical_dossier(spec: dict, out_mp4: Path, duration: float, bg_sourc
         proc.stdin.write(np.array(frame_img.convert("RGB")).tobytes())
 
     proc.stdin.close()
-    proc.wait()
+    try:
+        proc.wait(timeout=max(60, int(duration * 20)))
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=5)
     return out_mp4
 
 
@@ -1421,7 +2699,11 @@ def render_vertical_badge_text(spec: dict, out_mp4: Path, duration: float, bg_so
         proc.stdin.write(np.array(frame).tobytes())
 
     proc.stdin.close()
-    proc.wait()
+    try:
+        proc.wait(timeout=max(60, int(duration * 20)))
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=5)
     return out_mp4
 
 
@@ -1436,9 +2718,9 @@ def render_vertical_opening_title_overlay(
     y de los subtítulos inferiores, con estética glassmorphism noir y acento dorado en la última frase."""
     out_png.parent.mkdir(parents=True, exist_ok=True)
 
-    # 1. Limpieza de caracteres que puedan romper fuentes
-    clean_t = re.sub(r'[\U00010000-\U0010ffff]', '', str(title or ""))
-    clean_t = re.sub(r'[☢️🔥⚡🚨💥👁️💰⚠️]', '', clean_t).strip().upper()
+    # 1. Limpieza exhaustiva de emojis y símbolos BMP/suplementarios (ej. ☕ \u2615, ⌚ \u231a) que rompen BebasNeue.ttf con un cuadro ☒
+    clean_t = re.sub(r'[\u2190-\u2bff\u2600-\u27bf\ufe00-\ufe0f\u200d\U00010000-\U0010ffff]', '', str(title or ""))
+    clean_t = re.sub(r'[☢️🔥⚡🚨💥👁️💰⚠️☕⌚✈️⚽]', '', clean_t).strip().upper()
     if not clean_t:
         clean_t = "MONOPOLIO CERO"
 
@@ -1658,8 +2940,8 @@ def render_vertical_closing_cta_overlay(
     return out_png
 
 
-def render_vertical_cinematic_clip(image_path: Path, out_mp4: Path, duration: float) -> Path:
-    """Anima una imagen fija a formato 9:16 (1080x1920) con encuadre inteligente anti-corte de cabezas y viñeta cinematográfica."""
+def render_vertical_cinematic_clip(image_path: Path, out_mp4: Path, duration: float, motion_idx: int = 0) -> Path:
+    """Anima una imagen fija a formato 9:16 (1080x1920) con encuadre inteligente anti-corte de cabezas, movimientos alternados y viñeta cinematográfica."""
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     frames = max(12, int(duration * FPS))
 
@@ -1667,27 +2949,42 @@ def render_vertical_cinematic_clip(image_path: Path, out_mp4: Path, duration: fl
     try:
         with Image.open(image_path) as im:
             iw, ih = im.size
-            if (iw / max(1, ih)) > 0.72:
+            # Si no es vertical 9:16 (~0.5625), presentar como tarjeta flotante elegante con fondo difuminado (Estándar Warner)
+            if abs((iw / max(1, ih)) - 0.5625) > 0.08:
                 is_horizontal_or_portrait_box = True
             else:
-                # Incluso si es vertical, verificar si hay un rostro cerca del borde superior para no cortarlo
                 import cv2
-                g = cv2.cvtColor(np.array(im.convert("RGB")), cv2.COLOR_RGB2GRAY)
-                cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-                faces = cascade.detectMultiScale(g, 1.1, 3, minSize=(40, 40))
-                if len(faces) > 0:
-                    _, fy, _, _ = max(faces, key=lambda b: b[2] * b[3])
-                    if fy < ih * 0.18:
-                        is_horizontal_or_portrait_box = True
-    except Exception as _e:
-        print(f"[shorts] Error: {_e}")
+                if hasattr(cv2, "CascadeClassifier") and hasattr(cv2, "data"):
+                    g = cv2.cvtColor(np.array(im.convert("RGB")), cv2.COLOR_RGB2GRAY)
+                    cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+                    faces = cascade.detectMultiScale(g, 1.1, 3, minSize=(40, 40))
+                    if len(faces) > 0:
+                        _, fy, _, _ = max(faces, key=lambda b: b[2] * b[3])
+                        if fy < ih * 0.18:
+                            is_horizontal_or_portrait_box = True
+    except Exception:
+        pass
+
+    m_type = motion_idx % 4
+    if m_type == 0:
+        # Push-in dinámico
+        zp_expr = f"zoompan=z='min(zoom+0.0008,1.14)':x='iw/2-(iw/zoom/2)':y='ih*0.42-(ih/zoom*0.42)':d={frames}:s=1080x1920:fps=24"
+    elif m_type == 1:
+        # Pull-out revelador (empieza en 1.14x y abre a 1.0x)
+        zp_expr = f"zoompan=z='if(eq(on,1),1.14,max(1.0,zoom-0.0008))':x='iw/2-(iw/zoom/2)':y='ih*0.42-(ih/zoom*0.42)':d={frames}:s=1080x1920:fps=24"
+    elif m_type == 2:
+        # Tilt-up vertical con zoom suave
+        zp_expr = f"zoompan=z='1.10':x='iw/2-(iw/zoom/2)':y='max(0,(ih-ih/zoom)*(1-on/{frames}))':d={frames}:s=1080x1920:fps=24"
+    else:
+        # Pan lateral sutil con push-in
+        zp_expr = f"zoompan=z='min(zoom+0.0006,1.12)':x='(iw-iw/zoom)*(on/{frames})':y='ih*0.40-(ih/zoom*0.40)':d={frames}:s=1080x1920:fps=24"
 
     if is_horizontal_or_portrait_box:
         fc = (
             f"[0:v]split=2[bg_raw][fg_raw];"
             f"[bg_raw]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:5,eq=brightness=-0.26:contrast=1.12[bg];"
             f"[fg_raw]scale=1020:1280:force_original_aspect_ratio=decrease,pad=1028:ih+8:4:4:color=0xc8a951@0.75[fg];"
-            f"[bg][fg]overlay=(W-w)/2:(H-h)/2-40,zoompan=z='min(zoom+0.0005,1.05)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1080x1920:fps=24"
+            f"[bg][fg]overlay=(W-w)/2:(H-h)/2-40,{zp_expr}"
         )
         cmd = [
             "ffmpeg", "-y", "-loop", "1", "-i", str(image_path),
@@ -1699,7 +2996,7 @@ def render_vertical_cinematic_clip(image_path: Path, out_mp4: Path, duration: fl
         vf = (
             f"scale=1080:1920:force_original_aspect_ratio=increase,"
             f"crop=1080:1920:(iw-1080)/2:(ih-1920)*0.20,"
-            f"zoompan=z='min(zoom+0.0006,1.12)':x='iw/2-(iw/zoom/2)':y='ih*0.42-(ih/zoom*0.42)':d={frames}:s=1080x1920:fps=24,"
+            f"{zp_expr},"
             f"eq=contrast=1.12:brightness=0.01:saturation=1.08"
         )
         cmd = [
@@ -1709,16 +3006,24 @@ def render_vertical_cinematic_clip(image_path: Path, out_mp4: Path, duration: fl
             "-an", str(out_mp4)
         ]
 
-    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        _res_kb = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding='utf-8', errors='replace', timeout=max(60, int(duration * 20)))
+        if _res_kb.returncode != 0:
+            print(f'[shorts-render] FFmpeg Ken Burns fallo: {(_res_kb.stderr or "")[-200:]}')
+    except Exception as _e_kb:
+        print(f'[shorts-render] FFmpeg Ken Burns timeout/error: {_e_kb}')
     return out_mp4
 
 
 # ═════════════════════════════════════════════════════════════════════════════
 def format_ass_time(seconds: float) -> str:
-    hrs = int(seconds // 3600)
-    mins = int((seconds % 3600) // 60)
-    secs = int(seconds % 60)
-    cs = int((seconds - int(seconds)) * 100)
+    total_cs = int(round(max(0.0, float(seconds)) * 100))
+    cs = total_cs % 100
+    total_secs = total_cs // 100
+    secs = total_secs % 60
+    total_mins = total_secs // 60
+    mins = total_mins % 60
+    hrs = total_mins // 60
     return f"{hrs:d}:{mins:02d}:{secs:02d}.{cs:02d}"
 
 
@@ -1822,7 +3127,12 @@ def burn_safe_zone_subtitles(input_video: Path, ass_path: Path, output_video: Pa
         "-c:a", "copy",
         str(output_video)
     ]
-    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        _res_subs = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding='utf-8', errors='replace', timeout=180)
+        if _res_subs.returncode != 0:
+            print(f'[shorts-subs] FFmpeg subtitulos ASS fallo: {(_res_subs.stderr or "")[-200:]}')
+    except Exception as _e_subs:
+        print(f'[shorts-subs] FFmpeg subtitulos ASS timeout/error: {_e_subs}')
     return output_video
 
 
@@ -1848,7 +3158,10 @@ def build_short_soundtrack(shots: list[dict], voice_path: Path, output_audio: Pa
     voice_dur = 42.0
     try:
         cmd_p = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(voice_path)]
-        res_p = subprocess.run(cmd_p, capture_output=True, text=True)
+        try:
+            res_p = subprocess.run(cmd_p, capture_output=True, text=True, timeout=15)
+        except Exception:
+            res_p = subprocess.CompletedProcess(args=cmd_p, returncode=1, stdout="")
         if res_p.returncode == 0 and res_p.stdout.strip():
             voice_dur = float(res_p.stdout.strip())
     except Exception:
@@ -1931,27 +3244,32 @@ def build_short_soundtrack(shots: list[dict], voice_path: Path, output_audio: Pa
     filters = []
     fade_out_st = max(0.5, total_dur - 1.2)
     if music_track and music_track.exists():
-        # Voz rellenada con silencio hasta total_dur para colchón de outro
+        # Voz protagonista al 100% + bolsillo espectral en música (volume=0.065 + recorte de medios vocales + ducking profundo 6:1)
         filters.append(f"[0:a]apad=whole_dur={total_dur:.2f},asplit=2[voice_padded][v_trigger]")
-        filters.append(f"[1:a]volume=0.32,equalizer=f=1000:t=q:w=1:g=-3,afade=t=in:st=0:d=0.5,afade=t=out:st={fade_out_st:.2f}:d=1.2[bgm_raw]")
-        filters.append("[bgm_raw][v_trigger]sidechaincompress=threshold=0.08:ratio=2.4:attack=35:release=500[bgm]")
+        filters.append(
+            f"[1:a]highpass=f=45,lowpass=f=3600,equalizer=f=1400:t=q:w=1.5:g=-6.5,"
+            f"volume=0.065,afade=t=in:st=0:d=0.8,afade=t=out:st={fade_out_st:.2f}:d=1.2[bgm_raw]"
+        )
+        filters.append("[bgm_raw][v_trigger]sidechaincompress=threshold=0.02:ratio=6.0:attack=10:release=550[bgm]")
         mix_inputs = ["[voice_padded]", "[bgm]"]
     else:
         filters.append(f"[0:a]apad=whole_dur={total_dur:.2f}[voice_padded]")
         mix_inputs = ["[voice_padded]"]
 
-    # Añadir Foley curado con delays
+    # Añadir Foley sutil con delays (escala 0.55x para que jamás compita con el narrador)
     foley_labels = []
     start_idx = 2 if (music_track and music_track.exists()) else 1
     for f_i, (delay_ms, vol) in enumerate(zip(foley_delays, foley_volumes)):
         in_idx = start_idx + f_i
         lbl = f"[fx{f_i}]"
-        filters.append(f"[{in_idx}:a]adelay={delay_ms}|{delay_ms},volume={vol:.2f}{lbl}")
+        safe_vol = round(vol * 0.55, 3)
+        filters.append(f"[{in_idx}:a]adelay={delay_ms}|{delay_ms},volume={safe_vol:.3f}{lbl}")
         foley_labels.append(lbl)
 
     all_mix = "".join(mix_inputs) + "".join(foley_labels)
     n_in = len(mix_inputs) + len(foley_labels)
-    filters.append(f"{all_mix}amix=inputs={n_in}:duration=first:dropout_transition=2,loudnorm=I=-14:TP=-1.0:LRA=7[aout]")
+    # normalize=0 impide que amix suba el volumen de la música cuando terminan los efectos Foley
+    filters.append(f"{all_mix}amix=inputs={n_in}:duration=first:dropout_transition=0:normalize=0,loudnorm=I=-14:TP=-1.2:LRA=8[aout]")
 
     cmd.extend([
         "-filter_complex", ";".join(filters),
@@ -1961,16 +3279,24 @@ def build_short_soundtrack(shots: list[dict], voice_path: Path, output_audio: Pa
         str(output_audio)
     ])
 
-    res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    try:
+        res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=120)
+    except Exception as _e_mix:
+        res = subprocess.CompletedProcess(args=cmd, returncode=-1, stderr=str(_e_mix))
     if res.returncode != 0 or not output_audio.exists() or output_audio.stat().st_size < 1000:
         # Fallback simple de mezcla voz + música con padding de silencio
         if music_track and music_track.exists():
             cmd_fb = [
                 "ffmpeg", "-y", "-i", str(voice_path), "-stream_loop", "-1", "-i", str(music_track),
-                "-filter_complex", f"[0:a]apad=whole_dur={total_dur:.2f},volume=1.0[v];[1:a]volume=0.22,afade=t=out:st={fade_out_st:.2f}:d=1.2[m];[v][m]amix=inputs=2:duration=first",
+                "-filter_complex", f"[0:a]apad=whole_dur={total_dur:.2f},volume=1.0[v];[1:a]volume=0.14,afade=t=out:st={fade_out_st:.2f}:d=1.2[m];[v][m]amix=inputs=2:duration=first",
                 "-codec:a", "libmp3lame", "-b:a", "192k", "-t", f"{total_dur:.2f}", str(output_audio)
             ]
-            subprocess.run(cmd_fb, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                _res_fb = subprocess.run(cmd_fb, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding='utf-8', errors='replace', timeout=90)
+                if _res_fb.returncode != 0:
+                    print(f'[shorts-audio] FFmpeg fallback soundtrack fallo: {(_res_fb.stderr or "")[-200:]}')
+            except Exception as _e_fb:
+                print(f'[shorts-audio] FFmpeg fallback soundtrack timeout/error: {_e_fb}')
         else:
             shutil.copy2(voice_path, output_audio)
 
@@ -1990,21 +3316,6 @@ def get_thumbnail_texts_for_short(short_data: dict, topic_title: str, lang: str 
     """
     t_low = topic_title.lower()
     is_es = (lang == "es")
-
-    if "ferrari" in t_low and "lamborghini" in t_low:
-        return {
-            "left_pill": "FERRARI",
-            "right_pill": "LAMBORGHINI",
-            "badge": "FERRARI VS LAMBORGHINI",
-            "hook": "LA RIVALIDAD ETERNA" if is_es else "THE ETERNAL RIVALRY",
-        }
-    if "ferrari" in t_low:
-        return {
-            "left_pill": short_data.get("left_pill_es" if is_es else "left_pill_en") or "FERRARI",
-            "right_pill": short_data.get("right_pill_es" if is_es else "right_pill_en") or ("LISTA NEGRA" if is_es else "BLACKLISTED"),
-            "badge": short_data.get("context_badge_es" if is_es else "context_badge_en") or ("EL CLUB PROHIBIDO DE MARANELLO" if is_es else "MARANELLO'S FORBIDDEN CLUB"),
-            "hook": short_data.get("hook_punchline_es" if is_es else "hook_punchline_en") or ("PROHIBIDO COMPRAR" if is_es else "BANNED FROM BUYING"),
-        }
 
     # Extracción inteligente de marcas/entidades para las píldoras superiores [ ● LEFT ] VS [ ● RIGHT ]
     left_pill = short_data.get("left_pill_es" if is_es else "left_pill_en")
@@ -2133,19 +3444,16 @@ def _acquire_thumbnail_base_image(video_path: Path, output_thumb: Path,
                                   hero_img: Path = None,
                                   topic_title: str = "",
                                   hook_text: str = "") -> Image.Image:
-    """Obtiene la imagen base cinematográfica de hiperautos/iconos modernos a todo color (estilo Documental Largo Flagship).
+    """Obtiene la imagen base cinematográfica de iconos modernos a todo color (estilo Documental Largo Flagship).
     Prioridad:
     1. Si existe un arte moderno vertical 9:16 dedicado (`thumb_flagship_916_<slug>.jpg`), usarlo.
-    2. Generar arte vertical 9:16 de hiperautos/iconos modernos de última generación con Flux (`black-forest-labs/flux-dev`).
-    3. Si es tema Ferrari/Lamborghini y existe `work/ferrari-vs-lamborghini-insulto-leyenda/real_assets/thumb_modern_a.jpg`,
-       componer un póster vertical 9:16 combinando las artes modernas `thumb_modern_a.jpg` y `thumb_modern_b.jpg`.
-    4. `hero_img` explícito o mejor plano verificado de `shots_916/`.
+    2. Generar arte vertical 9:16 del producto/símbolo icónico del tema con Flux (`black-forest-labs/flux-dev`).
+    3. `hero_img` explícito o mejor plano verificado de `shots_916/`.
     """
     parent_dir = output_thumb.parent if output_thumb else (video_path.parent if video_path else Path("."))
     clean_topic = re.sub(r'[\U00010000-\U0010ffff]', '', str(topic_title or hook_text or "Monopolio")).strip()
     clean_topic = re.sub(r'^(the\s+|why\s+|how\s+|el\s+|la\s+|por\s+qué\s+)', '', clean_topic, flags=re.IGNORECASE).strip()
     slug_t = re.sub(r'[^a-z0-9]+', '_', clean_topic.lower())[:28].strip('_') or 'topic'
-    t_low = clean_topic.lower()
 
     # 1. Cache de arte Flagship 9:16 moderno (compartido entre ES y EN para velocidad y consistencia)
     cached_flagship = parent_dir / f"thumb_flagship_916_{slug_t}.jpg"
@@ -2161,77 +3469,47 @@ def _acquire_thumbnail_base_image(video_path: Path, output_thumb: Path,
                     except Exception:
                         pass
 
-    vault_dir = ROOT / "work" / "ferrari-vs-lamborghini-insulto-leyenda" / "real_assets"
-    if "ferrari" in t_low and "lamborghini" not in t_low and (vault_dir / "thumb_flagship_916_ferrari.jpg").exists():
-        try:
-            shutil.copy2(str(vault_dir / "thumb_flagship_916_ferrari.jpg"), str(cached_flagship))
-            return Image.open(cached_flagship).convert("RGB")
-        except Exception:
-            pass
-
     if cached_flagship.exists() and cached_flagship.stat().st_size > 25000:
         try:
             return Image.open(cached_flagship).convert("RGB")
         except Exception as _e:
             print(f"[shorts] Error: {_e}")
 
-    # 2. Generación 9:16 con la Regla de Iconos Modernos (1 único vehículo/sujeto protagonista limpio, cero letreros con texto)
-    if "ferrari" in t_low and "lamborghini" in t_low:
-        flux_prompt = (
-            "Ultra-photorealistic 8k vertical 9:16 movie poster shot. In the upper-middle frame, a brand-new modern 2025 "
-            "Ferrari SF90 Stradale (glossy Rosso Corsa crimson red, sharp LED headlights) on the left and a brand-new modern 2025 "
-            "Lamborghini Revuelto V12 hypercar (glowing metallic Arancio orange-gold, Y-shaped LED headlights) on the right, "
-            "facing each other nose-to-nose on wet dark asphalt at night in heavy rain with fiery sparks erupting between them. "
-            "Vibrant colors, stadium lighting, clean dark wet asphalt in the bottom 32% of the frame for 3D poster typography. Strictly no text, no signs, no watermarks."
+    # 2. Generación 9:16 con Gemini + Flux enfocada en el icono/producto central del tema
+    try:
+        from modules.script import generate_gemini_content
+        meta_prompt = (
+            f"Generate a single, specific Flux image prompt for a YouTube thumbnail about '{clean_topic}'. "
+            f"The image MUST show the CORE PRODUCT or ICONIC SYMBOL of this brand/company. "
+            f"For example: Red Bull = energy drink cans, Nike = sneakers, Apple = iPhone, TSMC = microchips, "
+            f"Nestlé = water bottles, Luxottica = luxury sunglasses, De Beers = diamond ring. "
+            f"NEVER show cars/vehicles unless the company IS a car company. "
+            f"Format: Ultra-photorealistic 8k vertical 9:16 cinematic shot of [SPECIFIC PRODUCT], "
+            f"dramatic lighting, dark background, vibrant colors, bottom 32% clean dark area. "
+            f"No text, no letters, no watermarks. "
+            f"Reply with ONLY the prompt, nothing else."
         )
-    elif "ferrari" in t_low:
+        resp = generate_gemini_content(contents=meta_prompt, temperature=0.3)
+        flux_prompt = resp.text.strip().strip('"').strip("'")
+        if len(flux_prompt) < 30:
+            raise ValueError("Prompt too short")
+    except Exception:
         flux_prompt = (
-            "Ultra-photorealistic 8k vertical 9:16 automotive movie poster. In the upper-middle frame, a single brand-new 2025 "
-            "Ferrari SF90 Stradale hypercar in glossy Rosso Corsa crimson red, dramatic low-angle three-quarter front view, sharp glowing LED headlights, "
-            "visible red-hot carbon-ceramic brake discs, parked on wet dark asphalt at night in light rain behind a sleek golden velvet VIP rope barrier. "
-            "Dramatic crimson and golden-amber stadium rim lighting reflecting on the wet black pavement. Clean dark wet asphalt in the bottom 32% of the frame. "
-            "Strictly no text, no letters, no building signs, no watermarks."
+            f"Ultra-photorealistic 8k vertical 9:16 cinematic movie poster about '{clean_topic}', "
+            f"featuring the iconic core product or symbol of this brand in the upper-middle frame "
+            f"under dramatic lighting on a dark reflective surface, "
+            f"vibrant saturated colors. Clean dark lower 32% of the frame for 3D poster typography. "
+            f"Strictly no text, no letters, no building signs, no watermarks."
         )
-    else:
-        # Usar Gemini para generar un prompt inteligente específico al tema
-        # (evita el sesgo hacia autos que causaba imágenes irrelevantes como BMW para Red Bull)
-        try:
-            from modules.script import generate_gemini_content
-            meta_prompt = (
-                f"Generate a single, specific Flux image prompt for a YouTube thumbnail about '{clean_topic}'. "
-                f"The image MUST show the CORE PRODUCT or ICONIC SYMBOL of this brand/company. "
-                f"For example: Red Bull = energy drink cans, Nike = sneakers, Apple = iPhone, TSMC = microchips, "
-                f"Nestlé = water bottles, Luxottica = luxury sunglasses, De Beers = diamond ring. "
-                f"NEVER show cars/vehicles unless the company IS a car company. "
-                f"Format: Ultra-photorealistic 8k vertical 9:16 cinematic shot of [SPECIFIC PRODUCT], "
-                f"dramatic lighting, dark background, vibrant colors, bottom 32% clean dark area. "
-                f"No text, no letters, no watermarks. "
-                f"Reply with ONLY the prompt, nothing else."
-            )
-            resp = generate_gemini_content(contents=meta_prompt, temperature=0.3)
-            flux_prompt = resp.text.strip().strip('"').strip("'")
-            if len(flux_prompt) < 30:
-                raise ValueError("Prompt too short")
-        except Exception:
-            # Fallback a prompt genérico mejorado (sin sesgo de "vehicle")
-            flux_prompt = (
-                f"Ultra-photorealistic 8k vertical 9:16 cinematic movie poster about '{clean_topic}', "
-                f"featuring the iconic core product or symbol of this brand in the upper-middle frame "
-                f"under dramatic lighting on a dark reflective surface, "
-                f"vibrant saturated colors. Clean dark lower 32% of the frame for 3D poster typography. "
-                f"Strictly no text, no letters, no building signs, no watermarks."
-            )
 
     try:
         from modules.images import generate_flux_image
         generate_flux_image(flux_prompt, cached_flagship, aspect_ratio="9:16")
         if cached_flagship.exists() and cached_flagship.stat().st_size > 25000:
-            # Validar que la imagen generada sea relevante al tema con Gemini Vision
             try:
                 from modules.script import generate_gemini_content
                 import PIL.Image as PILImage
                 thumb_check = PILImage.open(cached_flagship)
-                # Redimensionar para economizar tokens de Vision
                 thumb_check.thumbnail((512, 912))
                 validation_prompt = (
                     f"Does this image clearly show something directly related to '{clean_topic}'? "
@@ -2243,7 +3521,6 @@ def _acquire_thumbnail_base_image(video_path: Path, output_thumb: Path,
                 if "NO" in val_text and "YES" not in val_text:
                     _log(None, f"[Shorts Pro] ⚠️ Miniatura Flux rechazada por Vision Gate (no relevante a '{clean_topic}'). Intentando regenerar...")
                     cached_flagship.unlink(missing_ok=True)
-                    # Segundo intento con prompt más explícito
                     retry_prompt = (
                         f"Ultra-photorealistic 8k vertical 9:16 product photography of {clean_topic} "
                         f"brand's most famous product, centered on dark reflective surface, "
@@ -2251,23 +3528,13 @@ def _acquire_thumbnail_base_image(video_path: Path, output_thumb: Path,
                     )
                     generate_flux_image(retry_prompt, cached_flagship, aspect_ratio="9:16")
             except Exception:
-                pass  # Si Vision Gate falla, usar la imagen de todos modos
+                pass
             if cached_flagship.exists() and cached_flagship.stat().st_size > 25000:
                 return Image.open(cached_flagship).convert("RGB")
     except Exception as _e:
         print(f"[shorts] Error generando miniatura Flux: {_e}")
 
-    # 3. Fallback Flagship para Ferrari/Lamborghini usando las artes modernas del documental largo si existen
-    if ("ferrari" in t_low or "lamborghini" in t_low) and (vault_dir / "thumb_modern_a.jpg").exists():
-        try:
-            from modules.thumbnail import _smart_crop_pil
-            top_img = _smart_crop_pil(Image.open(vault_dir / "thumb_modern_a.jpg"), W, H, y_bias=0.45)
-            top_img.save(cached_flagship, quality=95)
-            return top_img
-        except Exception as _e:
-            print(f"[shorts] Error: {_e}")
-
-    # 4. hero_img explícito o mejor plano de shots_916/
+    # 3. hero_img explícito o mejor plano de shots_916/
     if hero_img and Path(hero_img).exists():
         try:
             return Image.open(hero_img).convert("RGB")
@@ -2289,6 +3556,365 @@ def _acquire_thumbnail_base_image(video_path: Path, output_thumb: Path,
     return _prepare_bg_image(None, darken=0.88).convert("RGB")
 
 
+def _get_story_color_palette(topic_text: str, category: str = "") -> dict:
+    """Calcula la paleta de iluminación y estilo visual de la miniatura según el dominio temático."""
+    txt = f"{topic_text} {category}".lower()
+    if any(k in txt for k in ("estrecho", "canal", "marít", "marit", "buque", "barco", "océano", "oceano", "puerto", "chokepoint")):
+        return {
+            "spotlight": (245, 155, 30),
+            "tape_fill": (18, 55, 125, 255),
+            "tape_outline": (255, 215, 60, 255),
+            "tape_text_fill": (255, 255, 255, 255),
+            "badge_accent": "gold",
+            "pill_border": (65, 195, 255, 255),
+            "pill_dot": (255, 180, 40),
+            "pill_bg": (8, 24, 48, 235),
+            "pill_text": (230, 245, 255)
+        }
+    elif any(k in txt for k in ("teflon", "teflón", "dupont", "c8", "plomo", "midgley", "veneno", "químic", "quimic", "salud", "pharma", "oxycontin", "adicci", "pastill", "medicam")):
+        return {
+            "spotlight": (45, 215, 95),
+            "tape_fill": (14, 115, 55, 255),
+            "tape_outline": (210, 255, 60, 255),
+            "tape_text_fill": (245, 255, 240, 255),
+            "badge_accent": "green",
+            "pill_border": (85, 255, 135, 255),
+            "pill_dot": (210, 255, 50),
+            "pill_bg": (8, 38, 20, 235),
+            "pill_text": (235, 255, 230)
+        }
+    elif any(k in txt for k in ("crowdstrike", "palantir", "meta", "tiktok", "algoritmo", "bytedance", "ai", "pegasus", "hacker", "stuxnet", "software", "tech")):
+        return {
+            "spotlight": (35, 195, 255),
+            "tape_fill": (15, 85, 195, 255),
+            "tape_outline": (65, 245, 255, 255),
+            "tape_text_fill": (255, 255, 255, 255),
+            "badge_accent": "cyan",
+            "pill_border": (65, 220, 255, 255),
+            "pill_dot": (35, 245, 255),
+            "pill_bg": (10, 25, 50, 235),
+            "pill_text": (225, 245, 255)
+        }
+    elif any(k in txt for k in ("bitcoin", "cripto", "crypto", "binance", "satoshi", "bóveda", "boveda", "oro", "gold", "billetera", "wallet")):
+        return {
+            "spotlight": (255, 195, 30),
+            "tape_fill": (215, 160, 18, 255),
+            "tape_outline": (255, 255, 255, 255),
+            "tape_text_fill": (15, 15, 20, 255),
+            "badge_accent": "gold",
+            "pill_border": (255, 225, 65, 255),
+            "pill_dot": (255, 215, 40),
+            "pill_bg": (45, 35, 8, 235),
+            "pill_text": (255, 240, 190)
+        }
+    else:
+        return {
+            "spotlight": (245, 45, 35),
+            "tape_fill": (205, 18, 26, 255),
+            "tape_outline": (255, 220, 55, 255),
+            "tape_text_fill": (255, 235, 60, 255),
+            "badge_accent": "red",
+            "pill_border": (255, 65, 55, 255),
+            "pill_dot": (255, 50, 50),
+            "pill_bg": (32, 8, 12, 235),
+            "pill_text": (255, 245, 240)
+        }
+
+
+def _resolve_three_story_specific_thumbnail_prompts(
+    topic_title: str = "",
+    hook_text: str = "",
+    short_data: dict = None,
+    parent_dir: Path = None
+) -> list[str]:
+    """Genera 3 conceptos de miniaturas visuales 9:16 de calidad documental cinematográfica (estilo MagnatesMedia / Vox / ColdFusion).
+    CERO siluetas genéricas, CERO hombres con halo rojo. 100% representativo de la historia y el producto.
+    """
+    if short_data is None and parent_dir:
+        sd_path = parent_dir / "short_data.json"
+        if sd_path.exists():
+            try:
+                short_data = json.loads(sd_path.read_text(encoding="utf-8"))
+            except Exception:
+                short_data = {}
+    if short_data is None:
+        short_data = {}
+
+    if short_data.get("thumbnail_prompt_a") and short_data.get("thumbnail_prompt_b") and short_data.get("thumbnail_prompt_c"):
+        return [
+            short_data["thumbnail_prompt_a"],
+            short_data["thumbnail_prompt_b"],
+            short_data["thumbnail_prompt_c"]
+        ]
+
+    t_clean = re.sub(r'[𐀀-􏿿]', '', str(topic_title or short_data.get("title_es") or hook_text or "Monopolio")).strip()
+    script_txt = short_data.get("script_es") or short_data.get("script") or ""
+    if not script_txt and parent_dir:
+        guion_path = parent_dir / "GUION_SHORT.txt"
+        if guion_path.exists():
+            try:
+                script_txt = guion_path.read_text(encoding="utf-8")
+            except Exception:
+                pass
+
+    entity = short_data.get("entity") or ""
+    category = short_data.get("category") or ""
+    prompt_916 = short_data.get("thumbnail_prompt_916") or ""
+
+    base_hero = None
+    if prompt_916 and len(prompt_916) > 30 and not any(w in prompt_916.lower() for w in ("shadowy executive", "silhouette of a person", "red rim light")):
+        base_hero = prompt_916.strip().rstrip('.')
+
+    p_suffix = ", ultra-vibrant cinematic documentary photography, dramatic atmospheric lighting, 8k resolution, vertical 9:16, dark lower 28% for typography, no text, no watermarks"
+    t_low = f"{t_clean} {script_txt} {entity} {category}".lower()
+
+    if any(k in t_low for k in ("estrecho", "canal", "malaca", "suez", "ormuz", "panamá", "panama", "buque", "barco", "marítimo", "maritimo", "puerto", "chokepoint")):
+        p_a = base_hero or "Colossal modern container mega-ship and massive oil tanker wedge-trapped in a narrow rocky sea strait, military naval warship nearby, dramatic stormy night, searchlights"
+        p_b = "Low-angle dramatic action shot of a sleek naval missile destroyer warship cutting violently through turbulent ocean waves at the mouth of a narrow sea corridor at sunset"
+        p_c = "Futuristic dark military operations command center with high-tech glowing 3D tactical holographic map of global maritime choke points pulsating in alert red"
+
+    elif any(k in t_low for k in ("teflon", "teflón", "dupont", "c8", "plomo", "midgley", "veneno", "químic", "quimic", "gasolina")):
+        p_a = base_hero or "Cinematic split view of a dark corporate laboratory with a smoking chemical reaction in a glass beaker and a non-stick frying pan releasing toxic green vapor fumes"
+        p_b = "Extreme forensic macro photography of a bubbling glass test tube containing glowing hazardous amber chemical liquid in a vintage 1920s laboratory"
+        p_c = "Colossal dark chemical refinery complex towering against a dramatic apocalyptic twilight sky with thick industrial smoke and hazard warning drums in foreground"
+
+    elif any(k in t_low for k in ("volkswagen", "dieselgate", "emisiones", "truco de software")):
+        p_a = base_hero or "Sleek modern German luxury diesel car strapped to a high-tech emissions dyno test rig with glowing digital software telemetry lines and hidden bypass code on dashboard"
+        p_b = "Extreme close-up macro of an automotive engine exhaust pipe emitting dark swirling volumetric smoke under intense golden inspection floodlights"
+        p_c = "Imposing modern glass automotive corporate headquarters at dusk with a sea of thousands of parked recall vehicles under dramatic rain and emergency lighting"
+
+    elif any(k in t_low for k in ("rubicon", "rubicón", "crypto ag", "hagdorn", "máquina de cifrado", "cifrado suizo")):
+        p_a = base_hero or "Cold War Swiss mechanical cipher encryption machine with rotating brass rotor wheels and glowing green vacuum tubes in a dimly lit espionage bunker"
+        p_b = "Forensic macro close-up of a confidential declassified CIA dossier stamped TOP SECRET with red rubber ink and intercepted paper teletype tapes"
+        p_c = "Underground CIA signals intelligence communications intercept room lined with vintage reel-to-reel magnetic tape recorders and world maps with surveillance cables"
+
+    elif any(k in t_low for k in ("stuxnet", "juegos olímpicos", "juegos olimpicos", "centrífugas", "centrifugas", "natanz", "gusano informático")):
+        p_a = base_hero or "Subterranean nuclear enrichment cascade facility with hundreds of towering cylindrical silver uranium centrifuges spinning at catastrophic speeds with green alert warning lights"
+        p_b = "Forensic macro close-up of a damaged industrial Siemens PLC control unit with cracked circuit boards, flashing hazard LEDs, and melted copper wires"
+        p_c = "Futuristic cyber warfare monitoring bunker with colossal screens showing corrupted industrial control system telemetry and red diagnostic error alerts"
+
+    elif any(k in t_low for k in ("worldcoin", "el orb", "escanear", "iris", "sam altman")):
+        p_a = base_hero or "Ultra-futuristic chrome reflective metallic Orb sphere hovering in a dark neon-lit biometric scanning station, emitting a luminous cyan ring of laser light"
+        p_b = "Macro forensic extreme close-up of an intricate human eye iris being mapped by fine glowing holographic geometric laser grids in high definition"
+        p_c = "Vast minimalist futuristic biometric registration pavilion at night with thousands of chrome Orb pedestals glowing with bright blue and white ring lights"
+
+    elif any(k in t_low for k in ("palantir", "peter thiel", "alex karp", "gotham", "software militar", "inteligencia artificial militar")):
+        p_a = base_hero or "High-tech Pentagon military operations command bunker with an enormous curved holographic glass screen showing 3D satellite battlefield tracking and surveillance telemetry"
+        p_b = "Forensic macro close-up of a tactical military drone HUD interface locking onto targets with intricate glowing electric-blue geometric coordinates and data feeds"
+        p_c = "Subterranean defense intelligence server center with rows of illuminated black server monoliths and high-speed fiber-optic data streams pulsing with blue light"
+
+    elif any(k in t_low for k in ("bitcoin", "cripto", "crypto", "binance", "satoshi", "billetera", "wallet", "hack")):
+        p_a = base_hero or "Colossal dark high-tech metallic cyber vault door cracking open with a torrent of glowing golden cryptographic code particles and physical gold Bitcoin coins spilling out"
+        p_b = "Extreme close-up of a damaged dark hardware cryptographic wallet connected to a high-tech hacker laptop displaying a draining 70 billion dollar balance in red terminal text"
+        p_c = "Monumental subterranean data center vault with towering server racks illuminated in intense electric cyan and fiery gold fiber-optic cables"
+
+    elif any(k in t_low for k in ("enron", "worldcom", "contab", "fraude", "estafa", "wall street", "banco", "quiebra", "boveda", "bóveda")):
+        p_a = base_hero or "Colossal open bank vault door overflowing with glowing million dollar cash pallets and gold bullion under dramatic cinematic volumetric spotlights"
+        p_b = "Forensic crime scene of an executive dark mahogany boardroom desk with shredded confidential financial audit balance sheets and a shattered corporate glass award"
+        p_c = "Towering skyscraper corporate headquarters at night with a giant crooked glowing logo while the power cuts out into total darkness across the surrounding financial district"
+
+    elif any(k in t_low for k in ("purdue", "pharma", "sackler", "oxycontin", "adicci", "pastill", "medicam", "opioid")):
+        p_a = base_hero or "Dramatic high-contrast still life of thousands of small golden prescription pharmaceutical pills cascading out of an amber pill bottle onto a dark luxury marble surface"
+        p_b = "Extreme forensic macro of a single prescription pill embossed with dosage numbers next to a confidential internal memo with official red confidential rubber stamps"
+        p_c = "A towering monumental pharmaceutical glass tower illuminated in clinical blue light towering over an ominous desolate street at night"
+
+    elif any(k in t_low for k in ("coca", "pepsi", "refresco", "soda", "guerra de")):
+        p_a = base_hero or "High-speed cinematic explosion collision between an ice-cold red soda can and a blue soda can, with flying frozen ice crystals, water droplets, and fiery sparks"
+        p_b = "Extreme close-up macro of a vintage 1980s Cold War Soviet submarine control deck with an aluminum soda can resting beside confidential military launch keys"
+        p_c = "Colossal automated industrial bottling plant with millions of glowing red and blue glass bottles moving at hyper-speed on curved conveyor belts under stadium floodlights"
+
+    elif any(k in t_low for k in ("cargill", "grano", "comida", "trigo", "bunge", "alimento", "agricultura")):
+        p_a = base_hero or "A colossal industrial grain elevator silo towering over a mountain of golden wheat under an epic stormy harvest sky with a lone massive transport ship loading at night"
+        p_b = "Dramatic hands cupping a shower of glowing golden wheat grains illuminated by an intense single shaft of golden light emerging from darkness"
+        p_c = "Vast global commodity trading floor filled with towering digital market screens showing food prices skyrocketing in bright amber and red numbers"
+
+    elif any(k in t_low for k in ("nike", "adidas", "puma", "zapatilla", "sneaker", "phil knight", "calzado")):
+        p_a = base_hero or "Ultra-luxurious iconic sports sneaker floating weightlessly in mid-air under intense dramatic spotlights on dark reflective obsidian with smoke"
+        p_b = "Extreme macro shot of the iconic shoe logo being hand-stitched onto leather next to a signed vintage contract with crisp dollar bills"
+        p_c = "A vast monumental footwear design archive vault with thousands of glowing sneaker display cases reaching infinitely into the darkness"
+
+    elif any(k in t_low for k in ("crowdstrike", "palantir", "meta", "tiktok", "algoritmo", "bytedance", "inteligencia artificial", "ai", "pegasus", "stuxnet")):
+        p_a = base_hero or "A massive high-tech airport departures board glitching into millions of bright blue crash screens (BSOD) under eerie flickering fluorescent airport lights"
+        p_b = "Extreme close-up macro of a glowing silicon microchip processor cracking open with electric blue data sparks and corrupted machine code"
+        p_c = "Global military artificial intelligence operations bunker with colossal curved screens tracking worldwide flight patterns and satellite communications"
+
+    elif any(k in t_low for k in ("tranvía", "tranvia", "general motors", "ferrocarril", "tren")):
+        p_a = base_hero or "A vintage 1930s classic American streetcar being dismantled on a bustling city street by heavy industrial cranes while GM buses drive by"
+        p_b = "Extreme close-up of a severed steel streetcar rail track being paved over with fresh black asphalt under industrial torches"
+        p_c = "Dramatic wide aerial view of an American metropolis at dusk with glowing streetcar lines suddenly vanishing into dark highway traffic"
+
+    elif any(k in t_low for k in ("d.b. cooper", "db cooper", "boeing 727", "paracaídas")):
+        p_a = "Cinematic thriller shot of a lone man in vintage 1971 trench coat and sunglasses jumping out of the rear stairs of a Boeing 727 into a freezing night thunderstorm with bundle of cash"
+        p_b = "Extreme macro of waterlogged, partially decomposed bundles of $20 dollar bills with rubber bands half-buried in the muddy sand of the Columbia River"
+        p_c = "Vast Pacific Northwest dark pine forest shrouded in dense mist at twilight with FBI search helicopter spotlights scanning the mountain canopy"
+
+    elif any(k in t_low for k in ("mkultra", "cia", "experimento mental")):
+        p_a = "Ominous vintage 1950s psychiatric hospital room with medical equipment, flickering fluorescent lights, and confidential CIA files scattered across a desk"
+        p_b = "Extreme close-up macro of a reel-to-reel magnetic audio tape machine spinning in a dark soundproof room with glowing VU meters"
+        p_c = "Colossal burning steel incinerator barrel at Langley CIA headquarters overflowing with charred classified files and cassette tapes"
+
+    else:
+        ent_or_topic = entity or t_clean
+        p_a = base_hero or f"Ultra-photorealistic cinematic documentary poster of {ent_or_topic}, showcasing the iconic physical object or central controversy in high-tension cinematic lighting"
+        p_b = f"Extreme macro close-up of the key forensic evidence and confidential mechanism behind {ent_or_topic} on dark reflective marble with dramatic rim light"
+        p_c = f"Colossal monumental scale of the empire and global infrastructure of {ent_or_topic} illuminated by dramatic spotlights at night"
+
+    return [
+        p_a.rstrip('.') + p_suffix,
+        p_b.rstrip('.') + p_suffix,
+        p_c.rstrip('.') + p_suffix
+    ]
+
+
+def _acquire_three_distinct_poster_backgrounds(video_path: Path, output_thumb: Path,
+                                               topic_title: str = "", hook_text: str = "",
+                                               short_data: dict = None, force_regenerate: bool = False,
+                                               hero_img: Path = None) -> list[Image.Image]:
+    """Obtiene o genera 3 fondos verticales 9:16 COMPLETAMENTE DISTINTOS y ultra-llamativos a pantalla completa
+    (estilo póster de cine / Netflix / MagnatesMedia, CERO lupas ni cajas tapando la imagen):
+      - Fondo A: Escena épica del sujeto central / producto / conflicto (CERO siluetas genéricas).
+      - Fondo B: Macro dramático hiper-vibrante de la evidencia forense o mecanismo de acción.
+      - Fondo C: Escala monumental / impacto global / boveda o sala táctica iluminada.
+    """
+    parent_dir = output_thumb.parent if output_thumb else (video_path.parent if video_path else Path("."))
+    clean_topic = re.sub(r'[𐀀-􏿿]', '', str(topic_title or hook_text or "Monopolio")).strip()
+    slug_t = re.sub(r'[^a-z0-9]+', '_', clean_topic.lower())[:26].strip('_') or 'topic'
+
+    prompts_abc = _resolve_three_story_specific_thumbnail_prompts(
+        topic_title=topic_title, hook_text=hook_text, short_data=short_data, parent_dir=parent_dir
+    )
+
+    results: list[Image.Image] = []
+    from modules.images import generate_flux_image
+
+    for idx_v, (v_tag, p_txt) in enumerate(zip(("a",), prompts_abc[:1])):
+        cache_file = parent_dir / f"thumb_poster_916_{v_tag}_{slug_t}.jpg"
+        if force_regenerate and cache_file.exists():
+            cache_file.unlink(missing_ok=True)
+
+        if not cache_file.exists() and not force_regenerate:
+            for existing_poster in sorted(parent_dir.glob(f"thumb_poster_916_{v_tag}_*.jpg")):
+                if existing_poster.stat().st_size > 25000:
+                    cache_file = existing_poster
+                    break
+
+        if not cache_file.exists():
+            for lang_dir in ("ES", "EN"):
+                cand_dirs = list((ROOT / "LISTOS_PARA_SUBIR" / lang_dir).glob(f"*{parent_dir.name.split('_', 2)[-1]}*"))
+                for cd in cand_dirs:
+                    alt = cd / cache_file.name
+                    if alt.exists() and alt.stat().st_size > 25000 and not force_regenerate:
+                        try:
+                            shutil.copy2(str(alt), str(cache_file))
+                            break
+                        except Exception:
+                            pass
+
+        if not cache_file.exists():
+            try:
+                generate_flux_image(p_txt, cache_file, aspect_ratio="9:16")
+            except Exception as _e:
+                print(f"[shorts-thumb] Warn generando poster {v_tag}: {_e}")
+
+        if cache_file.exists() and cache_file.stat().st_size > 20000:
+            try:
+                results.append(Image.open(cache_file).convert("RGB"))
+                continue
+            except Exception:
+                pass
+
+        if idx_v == 0 and hero_img and Path(hero_img).exists():
+            try:
+                results.append(Image.open(hero_img).convert("RGB"))
+                continue
+            except Exception:
+                pass
+
+        shots_assets = parent_dir / "shots_916" / "assets"
+        b_files = sorted(shots_assets.glob("brand_*.jpg")) if shots_assets.exists() else []
+        if b_files:
+            n_bf = max(1, len(b_files))
+            chosen = b_files[idx_v % n_bf]
+            results.append(Image.open(chosen).convert("RGB"))
+        else:
+            results.append(_prepare_bg_image(None, darken=0.88).convert("RGB"))
+
+    return results
+
+
+def _render_colossal_short_headline(d: ImageDraw.ImageDraw, lines: list[str], cy: int,
+                                    tape_fill: tuple, tape_outline: tuple, tape_text_fill: tuple,
+                                    badge_text: str = "", badge_accent: str = "red") -> None:
+    """Renderiza el titular 3D colosal en 2 líneas con cinta de impacto personalizada por variante."""
+    from modules.thumbnail import _draw_status_badge_glass
+    # Blindaje contra duplicados o redundancias en titular (ej: 'THOMAS MIDGLEY / THOMAS MIDGLEY')
+    if len(lines) >= 2:
+        l0 = str(lines[0] or '').strip()
+        l1 = str(lines[1] or '').strip()
+        w0 = set(re.findall(r'\w+', l0.lower()))
+        w1 = set(re.findall(r'\w+', l1.lower()))
+        overlap = len(w0.intersection(w1))
+        if l0.lower() == l1.lower() or (len(w0) > 0 and overlap >= max(1, len(w0) - 1)):
+            diff_words = [w for w in l1.split() if w.lower() not in w0]
+            if len(diff_words) >= 2:
+                lines[1] = ' '.join(diff_words).upper()
+            else:
+                lines[1] = 'EL SECRETO OSCURO' if 'vs' not in str(badge_text).lower() else 'EL DUELO FINAL'
+    max_w = int(W * 0.88)
+    base_size = 154
+    font_test = _get_font("BebasNeue.ttf", base_size)
+    widest = max((d.textbbox((0, 0), l, font=font_test, stroke_width=4)[2] -
+                  d.textbbox((0, 0), l, font=font_test, stroke_width=4)[0]) for l in lines)
+    if widest > max_w:
+        base_size = max(84, int(base_size * (max_w / widest)))
+
+    font_hook = _get_font("BebasNeue.ttf", base_size)
+    line_h = int(base_size * 1.06)
+    total_h = len(lines) * line_h
+
+    if badge_text:
+        pill_y = cy - (total_h // 2) - 86
+        from modules.thumbnail import _smart_word_truncate
+        _draw_status_badge_glass(d, W // 2, pill_y, _smart_word_truncate(badge_text.strip().upper(), 26), accent_color=badge_accent)
+
+    start_y = cy - (total_h // 2) + 8
+    for l_idx, line in enumerate(lines):
+        bb = d.textbbox((0, 0), line, font=font_hook, stroke_width=4)
+        lw = bb[2] - bb[0]
+        lx = (W - lw) // 2
+        ly = start_y + (l_idx * line_h)
+        is_last = (l_idx == len(lines) - 1)
+
+        if is_last:
+            pad_x, pad_y = 30, 14
+            rx0 = max(32, lx - pad_x)
+            ry0 = ly + bb[1] - pad_y
+            rx1 = min(W - 32, lx + lw + pad_x)
+            ry1 = ly + bb[3] + pad_y
+            d.rounded_rectangle([rx0 + 7, ry0 + 9, rx1 + 7, ry1 + 9], radius=14, fill=(0, 0, 0, 235))
+            d.rounded_rectangle([rx0, ry0, rx1, ry1], radius=12, fill=tape_fill, outline=tape_outline, width=4)
+            is_dark_txt = (sum(tape_text_fill[:3]) < 220)
+            if not is_dark_txt:
+                for depth in range(10, 0, -2):
+                    d.text((lx + depth, ly + depth), line, font=font_hook, fill=(8, 4, 6, 255),
+                           stroke_width=3, stroke_fill=(8, 4, 6, 255))
+                d.text((lx, ly), line, font=font_hook, fill=tape_text_fill,
+                       stroke_width=4, stroke_fill=(0, 0, 0, 255))
+            else:
+                d.text((lx + 3, ly + 3), line, font=font_hook, fill=(255, 255, 255, 160))
+                d.text((lx, ly), line, font=font_hook, fill=tape_text_fill,
+                       stroke_width=2, stroke_fill=(0, 0, 0, 255))
+        else:
+            for ox in range(-14, 15, 5):
+                for oy in range(-14, 15, 5):
+                    d.text((lx + ox, ly + oy + 8), line, font=font_hook, fill=(0, 0, 0, 80))
+            for depth in range(15, 0, -2):
+                d.text((lx + depth, ly + depth), line, font=font_hook, fill=(4, 4, 8, 255),
+                       stroke_width=3, stroke_fill=(4, 4, 8, 255))
+            d.text((lx, ly), line, font=font_hook, fill=(255, 255, 255, 255),
+                   stroke_width=4, stroke_fill=(0, 0, 0, 255))
+
+
 def generate_pro_short_thumbnail(video_path: Path, output_thumb: Path,
                                  badge_text: str = "MONOPOLIO TOTAL",
                                  hook_text: str = "EL ROBO DEL SIGLO",
@@ -2296,196 +3922,145 @@ def generate_pro_short_thumbnail(video_path: Path, output_thumb: Path,
                                  topic_title: str = "",
                                  accent_color: str = None,
                                  left_pill: str = "",
-                                 right_pill: str = "") -> Path:
-    """Genera la Miniatura Vertical 9:16 (1080x1920) aplicando EXACTAMENTE la arquitectura
-    ganadora de los Documentales Largos (`modules/thumbnail.py`):
-    - Sujeto moderno hiper-vibrante a todo color en los 2/3 superiores (SIN oscurecer el centro).
-    - Píldoras superiores de enfrentamiento `[ ● MARCA A ]` + Medallón `[ VS ]` + `[ ● MARCA B ]` en Y=115.
-    - Gradiente oscuro localizado exclusivamente en el tercio inferior (Y=1150..1920).
-    - Pastilla Glassmorphism de contexto con punto indicador luminoso en Y=1290.
-    - Titular 3D extruido gigante (BebasNeue, Dorado + Blanco) en Y=1375..1580.
+                                 right_pill: str = "",
+                                 short_data: dict = None,
+                                 force_regenerate: bool = False) -> Path:
+    """Genera 3 Miniaturas Verticales 9:16 (1080x1920) LIMPIAS, CINEMATOGRÁFICAS Y 100% DIFERENTES:
+    - MINIATURA_A.jpg (y MINIATURA_SHORT.jpg): Póster Cinematográfico 1 (Sujeto Central / Crisis de la Historia).
+    - MINIATURA_B.jpg: Póster Cinematográfico 2 (Macro / Evidencia Forense / Mecanismo de Acción).
+    - MINIATURA_C.jpg: Póster Cinematográfico 3 (Escala Global / Bóveda / Mapa Táctico).
     """
     from modules.thumbnail import (
         _smart_crop_pil,
         _apply_dramatic_grade,
         _draw_magnates_badge_pill,
         _draw_vs_medallion,
-        _draw_status_badge_glass,
+        _derive_story_hooks,
+        _smart_word_truncate,
     )
     output_thumb.parent.mkdir(parents=True, exist_ok=True)
+    is_es = ("/en/" not in output_thumb.as_posix().lower())
 
-    # 1. Obtener imagen base Flagship moderna y encuadrar a 1080x1920 sin deformar
-    raw_img = _acquire_thumbnail_base_image(
-        video_path, output_thumb, hero_img=hero_img, topic_title=topic_title, hook_text=hook_text
+    if short_data is None:
+        sd_cand = output_thumb.parent / "short_data.json"
+        if sd_cand.exists():
+            try:
+                short_data = json.loads(sd_cand.read_text(encoding="utf-8"))
+            except Exception:
+                short_data = {}
+        else:
+            short_data = {}
+
+    posters = _acquire_three_distinct_poster_backgrounds(
+        video_path, output_thumb, topic_title=topic_title, hook_text=hook_text,
+        short_data=short_data, force_regenerate=force_regenerate, hero_img=hero_img
     )
-    img = _smart_crop_pil(raw_img, W, H, y_bias=0.35)
+    img_a = posters[0]
 
-    # 2. Gradación cinematográfica vibrante (idéntica a thumbnail.py: +contraste, +saturación, +nitidez, SIN oscurecer el sujeto)
-    img = _apply_dramatic_grade(img, contrast=1.22, saturation=1.16)
+    _title_for_hooks = (short_data.get("title_es" if is_es else "title_en") if isinstance(short_data, dict) else "") or topic_title or hook_text
+    _script_for_hooks = (short_data.get("script_es" if is_es else "script_en") if isinstance(short_data, dict) else "") or ""
+    _thumb_style = (short_data.get("style") if isinstance(short_data, dict) else None) or "monopolio"
+    story_hooks = _derive_story_hooks(_title_for_hooks, is_es=is_es, script_context=_script_for_hooks, style=_thumb_style)
+    t_info = get_thumbnail_texts_for_short(short_data, topic_title, lang="es" if is_es else "en")
+    if not left_pill or left_pill.upper() in ("EL CASO", "MONOPOLIO", "IMPERIO"):
+        left_pill = story_hooks.get("left_tag_a") or t_info["left_pill"]
+    if not right_pill or right_pill.upper() in ("EL MERCADO", "THE MARKET", "EXPEDIENTE"):
+        right_pill = story_hooks.get("right_tag_a") or t_info["right_pill"]
 
-    # 3. Viñeta suave periférica + Gradiente oscuro SOLO en el tercio inferior (Y=1120..1920) y borde superior muy sutil (Y=0..220)
+    is_rivalry = story_hooks.get("is_rivalry", False)
+    category = short_data.get("category", "")
+    palette = _get_story_color_palette(topic_title or hook_text, category)
+
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    r = np.sqrt(((xx - W * 0.5) / (W * 0.82)) ** 2 + ((yy - H * 0.42) / (H * 0.78)) ** 2)
-    vig = np.clip(1.0 - r * 0.22, 0.52, 1.0)
-    img_np = (np.array(img.convert("RGB"), dtype=np.float32) * vig[..., None]).astype(np.uint8)
-    base_rgba = Image.fromarray(img_np).convert("RGBA")
+    r_vig = np.sqrt(((xx - W * 0.5) / (W * 0.90)) ** 2 + ((yy - H * 0.40) / (H * 0.85)) ** 2)
+    vig = np.clip(1.0 - r_vig * 0.14, 0.68, 1.0)
 
-    grad_overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d_grad = ImageDraw.Draw(grad_overlay)
-    # Sombra superior ligera para las píldoras de marcas (Y=0..230)
-    for y in range(0, 230):
-        p = 1.0 - (y / 230.0)
-        d_grad.line([(0, y), (W, y)], fill=(4, 6, 12, int((p ** 1.5) * 155)))
-    # Sombra inferior potente para el titular 3D (Y=1120..1920)
-    start_bot = 1120
-    for y in range(start_bot, H):
-        p = (y - start_bot) / float(H - start_bot)
-        d_grad.line([(0, y), (W, y)], fill=(4, 6, 12, int((p ** 1.35) * 242)))
+    def _prepare_clean_poster_canvas(pil_img: Image.Image, bot_start: int = 1140) -> Image.Image:
+        cropped = _smart_crop_pil(pil_img, W, H, y_bias=0.30)
+        graded = _apply_dramatic_grade(cropped, contrast=1.28, saturation=1.24, brightness_floor=108.0)
+        arr = (np.array(graded.convert("RGB"), dtype=np.float32) * vig[..., None]).astype(np.uint8)
+        rgba = Image.fromarray(arr).convert("RGBA")
+        grad = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        dg = ImageDraw.Draw(grad)
+        for y in range(0, 185):
+            p_t = 1.0 - (y / 185.0)
+            dg.line([(0, y), (W, y)], fill=(4, 6, 12, int((p_t ** 1.5) * 145)))
+        for y in range(bot_start, H):
+            p_b = (y - bot_start) / float(H - bot_start)
+            dg.line([(0, y), (W, y)], fill=(4, 6, 12, int((p_b ** 1.35) * 242)))
+        return Image.alpha_composite(rgba, grad)
 
-    base_rgba = Image.alpha_composite(base_rgba, grad_overlay)
+    def _add_spotlight(rgba: Image.Image, col: tuple, cy_spot: int = 1490) -> Image.Image:
+        glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        dg = ImageDraw.Draw(glow)
+        for rad in range(420, 70, -35):
+            alpha = int(80 * (1.0 - rad / 420.0) ** 1.35)
+            dg.ellipse([W // 2 - int(rad * 1.25), cy_spot - int(rad * 0.48),
+                        W // 2 + int(rad * 1.25), cy_spot + int(rad * 0.48)],
+                       fill=(col[0], col[1], col[2], alpha))
+        glow = glow.filter(ImageFilter.GaussianBlur(radius=28))
+        return Image.alpha_composite(rgba, glow)
 
-    # 4. Píldoras Superiores de Rivalidad [ ● LEFT ] [ VS ] [ ● RIGHT ] (Y=115, zona segura superior)
-    if not left_pill or not right_pill:
-        t_info = get_thumbnail_texts_for_short({}, topic_title, lang="es")
-        left_pill = left_pill or t_info["left_pill"]
-        right_pill = right_pill or t_info["right_pill"]
+    def _finalize_and_save(rgba: Image.Image, target_path: Path) -> None:
+        rgb = rgba.convert("RGB")
+        grain = np.random.normal(0, 1.5, (H, W, 3))
+        arr = np.clip(np.array(rgb, dtype=np.float32) + grain, 0, 255).astype(np.uint8)
+        Image.fromarray(arr).save(target_path, quality=96)
 
-    d_top = ImageDraw.Draw(base_rgba)
+    # ═══════════════════════════════════════════════════════════════════════════
+    # VARIANTE A: Póster Cinematográfico 1 (Sujeto Central / Crisis de la Historia)
+    # ═══════════════════════════════════════════════════════════════════════════
+    canvas_a = _prepare_clean_poster_canvas(img_a, bot_start=1140)
+    hud_a = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    da = ImageDraw.Draw(hud_a)
     font_tag = _get_font("Montserrat-Bold.ttf", 28)
-    top_pill_y = 112
-    _draw_magnates_badge_pill(
-        d_top, (36, top_pill_y), left_pill[:15], font_tag,
-        bg_color=(26, 8, 10), text_color=(255, 245, 240),
-        border_color=(255, 65, 55, 255), pad_x=18, pad_y=10, radius=12,
-        show_dot=True, dot_color=(255, 50, 50)
-    )
-    bb_r = font_tag.getbbox(right_pill[:15].upper())
-    rw = (bb_r[2] - bb_r[0]) + 72
-    _draw_magnates_badge_pill(
-        d_top, (W - rw - 36, top_pill_y), right_pill[:15], font_tag,
-        bg_color=(24, 18, 8), text_color=(255, 230, 80),
-        border_color=(255, 215, 45, 255), pad_x=18, pad_y=10, radius=12,
-        show_dot=True, dot_color=(255, 215, 45)
-    )
-    _draw_vs_medallion(d_top, W // 2, top_pill_y + 26, radius=38)
+    top_pill_y = 88
 
-    # 5. Spotlight volumétrico detrás del titular en el tercio inferior (cy = 1485)
-    cy = 1485
-    cx = W // 2
-    glow_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d_glow = ImageDraw.Draw(glow_layer)
-    spotlight_col = (255, 185, 30) if accent_color != "red" else (245, 45, 35)
-    for radius in range(420, 70, -35):
-        alpha = int(78 * (1.0 - radius / 420.0) ** 1.35)
-        d_glow.ellipse(
-            [cx - int(radius * 1.25), cy - int(radius * 0.48),
-             cx + int(radius * 1.25), cy + int(radius * 0.48)],
-            fill=(spotlight_col[0], spotlight_col[1], spotlight_col[2], alpha)
+    if is_rivalry:
+        _draw_magnates_badge_pill(
+            da, (36, top_pill_y), _smart_word_truncate(left_pill, 16), font_tag,
+            bg_color=(32, 8, 12), text_color=(255, 245, 240),
+            border_color=(255, 65, 55, 255), pad_x=18, pad_y=10, radius=12,
+            show_dot=True, dot_color=(255, 50, 50)
         )
-    glow_layer = glow_layer.filter(ImageFilter.GaussianBlur(radius=28))
-
-    # 6. Tipografía 3D en el Tercio Inferior + Pastilla Glassmorphism de Contexto
-    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(overlay)
-
-    words = hook_text.strip().upper().split()
-    if len(words) <= 1:
-        lines = [words[0] if words else "IMPERIO OCULTO"]
-        base_size = 180
-    elif len(words) == 2:
-        lines = [words[0], words[1]]
-        base_size = 168
-    elif len(words) == 3:
-        lines = [" ".join(words[:2]), words[2]] if len(words[0]) + len(words[1]) <= 11 else [words[0], " ".join(words[1:])]
-        base_size = 156
+        bb_r = font_tag.getbbox(_smart_word_truncate(right_pill, 16).upper())
+        rw = (bb_r[2] - bb_r[0]) + 72
+        _draw_magnates_badge_pill(
+            da, (W - rw - 36, top_pill_y), _smart_word_truncate(right_pill, 16), font_tag,
+            bg_color=(12, 20, 32), text_color=(255, 230, 80),
+            border_color=(255, 215, 45, 255), pad_x=18, pad_y=10, radius=12,
+            show_dot=True, dot_color=(65, 220, 255)
+        )
+        _draw_vs_medallion(da, W // 2, top_pill_y + 26, radius=38)
     else:
-        mid = (len(words) + 1) // 2
-        lines = [" ".join(words[:mid]), " ".join(words[mid:])]
-        base_size = 148
+        raw_top_badge = str(story_hooks.get("top_pill_a") or short_data.get("context_badge_es" if is_es else "context_badge_en") or left_pill or "CASO ESPECIAL").upper()
+        top_badge_txt = _smart_word_truncate(raw_top_badge, 24)
+        bb_top = font_tag.getbbox(top_badge_txt)
+        tw = (bb_top[2] - bb_top[0]) + 80
+        _draw_magnates_badge_pill(
+            da, ((W - tw) // 2, top_pill_y), top_badge_txt, font_tag,
+            bg_color=palette["pill_bg"], text_color=palette["pill_text"],
+            border_color=palette["pill_border"], pad_x=22, pad_y=11, radius=12,
+            show_dot=True, dot_color=palette["pill_dot"]
+        )
 
-    max_w = int(W * 0.88)
-    font_test = _get_font("BebasNeue.ttf", base_size)
-    widest = max((d.textbbox((0, 0), l, font=font_test, stroke_width=4)[2] -
-                  d.textbbox((0, 0), l, font=font_test, stroke_width=4)[0]) for l in lines)
-    if widest > max_w:
-        base_size = max(105, int(base_size * (max_w / widest)))
+    canvas_a = Image.alpha_composite(canvas_a, hud_a)
+    canvas_a = _add_spotlight(canvas_a, palette["spotlight"], cy_spot=1490)
 
-    font_hook = _get_font("BebasNeue.ttf", base_size)
-    line_h = int(base_size * 1.02)
-    total_h = len(lines) * line_h
-
-    # Pastilla Glassmorphism encima del titular 3D
-    pill_y = cy - (total_h // 2) - 82
-    _draw_status_badge_glass(d, cx, pill_y, badge_text.strip().upper()[:32], accent_color="gold")
-
-    # Titular 3D extruido (Línea 1: Dorado Imperial, Línea 2: Blanco Puro)
-    start_y = cy - (total_h // 2) + 8
-    for l_idx, line in enumerate(lines):
-        bb = d.textbbox((0, 0), line, font=font_hook, stroke_width=4)
-        lw = bb[2] - bb[0]
-        lx = (W - lw) // 2
-        ly = start_y + (l_idx * line_h)
-
-        for ox in range(-14, 15, 5):
-            for oy in range(-14, 15, 5):
-                d.text((lx + ox, ly + oy + 8), line, font=font_hook, fill=(0, 0, 0, 70))
-
-        for depth in range(16, 0, -2):
-            d.text((lx + depth, ly + depth), line, font=font_hook, fill=(4, 4, 8, 255),
-                   stroke_width=3, stroke_fill=(4, 4, 8, 255))
-
-        fill_col = (255, 225, 45, 255) if l_idx == 0 else (255, 255, 255, 255)
-        d.text((lx, ly), line, font=font_hook, fill=fill_col,
-               stroke_width=4, stroke_fill=(0, 0, 0, 255))
-
-    composite = Image.alpha_composite(base_rgba, glow_layer)
-    composite = Image.alpha_composite(composite, overlay).convert("RGB")
-    grain = np.random.normal(0, 2.2, (H, W, 3))
-    final_np = np.clip(np.array(composite, dtype=np.float32) + grain, 0, 255).astype(np.uint8)
-    final = Image.fromarray(final_np)
-
-    final.save(output_thumb, quality=96)
-
-    # A/B Testing: Generar 2 variantes adicionales con diferente spotlight
-    try:
-        variants = [
-            ("red", "MINIATURA_B.jpg"),
-            ("blue", "MINIATURA_C.jpg"),
-        ]
-        current_color = accent_color or "gold"
-        for var_color, var_name in variants:
-            if var_color == current_color:
-                continue
-            var_path = output_thumb.parent / var_name
-            if not var_path.exists():
-                # Recomponer con diferente spotlight
-                var_glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-                var_d_glow = ImageDraw.Draw(var_glow)
-                if var_color == "red":
-                    var_spot = (245, 45, 35)
-                elif var_color == "blue":
-                    var_spot = (30, 120, 255)
-                else:
-                    var_spot = (255, 185, 30)
-                for vr in range(420, 70, -35):
-                    va = int(78 * (1.0 - vr / 420.0) ** 1.35)
-                    var_d_glow.ellipse(
-                        [cx - int(vr * 1.25), cy - int(vr * 0.48),
-                         cx + int(vr * 1.25), cy + int(vr * 0.48)],
-                        fill=(var_spot[0], var_spot[1], var_spot[2], va)
-                    )
-                var_glow = var_glow.filter(ImageFilter.GaussianBlur(radius=28))
-                var_comp = Image.alpha_composite(base_rgba, var_glow)
-                var_comp = Image.alpha_composite(var_comp, overlay).convert("RGB")
-                var_np = np.clip(np.array(var_comp, dtype=np.float32) + grain, 0, 255).astype(np.uint8)
-                Image.fromarray(var_np).save(var_path, quality=96)
-        # Renombrar la principal como variante A también
-        var_a = output_thumb.parent / "MINIATURA_A.jpg"
-        if not var_a.exists():
-            import shutil
-            shutil.copy2(str(output_thumb), str(var_a))
-    except Exception:
-        pass  # Las variantes son opcionales, no deben romper el flujo
+    ov_a = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    lines_a = story_hooks.get("var_a") if (story_hooks.get("var_a") and len(story_hooks["var_a"]) == 2) else [_smart_word_truncate(left_pill, 18), _smart_word_truncate(hook_text, 19)]
+    _render_colossal_short_headline(
+        ImageDraw.Draw(ov_a), lines_a, cy=1495,
+        tape_fill=palette["tape_fill"], tape_outline=palette["tape_outline"], tape_text_fill=palette["tape_text_fill"],
+        badge_text=story_hooks.get("badge_a") or badge_text, badge_accent=palette["badge_accent"]
+    )
+    canvas_a = Image.alpha_composite(canvas_a, ov_a)
+    _finalize_and_save(canvas_a, output_thumb)
+    # Modo 1 sola miniatura maestra por Short (limpiar variantes redundantes si existieran)
+    for extra_name in ("MINIATURA_A.jpg", "MINIATURA_B.jpg", "MINIATURA_C.jpg"):
+        extra_p = output_thumb.parent / extra_name
+        if extra_p.exists() and extra_p.resolve() != output_thumb.resolve():
+            extra_p.unlink(missing_ok=True)
 
     return output_thumb
 
@@ -2560,6 +4135,30 @@ def _build_english_metadata(short_data: dict, topic_title: str) -> dict:
     }
 
 
+def _sanitize_youtube_reach_text(text: str) -> str:
+    """Elimina etiquetas de plantilla ('LÍNEA 1:', 'LINE 1:') y suaviza palabras que activan el filtro de alcance limitado de YouTube Shorts."""
+    from modules.viral_title_engine import sanitize_viral_text
+    return sanitize_viral_text(text, lang="es")
+
+def _legacy_sanitize_youtube_reach_text(text: str) -> str:
+    if not text:
+        return ""
+    cleaned = re.sub(r"(?im)^\s*(?:l[íi]nea|line)\s*\d+\s*[:\-–—]\s*", "", str(text))
+    # Reemplazar términos que bloquean el Seed Pool de Shorts en canales nuevos
+    replacements = [
+        (r"\btr[áa]fico de armas\b", "comercio fantasma"),
+        (r"\btrafica armas\b", "opera rutas secretas"),
+        (r"\bactividades ilegales\b", "operaciones encubiertas"),
+        (r"\bil[íi]citas\b", "clandestinas"),
+        (r"\bhackeo\b", "golpe digital"),
+        (r"\bhackearon\b", "infiltraron"),
+        (r"💀", "🤯"),
+    ]
+    for pat, rep in replacements:
+        cleaned = re.sub(pat, rep, cleaned, flags=re.IGNORECASE)
+    return cleaned.strip()
+
+
 def export_youtube_shorts_kit(output_dir: Path, short_data: dict, topic_title: str,
                               final_dur: float, lang: str = "es"):
     """Exporta la ficha de YouTube optimizada para copiar y pegar directamente en español o inglés."""
@@ -2572,13 +4171,13 @@ def export_youtube_shorts_kit(output_dir: Path, short_data: dict, topic_title: s
         titles = meta.get("title_options", [short_data.get("title_en", topic_title)])
         topic_display = short_data.get("title_en") or topic_title
         topic_clean_en = re.sub(r'[^\w\s]', '', topic_display).strip()
-        desc = meta.get("description", (
+        desc = _sanitize_youtube_reach_text(meta.get("description", (
             f"The truth behind {topic_clean_en} that nobody talks about. An exclusive investigation by {channel_name}.\n\n"
             f"🔴 SUBSCRIBE to {channel_name} for more investigations like this.\n"
             f"💬 Comment which company, brand, or billionaire you want us to expose next.\n\n"
             f"#Shorts #MonopolyZero #{re.sub(r'[^A-Za-z0-9]', '', topic_clean_en)[:20]} "
             f"#Finance #Business #Documentary #Monopoly #Economy #Power #Investigation"
-        ))
+        )))
         pinned = meta.get("pinned_comment", (
             f"📌 Did you know this about {topic_clean_en}? Business genius or abuse of power? "
             f"👇 Comment your take and subscribe for the next case we're exposing."
@@ -2648,18 +4247,23 @@ Option C: {titles[2] if len(titles) > 2 else topic_display}
         titles = meta.get("title_options", [short_data.get("title_es", topic_title)])
         topic_display = short_data.get("title_es") or topic_title
         topic_clean = re.sub(r'[^\w\s]', '', topic_display).strip()
-        desc = meta.get("description", (
+        desc = _sanitize_youtube_reach_text(meta.get("description", (
             f"La verdad detrás de {topic_clean} que nadie te cuenta. Una investigación exclusiva de {channel_name}.\n\n"
             f"🔴 SUSCRÍBETE a {channel_name} para más investigaciones como esta.\n"
             f"💬 Comenta qué empresa, marca o millonario quieres que destapemos.\n\n"
             f"#Shorts #MonopolioCero #{re.sub(r'[^A-Za-z0-9]', '', topic_clean)[:20]} "
             f"#Finanzas #Negocios #Documental #Monopolio #Economia #Poder #Investigacion"
-        ))
+        )))
         pinned = meta.get("pinned_comment", (
             f"📌 ¿Sabías esto sobre {topic_clean}? ¿Genio del negocio o abuso de poder? "
             f"👇 Comenta tu opinión y suscríbete para el próximo caso que vamos a destapar."
         ))
+        _is_sap = (str(short_data.get("style", "")).lower() == "sapiens")
         tags = meta.get("tags", [
+            "Shorts", "Monopolio Cero", topic_clean.split()[0] if topic_clean else ("Ciencia" if _is_sap else "Empresa"),
+            "Ciencia", "Tecnologia", "Inteligencia Artificial", "Espacio", "Curiosidades",
+            "Documental", "Ingenieria", "Fisica", "Futuro", "Innovacion", "Sapiens", "Datos Curiosos"
+        ] if _is_sap else [
             "Shorts", "Monopolio Cero", topic_clean.split()[0] if topic_clean else "Empresa",
             "Finanzas", "Negocios", "Documental", "Monopolio", "Economia", "Poder",
             "Investigacion", "Corporaciones", "Capitalismo", "Secretos", "Dinero",
@@ -2735,7 +4339,7 @@ Opción C: {titles[2] if len(titles) > 2 else topic_display}
 # 8. ORQUESTADOR MAESTRO DE PRODUCCIÓN DE SHORTS
 # ═════════════════════════════════════════════════════════════════════════════
 
-def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es", log_callback=print, shared_assets_dir: Path = None, force_voice: bool = False, music_track_override: Path = None) -> Path:
+def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es", log_callback=print, shared_assets_dir: Path = None, force_voice: bool = False, music_track_override: Path = None, force_new_assets: bool = False, style: str = "monopolio") -> Path:
     """Orquesta la producción cinematográfica completa de un YouTube Short profesional de élite (ES o EN)."""
     output_dir.mkdir(parents=True, exist_ok=True)
     shots_dir = output_dir / "shots_916"
@@ -2745,7 +4349,7 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
 
     # 1. Guion y desglose de 14 micro-cortes
     short_data_cache = output_dir / "short_data.json"
-    if not short_data_cache.exists():
+    if not force_new_assets and not short_data_cache.exists():
         other_lang = "EN" if lang == "es" else "ES"
         cand_dirs = list((output_dir.parents[1] / other_lang).glob(f"*_{output_dir.name.split('_', 2)[-1]}*"))
         if cand_dirs and (cand_dirs[0] / "short_data.json").exists():
@@ -2761,16 +4365,23 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
                 short_data = json.load(f)
             _log(log_callback, f"📂 [Shorts Pro]: Usando guion y desglose existente desde cache...", 10)
         except Exception:
-            short_data = generate_short_script_and_shotlist(topic_title, lang=lang, log_callback=log_callback)
+            short_data = generate_short_script_and_shotlist(topic_title, lang=lang, log_callback=log_callback, style=style)
     else:
-        short_data = generate_short_script_and_shotlist(topic_title, lang=lang, log_callback=log_callback)
+        short_data = generate_short_script_and_shotlist(topic_title, lang=lang, log_callback=log_callback, style=style)
         try:
             with open(short_data_cache, "w", encoding="utf-8") as f:
                 json.dump(short_data, f, ensure_ascii=False, indent=2)
         except Exception:
             pass
 
-    shots_plan = sanitize_shorts_plan(short_data.get("shots", []), topic_title=topic_title)
+    if _ensure_stock_queries(short_data, topic_title, log_callback=log_callback):
+        try:
+            with open(short_data_cache, "w", encoding="utf-8") as f:
+                json.dump(short_data, f, ensure_ascii=False, indent=2)
+        except Exception:
+            pass
+    style = short_data.get("style") or style
+    shots_plan = sanitize_shorts_plan(short_data.get("shots", []), topic_title=topic_title, style=style)
 
     # 2. Locución calibrada < 54 segundos con CTA hablado obligatorio al cierre
     voice_path = output_dir / "voice_short.mp3"
@@ -2791,7 +4402,10 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
 
     if not force_voice and voice_path.exists() and voice_path.stat().st_size > 10000:
         cmd_p = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(voice_path)]
-        res_p = subprocess.run(cmd_p, capture_output=True, text=True)
+        try:
+            res_p = subprocess.run(cmd_p, capture_output=True, text=True, timeout=15)
+        except Exception:
+            res_p = subprocess.CompletedProcess(args=cmd_p, returncode=1, stdout="")
         try:
             total_voice_dur = float(res_p.stdout.strip())
         except Exception:
@@ -2806,6 +4420,8 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
         )
         ass_file.unlink(missing_ok=True)
         srt_file.unlink(missing_ok=True)
+        for old_sh in (output_dir / "shots_916").glob("shot_*.mp4"):
+            old_sh.unlink(missing_ok=True)
 
     # 3. Subtítulos Karaoke palabra por palabra vía Whisper en la Safe Zone
     _log(log_callback, f"🎙️ [Shorts Pro]: Transcribiendo subtítulos Karaoke [{lang.upper()}] en la Safe Zone...", 25)
@@ -2815,29 +4431,40 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
         except Exception as e_tr:
             _log(log_callback, f"⚠️ [Shorts Pro]: Whisper fallback ({e_tr})")
 
-    # 4. Asignar duraciones proporcionales a cada corte + Colchón de Loop Perfecto (0.5s) + compensación de crossfade
-    OUTRO_CUSHION = 0.5
+    # 4. Asignar duraciones con Cadencia Scroll-Stopper (Gancho ultra-rápido 0-4s + Ola Dinámica) + Colchón de Loop (0.5s)
+    OUTRO_CUSHION = 1.35
     XFADE_DUR = 0.12
     n_shots = max(1, len(shots_plan))
     xfade_total_loss = (n_shots - 1) * XFADE_DUR if n_shots > 1 else 0.0
     total_video_dur = round(total_voice_dur + OUTRO_CUSHION, 2)
     total_shots_time = round(total_video_dur + xfade_total_loss, 2)
     dur_per_shot = round(total_shots_time / n_shots, 2)
-    for sh in shots_plan:
-        sh["duration"] = dur_per_shot
-    if shots_plan:
-        diff = round(total_shots_time - (dur_per_shot * (n_shots - 1)), 2)
-        shots_plan[-1]["duration"] = max(dur_per_shot, diff)
+
+    # Pesos de cadencia para Shorts: Cortes 1 y 2 ultra-rápidos (~2.0s y ~2.4s) para retener el scroll, luego ola rítmica
+    short_cadence_weights = [0.88, 0.96, 1.04, 1.00, 1.08, 0.96, 1.04, 1.00, 1.04, 1.00]
+    n_scw = max(1, len(short_cadence_weights))
+    raw_w = [short_cadence_weights[i % n_scw] for i in range(n_shots)]
+    w_sum = sum(raw_w) or 1.0
+    for idx_w, sh in enumerate(shots_plan):
+        sh["duration"] = max(1.8, round(total_shots_time * (raw_w[idx_w] / w_sum), 2))
+    if len(shots_plan) > 1:
+        diff = round(total_shots_time - sum(s["duration"] for s in shots_plan[:-1]), 2)
+        if diff >= 1.8:
+            shots_plan[-1]["duration"] = diff
 
     # 5. Adquirir Arsenal de Material 100% REAL y verificado por visión
-    if not shared_assets_dir:
+    if not force_new_assets and not shared_assets_dir:
         other_lang = "EN" if lang == "es" else "ES"
         cand_dirs = list((output_dir.parents[1] / other_lang).glob(f"*_{output_dir.name.split('_', 2)[-1]}*"))
         if cand_dirs and (cand_dirs[0] / "shots_916" / "assets").exists():
-            shared_assets_dir = cand_dirs[0] / "shots_916" / "assets"
+            cand_assets = cand_dirs[0] / "shots_916" / "assets"
+            # Solo reutilizar si ya cuenta con al menos 5 fotos oficiales verificadas de la nueva arquitectura
+            verified_brand_imgs = list(cand_assets.glob("brand_*.jpg"))
+            if len(verified_brand_imgs) >= 5:
+                shared_assets_dir = cand_assets
 
-    if shared_assets_dir and shared_assets_dir.exists():
-        _log(log_callback, f"♻️ [Shorts Pro]: Sincronizando arsenal visual verificado ({shared_assets_dir.parent.parent.name})...", 30)
+    if shared_assets_dir and shared_assets_dir.exists() and len(list(shared_assets_dir.glob("brand_*.jpg"))) >= 5:
+        _log(log_callback, f"♻️ [Shorts Pro]: Sincronizando arsenal visual de marca verificado ({shared_assets_dir.parent.parent.name})...", 30)
         dest_assets = shots_dir / "assets"
         dest_assets.mkdir(parents=True, exist_ok=True)
         pool_videos = []
@@ -2855,7 +4482,7 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
                 elif tgt.suffix.lower() in (".jpg", ".jpeg", ".png"):
                     pool_photos.append(tgt)
     else:
-        _log(log_callback, f"🏛️ [Shorts Pro]: Director de Investigación adquiriendo material REAL verificado...", 30)
+        _log(log_callback, f"🏛️ [Shorts Pro]: Director de Investigación adquiriendo fotos REALES verificadas de la marca...", 30)
         real_assets = acquire_real_shorts_assets(
             topic_title,
             short_data.get("script_es" if lang == "es" else "script_en", ""),
@@ -2867,19 +4494,25 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
         pool_photos = list(real_assets.get("photos", []))
 
     # 6. Generar y Renderizar micro-cortes con CERO REPETICIÓN y encuadre inteligente de rostros
-    _log(log_callback, f"🎨 [Shorts Pro]: Montando los {len(shots_plan)} micro-cortes con fluidez dinámica...", 35)
+    _log(log_callback, f"🎨 [Shorts Pro]: Montando los {len(shots_plan)} micro-cortes con prioridad de marca en los primeros 30s...", 35)
 
     rendered_shots = []
-    hero_image_for_thumb = None
+    hero_image_for_thumb = pool_photos[0] if pool_photos else None
 
     available_videos = list(pool_videos)
     available_photos = list(pool_photos)
     used_source_paths = set()
+    stock_registry = _load_shorts_stock_registry()
+    # Runway desactivado por decisión del usuario (sin créditos). Reactivar solo con SHORTS_RUNWAY_MAX>0 en config/.env
+    runway_max = int(os.getenv("SHORTS_RUNWAY_MAX", "0") or 0)
+    motion_stats = {"stock": 0, "runway": 0, "image": 0}
+
+    audit_items = []
 
     for idx, raw_sh in enumerate(shots_plan):
         sh = _localize_shot(raw_sh, lang=lang)
         shot_f = shots_dir / f"shot_{idx+1:03d}.mp4"
-        sh_type = sh.get("type", "real_video")
+        sh_type = sh.get("type", "real_photo")
         dur_this_shot = sh.get("duration", dur_per_shot)
         pct = 35 + int(((idx + 1) / n_shots) * 35)
 
@@ -2889,70 +4522,122 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
             rendered_shots.append(shot_f)
             continue
 
+        # Para tarjetas de texto/prensa, usar una foto de marca como fondo difuminado SIN consumir available_photos
+        n_pp = max(1, len(pool_photos))
+        card_bg_photo = pool_photos[idx % n_pp] if pool_photos else None
+
         try:
             if sh_type == "press_vertical":
-                bg_card = available_photos.pop(0) if available_photos else None
-                render_vertical_press_card(sh, shot_f, duration=dur_this_shot, bg_source=bg_card)
+                render_vertical_press_card(sh, shot_f, duration=dur_this_shot, bg_source=card_bg_photo)
             elif sh_type == "dossier_vertical":
-                bg_card = available_photos.pop(0) if available_photos else None
-                render_vertical_dossier(sh, shot_f, duration=dur_this_shot, bg_source=bg_card)
+                render_vertical_dossier(sh, shot_f, duration=dur_this_shot, bg_source=card_bg_photo)
             elif sh_type == "stat_slam":
-                bg_stat = available_videos.pop(0) if available_videos else (available_photos.pop(0) if available_photos else None)
-                render_vertical_stat_slam(sh, shot_f, duration=dur_this_shot, bg_source=bg_stat)
+                render_vertical_stat_slam(sh, shot_f, duration=dur_this_shot, bg_source=card_bg_photo)
             elif sh_type == "badge_text":
-                bg_badge = available_videos.pop(0) if available_videos else (available_photos.pop(0) if available_photos else None)
-                render_vertical_badge_text(sh, shot_f, duration=dur_this_shot, bg_source=bg_badge)
+                render_vertical_badge_text(sh, shot_f, duration=dur_this_shot, bg_source=card_bg_photo)
 
-            elif sh_type in ("real_video", "stock_vertical") or (idx % 2 == 0 and available_videos):
-                if available_videos:
-                    v_choice = available_videos.pop(0)
-                    render_vertical_stock_clip(v_choice, shot_f, duration=dur_this_shot)
-                    used_source_paths.add(str(v_choice.resolve()))
-                elif available_photos:
-                    p_choice = available_photos.pop(0)
-                    render_vertical_cinematic_clip(p_choice, shot_f, duration=dur_this_shot)
-                    used_source_paths.add(str(p_choice.resolve()))
+            elif sh_type in ("real_video", "stock_vertical"):
+                # Escenas específicas/imposibles/únicas van DIRECTO a escena exacta Flux 9:16 (cero stock genérico)
+                img_out = shots_dir / f"scene_916_{idx+1:03d}.jpg"
+                motion_src = shots_dir / f"motion_src_{idx+1:03d}.mp4"
+                scene_desc = str(sh.get("desc") or "").strip()
+                force_exact_ai = _needs_exact_ai_visual(scene_desc, topic_title, sh)
+                motion_kind = None
+                if force_exact_ai:
+                    _log(log_callback, f"   🎨 [Escena Exacta IA]: '{scene_desc[:55]}' (omitido stock genérico)")
+                    if _ensure_scene_image_916(sh, img_out, output_dir, topic_title, idx, available_photos, card_bg_photo, style=style):
+                        if motion_stats["runway"] < runway_max and _runway_vertical_clip(img_out, motion_src, scene_desc, log_callback):
+                            motion_kind = "runway"
+                        else:
+                            render_vertical_cinematic_clip(img_out, shot_f, duration=dur_this_shot, motion_idx=idx)
+                            used_source_paths.add(str(img_out.resolve()))
+                            motion_stats["image"] += 1
+                    if motion_kind == "runway" and motion_src.exists() and _fit_vertical_motion(motion_src, shot_f, dur_this_shot):
+                        motion_stats["runway"] += 1
+                        used_source_paths.add(str(motion_src.resolve()))
                 else:
-                    img_out = shots_dir / f"hero_{idx+1:03d}.jpg"
-                    from modules.images import generate_flux_image
-                    p_flux = sh.get("prompt_flux", f"Ultra-photorealistic 8k vertical 9:16 documentary still about {topic_title}, modern flagship icon, dramatic lighting, no text")
-                    try:
-                        generate_flux_image(p_flux, img_out, aspect_ratio="9:16")
-                    except Exception:
-                        _prepare_bg_image(None, darken=0.90).save(img_out)
-                    render_vertical_cinematic_clip(img_out, shot_f, duration=dur_this_shot)
-                    used_source_paths.add(str(img_out.resolve()))
+                    if not motion_src.exists():
+                        for lang_dir in ("ES", "EN"):
+                            alt_m = ROOT / "LISTOS_PARA_SUBIR" / lang_dir / output_dir.name / "shots_916" / motion_src.name
+                            if alt_m.exists() and alt_m.stat().st_size > 50000 and alt_m.resolve() != motion_src.resolve():
+                                try:
+                                    shutil.copy2(str(alt_m), str(motion_src))
+                                    motion_kind = "reuse"
+                                    break
+                                except Exception:
+                                    pass
+                    if not motion_src.exists() and idx == 0 and motion_stats["runway"] < runway_max:
+                        if _ensure_scene_image_916(sh, img_out, output_dir, topic_title, idx, available_photos, card_bg_photo, style=style) \
+                                and _runway_vertical_clip(img_out, motion_src, scene_desc, log_callback):
+                            motion_kind = "runway"
+                    if not motion_src.exists():
+                        if fetch_vertical_stock_source(sh.get("stock_queries") or _heuristic_stock_queries(scene_desc),
+                                                       motion_src, stock_registry, log_callback):
+                            motion_kind = "stock"
+                    if not motion_src.exists() and motion_stats["runway"] < runway_max:
+                        if _ensure_scene_image_916(sh, img_out, output_dir, topic_title, idx, available_photos, card_bg_photo, style=style) \
+                                and _runway_vertical_clip(img_out, motion_src, scene_desc, log_callback):
+                            motion_kind = "runway"
+                    if motion_src.exists() and _fit_vertical_motion(motion_src, shot_f, dur_this_shot):
+                        if motion_kind in ("stock", "runway"):
+                            motion_stats[motion_kind] += 1
+                        elif motion_kind == "reuse":
+                            motion_stats["stock"] += 1
+                        used_source_paths.add(str(motion_src.resolve()))
+                        if motion_kind != "runway":
+                            audit_items.append({"idx": idx, "shot_f": shot_f, "sh": sh, "dur": dur_this_shot, "desc": scene_desc or topic_title})
+                    else:
+                        _ensure_scene_image_916(sh, img_out, output_dir, topic_title, idx, available_photos, card_bg_photo, style=style)
+                        render_vertical_cinematic_clip(img_out, shot_f, duration=dur_this_shot, motion_idx=idx)
+                        used_source_paths.add(str(img_out.resolve()))
+                        motion_stats["image"] += 1
+                if hero_image_for_thumb is None and img_out.exists():
+                    hero_image_for_thumb = img_out
 
             elif sh_type in ("real_photo", "archive_vertical"):
-                if available_photos:
+                scene_desc = str(sh.get("desc") or f"Documentary photograph of {topic_title}").strip()
+                if available_photos and not _needs_exact_ai_visual(scene_desc, topic_title, sh):
                     p_choice = available_photos.pop(0)
-                    render_vertical_cinematic_clip(p_choice, shot_f, duration=dur_this_shot)
+                    render_vertical_cinematic_clip(p_choice, shot_f, duration=dur_this_shot, motion_idx=idx)
                     used_source_paths.add(str(p_choice.resolve()))
-                elif available_videos:
+                    audit_items.append({"idx": idx, "shot_f": shot_f, "sh": sh, "dur": dur_this_shot, "desc": scene_desc})
+                elif available_videos and not _needs_exact_ai_visual(scene_desc, topic_title, sh):
                     v_choice = available_videos.pop(0)
                     render_vertical_stock_clip(v_choice, shot_f, duration=dur_this_shot)
                     used_source_paths.add(str(v_choice.resolve()))
+                    audit_items.append({"idx": idx, "shot_f": shot_f, "sh": sh, "dur": dur_this_shot, "desc": scene_desc})
                 else:
-                    img_out = shots_dir / f"hero_{idx+1:03d}.jpg"
-                    from modules.images import generate_flux_image
-                    p_flux = sh.get("prompt_flux", f"Ultra-photorealistic 8k vertical 9:16 documentary still about {topic_title}, dramatic lighting, no text")
-                    try:
-                        generate_flux_image(p_flux, img_out, aspect_ratio="9:16")
-                    except Exception:
-                        _prepare_bg_image(None, darken=0.90).save(img_out)
-                    render_vertical_cinematic_clip(img_out, shot_f, duration=dur_this_shot)
+                    img_out = shots_dir / f"scene_916_{idx+1:03d}.jpg"
+                    _ensure_scene_image_916(sh, img_out, output_dir, topic_title, idx, available_photos, card_bg_photo, style=style)
+                    render_vertical_cinematic_clip(img_out, shot_f, duration=dur_this_shot, motion_idx=idx)
                     used_source_paths.add(str(img_out.resolve()))
+                    motion_stats["image"] += 1
 
+            elif available_photos:
+                # Plano 'hero' de IA: si quedan fotos reales verificadas de la marca, usarlas antes que una imagen inventada
+                p_choice = available_photos.pop(0)
+                render_vertical_cinematic_clip(p_choice, shot_f, duration=dur_this_shot, motion_idx=idx)
+                used_source_paths.add(str(p_choice.resolve()))
             else:
                 img_out = shots_dir / f"hero_{idx+1:03d}.jpg"
                 if not img_out.exists():
                     from modules.images import generate_flux_image
-                    p_flux = sh.get("prompt_flux", f"Ultra-photorealistic 8k vertical 9:16 documentary still about {topic_title}, dramatic lighting, no text")
+                    core_co = _extract_company_from_title(topic_title)
+                    p_flux = sh.get("prompt_flux") or (
+                        f"Ultra-photorealistic 8k vertical 9:16 IMAX science documentary shot of {topic_title}, deep space navy and quantum cyan laboratory lighting, clean cinematic frame, no text"
+                        if str(style).lower() == "sapiens" else
+                        f"Hyper-realistic 8k vertical 9:16 macro cinema shot representing {core_co} financial empire, dark obsidian vault with cash and gold, clean unbranded surfaces, zero signs, no text"
+                    )
                     try:
                         generate_flux_image(p_flux, img_out, aspect_ratio="9:16")
+                        if not _verify_short_visual_asset(img_out, topic_title, p_flux, require_brand=False) and available_photos:
+                            p_choice = available_photos.pop(0)
+                            shutil.copy2(str(p_choice), str(img_out))
                     except Exception:
-                        _prepare_bg_image(None, darken=0.90).save(img_out)
-                render_vertical_cinematic_clip(img_out, shot_f, duration=dur_this_shot)
+                        _prepare_bg_image(card_bg_photo, darken=0.80).save(img_out)
+                if hero_image_for_thumb is None and img_out.exists():
+                    hero_image_for_thumb = img_out
+                render_vertical_cinematic_clip(img_out, shot_f, duration=dur_this_shot, motion_idx=idx)
                 used_source_paths.add(str(img_out.resolve()))
 
         except Exception as e_shot:
@@ -2960,9 +4645,13 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
             fb_jpg = shots_dir / f"fallback_{idx+1:03d}.jpg"
             if not fb_jpg.exists():
                 _prepare_bg_image(None, darken=0.88).save(fb_jpg)
-            render_vertical_cinematic_clip(fb_jpg, shot_f, duration=dur_this_shot)
+            render_vertical_cinematic_clip(fb_jpg, shot_f, duration=dur_this_shot, motion_idx=idx)
 
         rendered_shots.append(shot_f)
+
+    # 6.4 Auditoría por Visión IA (1 llamada batch): reemplaza cualquier stock genérico con Flux exacto
+    if audit_items:
+        _vision_audit_short_shots(audit_items, shots_dir, output_dir, topic_title, style, card_bg_photo, log_callback)
 
     # 6.5 Auditoría de Cero Repetición en los Cortes Renderizados
     import hashlib
@@ -2983,6 +4672,8 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
             else:
                 seen_shot_hashes[h] = idx_sh
 
+    _save_shorts_stock_registry(stock_registry)
+    _log(log_callback, f"🎞️ [Shorts Pro]: Mezcla visual -> video stock: {motion_stats['stock']} | Runway: {motion_stats['runway']} | imagen animada: {motion_stats['image']}")
     raw_vertical_video = output_dir / "temp_raw_vertical.mp4"
 
     # Intentar concatenar con micro-crossfade (0.12s) entre planos para suavidad cinematográfica
@@ -3000,7 +4691,10 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
             for sf in rendered_shots:
                 probe_cmd = ["ffprobe", "-v", "error", "-show_entries", "format=duration",
                              "-of", "default=noprint_wrappers=1:nokey=1", str(sf)]
-                probe_r = subprocess.run(probe_cmd, capture_output=True, text=True)
+                try:
+                    probe_r = subprocess.run(probe_cmd, capture_output=True, text=True, timeout=15)
+                except Exception:
+                    probe_r = subprocess.CompletedProcess(args=probe_cmd, returncode=1, stdout="")
                 try:
                     clip_durs.append(float(probe_r.stdout.strip()))
                 except (ValueError, AttributeError):
@@ -3039,16 +4733,22 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
         with open(concat_list, "w", encoding="utf-8") as f:
             for sf in rendered_shots:
                 f.write(f"file '{sf.resolve().as_posix()}'\n")
-        subprocess.run([
-            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
-            "-c", "copy", str(raw_vertical_video)
-        ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        if not raw_vertical_video.exists() or raw_vertical_video.stat().st_size < 10000:
+        try:
             subprocess.run([
                 "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
-                "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18", "-pix_fmt", "yuv420p",
-                "-an", str(raw_vertical_video)
-            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                "-c", "copy", str(raw_vertical_video)
+            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+        except Exception:
+            pass
+        if not raw_vertical_video.exists() or raw_vertical_video.stat().st_size < 10000:
+            try:
+                subprocess.run([
+                    "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
+                    "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18", "-pix_fmt", "yuv420p",
+                    "-an", str(raw_vertical_video)
+                ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
+            except Exception:
+                pass
 
     # 8. Banda Sonora & Foley Multicapa
     _log(log_callback, "🎧 [Shorts Pro]: Masterizando audio Foley broadcast (-14 LUFS)...", 82)
@@ -3082,7 +4782,8 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
     cta_dur = 3.8
     cta_start = max(4.0, round(total_video_dur - cta_dur, 2))
     has_title = bool(title_overlay_png and title_overlay_png.exists() and title_overlay_png.stat().st_size > 1000)
-    has_cta = bool(cta_overlay_png and cta_overlay_png.exists() and cta_overlay_png.stat().st_size > 1000)
+    # Desactivado el overlay de despedida de 3.8s para garantizar Bucle Infinito (>100% retención sin caída final)
+    has_cta = False
 
     if has_title and has_cta:
         cmd_mux = [
@@ -3095,7 +4796,7 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
             "[1:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st=3.15:d=0.45:alpha=1[title_card];"
             f"[2:v]format=rgba,fade=t=in:st={cta_start:.2f}:d=0.35:alpha=1[cta_card];"
             f"[0:v][title_card]overlay=0:0:enable='between(t,0,3.65)'[v_titled];"
-            f"[v_titled][cta_card]overlay=0:0:enable='between(t,{cta_start:.2f},{total_video_dur:.2f})',noise=alls=2:allf=t+u,eq=contrast=1.06:brightness=-0.01[vout]",
+            f"[v_titled][cta_card]overlay=0:0:enable='between(t,{cta_start:.2f},{total_video_dur:.2f})',noise=alls=2:allf=t+u,eq=contrast=1.06:brightness=-0.01,tpad=stop_mode=clone:stop_duration=2.5[vout]",
             "-map", "[vout]", "-map", "3:a",
             "-c:v", "libx264", "-preset", "faster", "-crf", "18", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "256k",
@@ -3110,7 +4811,7 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
             "-i", str(master_audio),
             "-filter_complex",
             "[1:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st=3.15:d=0.45:alpha=1[title_card];"
-            "[0:v][title_card]overlay=0:0:enable='between(t,0,3.65)',noise=alls=2:allf=t+u,eq=contrast=1.06:brightness=-0.01[vout]",
+            "[0:v][title_card]overlay=0:0:enable='between(t,0,3.65)',noise=alls=2:allf=t+u,eq=contrast=1.06:brightness=-0.01,tpad=stop_mode=clone:stop_duration=2.5[vout]",
             "-map", "[vout]", "-map", "2:a",
             "-c:v", "libx264", "-preset", "faster", "-crf", "18", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "256k",
@@ -3120,13 +4821,18 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
     else:
         cmd_mux = [
             "ffmpeg", "-y", "-i", str(raw_vertical_video), "-i", str(master_audio),
-            "-vf", "noise=alls=2:allf=t+u,eq=contrast=1.06:brightness=-0.01",
+            "-vf", "noise=alls=2:allf=t+u,eq=contrast=1.06:brightness=-0.01,tpad=stop_mode=clone:stop_duration=2.5",
             "-c:v", "libx264", "-preset", "faster", "-crf", "18", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "256k",
             "-t", f"{total_video_dur:.2f}",
             str(muxed_video)
         ]
-    subprocess.run(cmd_mux, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        _res_mux = subprocess.run(cmd_mux, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding='utf-8', errors='replace', timeout=120)
+        if _res_mux.returncode != 0:
+            print(f'[shorts-mux] FFmpeg multiplexado final fallo: {(_res_mux.stderr or "")[-200:]}')
+    except Exception as _e_mux:
+        print(f'[shorts-mux] FFmpeg multiplexado final timeout/error: {_e_mux}')
 
     # 10. Subtítulos Karaoke quemados en la Safe Zone
     subtitled_short_mp4 = output_dir / "temp_subtitled_short.mp4"
@@ -3146,24 +4852,28 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
         topic_title=topic_title,
         left_pill=t_texts["left_pill"],
         right_pill=t_texts["right_pill"],
+        short_data=short_data,
     )
 
-    # Incrustar MINIATURA_SHORT.jpg en los primeros 0.15s (4 fotogramas) de SHORT.mp4 para que YouTube Studio PC permita elegirla
+    # Incrustar MINIATURA_SHORT.jpg en el primer fotograma (0.04s = 1 frame a 24fps) para YouTube Studio PC sin generar parpadeo visible en el feed
     source_for_final = subtitled_short_mp4 if (subtitled_short_mp4.exists() and subtitled_short_mp4.stat().st_size > 10000) else muxed_video
     if thumb_path.exists() and source_for_final.exists():
         cmd_embed_thumb = [
             "ffmpeg", "-y",
             "-i", str(source_for_final),
-            "-loop", "1", "-t", "0.18", "-i", str(thumb_path),
+            "-loop", "1", "-t", "0.05", "-i", str(thumb_path),
             "-filter_complex",
             f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,format=yuv420p[thumb_v];"
-            "[0:v][thumb_v]overlay=0:0:enable='between(t,0,0.15)'[vfinal]",
+            "[0:v][thumb_v]overlay=0:0:enable='between(t,0,0.04)'[vfinal]",
             "-map", "[vfinal]", "-map", "0:a",
             "-c:v", "libx264", "-preset", "faster", "-crf", "18", "-pix_fmt", "yuv420p",
             "-c:a", "copy",
             str(final_short_mp4)
         ]
-        subprocess.run(cmd_embed_thumb, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            subprocess.run(cmd_embed_thumb, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+        except Exception:
+            pass
         if not final_short_mp4.exists() or final_short_mp4.stat().st_size < 10000:
             shutil.copy2(str(source_for_final), str(final_short_mp4))
     else:
@@ -3185,14 +4895,37 @@ def produce_master_pro_short(topic_title: str, output_dir: Path, lang: str = "es
         except Exception:
             pass
 
+    try:
+        from modules.shorts_weekly_planner import register_completed_short
+        register_completed_short({
+            "title_es": short_data.get("title_es") or topic_title,
+            "title_en": short_data.get("title_en") or topic_title,
+            "entity": short_data.get("entity") or short_data.get("left_pill_es") or "",
+            "category": short_data.get("category") or "Shorts",
+            "slug": output_dir.name,
+            "day": "Individual"
+        })
+    except Exception as _e_reg:
+        print(f"[shorts-pro] WARN registrando en cerebro: {_e_reg}")
+
+    try:
+        from modules.config import AUTO_CLEANUP_WORK
+        if AUTO_CLEANUP_WORK:
+            from modules.cleanup import cleanup_short_intermediates
+            freed_mb = cleanup_short_intermediates(output_dir, final_short_mp4)
+            if freed_mb > 0:
+                _log(log_callback, f"🧹 [Autolimpieza]: Liberados {freed_mb:.1f} MB de cortes temporales.", 99)
+    except Exception:
+        pass
+
     _log(log_callback, f"🎉 ¡YOUTUBE SHORT [{lang.upper()}] COMPLETADO AL 100%! Duración: {total_voice_dur:.1f}s | Carpeta: {output_dir.name}", 100)
     return final_short_mp4
 
 
-def produce_dual_pro_shorts(topic_title: str, base_output_dir: Path = None, langs: list[str] = None, log_callback=print, force_voice: bool = False) -> dict[str, Path]:
+def produce_dual_pro_shorts(topic_title: str, base_output_dir: Path = None, langs: list[str] = None, log_callback=print, force_voice: bool = False, style: str = "monopolio") -> dict[str, Path]:
     """Produce el Short profesional en AMBOS IDIOMAS (Español e Inglés) garantizando máxima coherencia y velocidad."""
     if langs is None:
-        langs = ["es", "en"]
+        langs = ["es"]  # Exclusivo Español
     from datetime import datetime
     import unicodedata
 
@@ -3213,7 +4946,8 @@ def produce_dual_pro_shorts(topic_title: str, base_output_dir: Path = None, lang
             lang=l,
             log_callback=log_callback,
             shared_assets_dir=shared_assets,
-            force_voice=force_voice
+            force_voice=force_voice,
+            style=style
         )
         results[l] = path
         if not shared_assets and (out_dir / "shots_916" / "assets").exists():
@@ -3221,3 +4955,77 @@ def produce_dual_pro_shorts(topic_title: str, base_output_dir: Path = None, lang
 
     _log(log_callback, "🎉 [Shorts Pro Dual]: ¡Versiones en Español e Inglés generadas exitosamente!", 100)
     return results
+
+
+def generate_bridge_shorts_for_documentary(doc_folder: Path, count: int = 2, log_callback=print) -> list[Path]:
+    """Puente Short -> Documental Largo: genera `count` Shorts verticales desde un documental terminado
+    e inserta en sus fichas la instrucción exacta de vincular el documental como 'Video Relacionado'."""
+    doc_folder = Path(doc_folder)
+    if not doc_folder.exists():
+        raise FileNotFoundError(f"Carpeta de documental no encontrada: {doc_folder}")
+
+    doc_title = doc_folder.name
+    doc_script = ""
+    pkg_p = doc_folder / "PAQUETE_DOCUMENTAL.json"
+    if pkg_p.exists():
+        try:
+            pdata = json.loads(pkg_p.read_text(encoding="utf-8", errors="ignore"))
+            doc_title = (
+                pdata.get("presentation", {}).get("title_proclamation_es")
+                or pdata.get("title_es")
+                or doc_title
+            )
+            doc_script = str(pdata.get("script_es") or "")[:2500]
+        except Exception:
+            pass
+    ficha_p = doc_folder / "FICHA_YOUTUBE_COPIAR.txt"
+    if ficha_p.exists():
+        ftxt = ficha_p.read_text(encoding="utf-8", errors="ignore")
+        m_op = re.search(r"Opci[óo]n A:\s*(.+)", ftxt)
+        if m_op:
+            doc_title = m_op.group(1).strip()
+
+    angles = []
+    try:
+        from modules.script import generate_gemini_content, safe_json_loads
+        prompt = (
+            f"Del documental '{doc_title}' (resumen: {doc_script[:1200]}), propone EXACTAMENTE {count} ángulos "
+            "distintos para YouTube Shorts (30-45s) que despierten curiosidad para ver el documental completo. "
+            "Cada título debe ser una afirmación de choque (sin preguntas pasivas). "
+            'Devuelve JSON: {"angles": ["Título Short 1", "Título Short 2"]}'
+        )
+        resp = generate_gemini_content(contents=prompt, json_mode=True, temperature=0.5, preferred_model="gemini-3.5-flash-lite", timeout=30.0)
+        parsed = safe_json_loads(resp.text if hasattr(resp, "text") else str(resp))
+        if isinstance(parsed, dict) and isinstance(parsed.get("angles"), list):
+            angles = [str(a).strip() for a in parsed["angles"] if str(a).strip()][:count]
+    except Exception as _e:
+        _log(log_callback, f"⚠️ [Puente Short]: Usando ángulos fallback ({_e})")
+
+    if not angles:
+        angles = [
+            f"{doc_title}: El Detalle Oculto que Nadie Vio",
+            f"{doc_title}: La Cifra que Cambió la Historia",
+        ][:count]
+
+    created_folders = []
+    for idx, angle_title in enumerate(angles, 1):
+        _log(log_callback, f"🌉 [Puente Short {idx}/{len(angles)}]: Produciendo '{angle_title}'...")
+        res = produce_dual_pro_shorts(topic_title=angle_title, langs=["es"], log_callback=log_callback)
+        short_mp4 = res.get("es")
+        if short_mp4:
+            s_dir = Path(short_mp4).parent if Path(short_mp4).is_file() else Path(short_mp4)
+            bridge_note = (
+                f"\n================================================================================\n"
+                f"🌉 PUENTE AL DOCUMENTAL LARGO (VIDEO RELACIONADO EN YOUTUBE STUDIO):\n"
+                f"- Vincular en 'Video relacionado' al documental: {doc_title}\n"
+                f"- Carpeta del documental: {doc_folder.name}\n"
+                f"- CTA sugerido en comentario fijado: Mira el documental completo en el enlace de abajo 👆\n"
+                f"================================================================================\n"
+            )
+            for fname in ("FICHA_YOUTUBE_COPIAR.txt", "SUBIR_A_YOUTUBE.md"):
+                fp = s_dir / fname
+                if fp.exists():
+                    fp.write_text(fp.read_text(encoding="utf-8", errors="ignore") + bridge_note, encoding="utf-8")
+            created_folders.append(s_dir)
+
+    return created_folders

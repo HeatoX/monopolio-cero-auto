@@ -1,0 +1,241 @@
+"""
+Orquestador Cloud 100% Autónomo para MONOPOLIO CERO (@MONOPOLIOCERO).
+
+Ejecuta el motor editorial completo en modo $0 (sin gastar ElevenLabs/Runway/Replicate):
+1. Activa bypass instantáneo hacia Gemini 2.5 Flash Human TTS ('Orus') y B-roll HD auditado.
+2. Selecciona un tema inédito del catálogo de negocios/poder global con memoria anti-repetición.
+3. Produce Short vertical (9:16) o Documental Largo (16:9).
+4. Publica automáticamente en YouTube (@MONOPOLIOCERO) vía modules/youtube_uploader.py.
+5. Envía el video + enlace de YouTube + ficha de publicación a Telegram.
+
+Uso:
+    python cloud_runner.py --mode short --upload-youtube
+    python cloud_runner.py --mode largo --upload-youtube
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import logging
+import os
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s", datefmt="%H:%M:%S")
+logger = logging.getLogger("MonopolioCero.CloudRunner")
+
+STATE_FILE = ROOT / "brain" / "cloud_rotation_state.json"
+
+SEED_TOPICS: List[str] = [
+    "Cómo BlackRock controla más dinero que el PIB de casi todos los países del planeta",
+    "El secreto oscuro de Luxottica: el monopolio invisible detrás del 80% de las gafas del mundo",
+    "Por qué De Beers escondió millones de diamantes para inventar su escasez",
+    "ASML: la única empresa en la Tierra capaz de fabricar los chips más avanzados",
+    "Cómo Boeing sacrificó su ingeniería de élite por Wall Street y perdió el cielo",
+    "El imperio silencioso de Cargill: la familia privada que controla la comida global",
+    "Por qué Kodak inventó la cámara digital en 1975 y la enterró para proteger su monopolio",
+    "Cómo Nvidia pasó de tarjetas para videojuegos a controlar el futuro de la inteligencia artificial",
+    "El colapso de Enron: el fraude financiero más sofisticado de la historia moderna",
+    "Cómo Visa y Mastercard construyeron el peaje invisible del dinero mundial",
+    "El cártel de las bombillas Phoebus: el pacto secreto que inventó la obsolescencia programada",
+    "Cómo TSMC se convirtió en el escudo de silicio más estratégico del planeta",
+]
+
+
+def _load_state() -> Dict[str, Any]:
+    if STATE_FILE.is_file():
+        try:
+            return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"used_topics": [], "history": []}
+
+
+def _save_state(state: Dict[str, Any]) -> None:
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    state["history"] = state.get("history", [])[-300:]
+    STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _pick_fresh_topic(state: Dict[str, Any]) -> str:
+    import random
+    used = {t.lower().strip() for t in state.get("used_topics", [])}
+    candidates = list(SEED_TOPICS)
+
+    # Incorporar temas del catálogo existente si está disponible
+    try:
+        from modules import topic_catalog  # type: ignore
+        for attr in ("TOPICS", "TOPIC_CATALOG", "CATALOG", "ALL_TOPICS"):
+            raw = getattr(topic_catalog, attr, None)
+            if isinstance(raw, list):
+                for item in raw:
+                    if isinstance(item, dict):
+                        t = item.get("title") or item.get("titulo") or item.get("topic")
+                    else:
+                        t = str(item)
+                    if t and str(t) not in candidates:
+                        candidates.append(str(t))
+    except Exception:
+        pass
+
+    unused = [c for c in candidates if c.lower().strip() not in used]
+    if unused:
+        # Auto-optimización: ponderar temas según los pilares ganadores de Monopolio Cero
+        try:
+            from modules.monopolio_growth_analyst import classify_power_pillar, load_monopolio_insights
+            weights = (load_monopolio_insights() or {}).get("pillar_weights") or {}
+            if weights:
+                w_list = [float(weights.get(classify_power_pillar(c), 1.0)) for c in unused[:40]]
+                return random.choices(unused[:40], weights=w_list, k=1)[0]
+        except Exception:
+            pass
+        return unused[0]
+    return f"Investigación profunda: {candidates[0]}"
+
+
+def _activate_free_cloud_bypass() -> None:
+    """Evita intentar ElevenLabs/Runway/Replicate sin saldo: salta directo a Gemini Human TTS (Orus) y B-roll HD."""
+    if os.getenv("FREE_CLOUD_MODE", "1").strip() in {"1", "true", "yes"}:
+        os.environ["ELEVENLABS_API_KEY"] = ""
+        os.environ["RUNWAY_API_KEY"] = ""
+        os.environ["REPLICATE_API_TOKEN"] = ""
+        try:
+            from modules.voice import ElevenLabsQuotaManager
+            ElevenLabsQuotaManager.mark_quota_exceeded("FREE_CLOUD_MODE_ACTIVE")
+            logger.info("✅ Modo $0 activo: bypass directo a Gemini 2.5 Flash Human TTS (Orus) + B-roll HD.")
+        except Exception as exc:
+            logger.debug("Bypass ElevenLabsQuotaManager omitido: %s", exc)
+
+
+def _notify_telegram(folder: Path, yt_result: Optional[Dict[str, Any]], topic: str, is_short: bool) -> None:
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        return
+
+    import requests
+    video_file = (folder / "SHORT.mp4") if is_short else (folder / "VIDEO.mp4")
+    yt_url = (yt_result or {}).get("url") or ""
+    fmt = "SHORT 9:16" if is_short else "DOCUMENTAL 16:9"
+    caption = (
+        f"🎬 *MONOPOLIO CERO — {fmt}*\n\n"
+        f"📌 *Tema:* {topic}\n"
+        + (f"🚀 *YouTube:* {yt_url}\n" if yt_url else "")
+    )[:1000]
+
+    api = f"https://api.telegram.org/bot{token}"
+    try:
+        if video_file.is_file() and (video_file.stat().st_size / (1024 * 1024)) <= 49.0:
+            with open(video_file, "rb") as vf:
+                requests.post(
+                    f"{api}/sendVideo",
+                    data={"chat_id": chat_id, "caption": caption, "parse_mode": "Markdown", "supports_streaming": "true"},
+                    files={"video": (video_file.name, vf, "video/mp4")},
+                    timeout=180,
+                ).raise_for_status()
+        else:
+            requests.post(
+                f"{api}/sendMessage",
+                json={"chat_id": chat_id, "text": caption, "parse_mode": "Markdown"},
+                timeout=30,
+            ).raise_for_status()
+        logger.info("✅ Notificación enviada a Telegram.")
+    except Exception as exc:
+        logger.warning("Error enviando notificación a Telegram: %s", exc)
+
+
+def _find_latest_output_folder(before_set: set[Path], is_short: bool) -> Optional[Path]:
+    base = ROOT / "LISTOS_PARA_SUBIR" / "ES"
+    if not base.is_dir():
+        return None
+    target_name = "SHORT.mp4" if is_short else "VIDEO.mp4"
+    new_dirs = [p for p in base.iterdir() if p.is_dir() and p not in before_set and (p / target_name).is_file()]
+    if new_dirs:
+        return max(new_dirs, key=lambda p: p.stat().st_mtime)
+    all_dirs = [p for p in base.iterdir() if p.is_dir() and (p / target_name).is_file()]
+    return max(all_dirs, key=lambda p: p.stat().st_mtime) if all_dirs else None
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Monopolio Cero — Cloud Autonomous Runner ($0)")
+    parser.add_argument("--mode", choices=["short", "largo"], default="short")
+    parser.add_argument("--topic", type=str, default="")
+    parser.add_argument("--upload-youtube", action="store_true")
+    parser.add_argument("--privacy", type=str, default=os.getenv("YOUTUBE_PRIVACY", "public"))
+    parser.add_argument("--analyze-only", action="store_true")
+    args = parser.parse_args()
+
+    # Bot Analista Semanal automático (Finanzas & Poder)
+    try:
+        from modules.monopolio_growth_analyst import run_monopolio_growth_analysis, should_run_weekly_analysis
+        if args.analyze_only:
+            run_monopolio_growth_analysis(notify_telegram=True)
+            return
+        if args.upload_youtube and should_run_weekly_analysis():
+            run_monopolio_growth_analysis(notify_telegram=True)
+    except Exception:
+        pass
+
+    t0 = time.time()
+    _activate_free_cloud_bypass()
+
+    state = _load_state()
+    topic = args.topic.strip() or _pick_fresh_topic(state)
+    is_short = args.mode == "short"
+
+    es_dir = ROOT / "LISTOS_PARA_SUBIR" / "ES"
+    es_dir.mkdir(parents=True, exist_ok=True)
+    before_dirs = {p for p in es_dir.iterdir() if p.is_dir()}
+
+    logger.info("🎬 Iniciando MONOPOLIO CERO [%s]: %s", args.mode.upper(), topic)
+
+    out_folder: Optional[Path] = None
+    if is_short:
+        from modules.shorts import generate_independent_short
+        slug = f"short_{datetime.datetime.now().strftime('%Y%m%d_%H%M')}"
+        out_folder = es_dir / slug
+        generate_independent_short(topic, out_folder, lang="es")
+    else:
+        import run as mc_run
+        ns = argparse.Namespace(tema=topic, idioma="es", solo_es=True, preview=False, estilo="monopolio")
+        mc_run.cmd_largo(ns)
+        out_folder = _find_latest_output_folder(before_dirs, is_short=False)
+
+    if not out_folder or not out_folder.is_dir():
+        out_folder = _find_latest_output_folder(before_dirs, is_short=is_short)
+
+    if not out_folder:
+        raise RuntimeError("No se encontró la carpeta de video generada en LISTOS_PARA_SUBIR/ES")
+
+    yt_res: Optional[Dict[str, Any]] = None
+    tok_path = ROOT / "brain" / "youtube_token.json"
+    if args.upload_youtube and tok_path.is_file() and tok_path.stat().st_size > 20:
+        from modules.youtube_uploader import auto_publish_from_folder
+        yt_res = auto_publish_from_folder(str(out_folder), lang="es", privacy=args.privacy)
+        logger.info("🚀 Resultado YouTube: %s", yt_res)
+    elif args.upload_youtube:
+        logger.info("ℹ️ Sin token OAuth de @MONOPOLIOCERO aún: video enviado a Telegram listo para subir.")
+
+    _notify_telegram(out_folder, yt_res, topic, is_short=is_short)
+
+    state.setdefault("used_topics", []).append(topic)
+    state.setdefault("history", []).append({
+        "date": datetime.datetime.now().isoformat(timespec="seconds"),
+        "mode": args.mode,
+        "topic": topic,
+        "youtube": (yt_res or {}).get("url", ""),
+    })
+    _save_state(state)
+    logger.info("✨ Monopolio Cero completado en %.1fs -> %s", time.time() - t0, out_folder)
+
+
+if __name__ == "__main__":
+    main()

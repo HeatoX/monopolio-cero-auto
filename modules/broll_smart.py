@@ -55,6 +55,8 @@ _CLIP_PROCESSOR = None
 # Palabras negativas para penalizar material irrelevante
 GENERIC_NEGATIVES = [
     "happy smiling people in office",
+    "tourist vlogger selfie man with sunglasses talking to camera outdoors modern day walking tour",
+    "petri dish blue gloves laboratory medical clinical biology pipettes sterile equipment",
     "abstract colorful background",
     "futuristic glowing neon tunnel",
     "generic business handshake",
@@ -68,13 +70,16 @@ GENERIC_NEGATIVES = [
 ]
 
 FORBIDDEN_KEYWORDS = {
-    "fitness", "gym", "workout", "yoga", "sports", "soccer", "football", "basketball",
+    "fitness", "gym", "petri", "dish", "pipette", "pipettes", "biology", "microbiology", "cell culture", "vlog", "vlogger", "walking tour", "workout", "yoga", "sports", "soccer", "football", "basketball",
     "vacation", "resort", "tourist", "tourism", "bikini", "swimwear", "cocktail", "party", "dancing", "dance", "disco", "club",
     "fashion", "fashion model", "cooking", "food recipe", "baking", "restaurant meal",
     "tropical beach", "paradise island", "waterfall",
     "high five", "cafeteria break",
     "happy family picnic", "pet dog puppy", "selfie", "influencer", "gaming", "gamer", "vr headset",
-    "beauty salon", "makeup tutorial"
+    "beauty salon", "makeup tutorial",
+    "skydiving", "skydive", "parachute", "ifly", "wind tunnel", "indoor skydiving",
+    "surfing", "surfer", "skateboard", "snowboard", "extreme sports",
+    "ocean waves", "sea waves", "nature 4k", "relaxation", "meditation", "wedding", "couple"
 }
 
 
@@ -228,7 +233,9 @@ def find_archive_image(entity: str, query: str = "", out_jpg: Path = None, log=p
             candidate_list = []
             for pid, pdata in pages.items():
                 title = pdata.get("title", "").lower()
-                if any(ext in title for ext in (".ogv", ".webm", ".ogg", ".pdf", ".mid")):
+                if any(ext in title for ext in (".ogv", ".webm", ".ogg", ".pdf", ".mid", ".svg")):
+                    continue
+                if any(bad_t in title for bad_t in ("diagram", "chart", "graph", "scatter", "plot", "scheme", "map_of", "aviacionavion", "orders_and_deliveries")):
                     continue
                 # El título DEBE contener la entidad para garantizar COHERENCIA ABSOLUTA (CERO fotos ajenas)
                 if entity.lower() in title:
@@ -261,8 +268,8 @@ def find_archive_image(entity: str, query: str = "", out_jpg: Path = None, log=p
                     _format_archive_to_1080p(img_resp.content, out_jpg)
                     _safe_log(log, f"✅ [Archivo Real]: Imagen obtenida desde Wikipedia para '{entity}' ({out_jpg.name})")
                     return out_jpg
-    except Exception:
-        pass
+    except Exception as e:
+        _safe_log(log, f"[broll] ⚠️ Fallo consulta Wikipedia para '{entity}': {e}")
 
     return None
 
@@ -341,8 +348,8 @@ def find_wikimedia_video(query: str, out_mp4: Path, duration: float = 6.5, used:
                 if out_mp4.exists() and out_mp4.stat().st_size > 15000:
                     _safe_log(log, f"🏛️ [Wikimedia Video]: Metraje real descargado para '{query}' ({duration:.1f}s)")
                     return out_mp4
-    except Exception:
-        pass
+    except Exception as e:
+        _safe_log(log, f"[broll] ⚠️ Fallo búsqueda Wikimedia Video '{query}': {e}")
     return None
 
 
@@ -399,9 +406,34 @@ def find_internet_archive_video(query: str, out_mp4: Path, duration: float = 6.5
             if res.returncode == 0 and out_mp4.exists() and out_mp4.stat().st_size > 15000:
                 _safe_log(log, f"🎞️ [Internet Archive]: Metraje de archivo descargado para '{query}' ({duration:.1f}s)")
                 return out_mp4
-    except Exception:
-        pass
+    except Exception as e:
+        _safe_log(log, f"[broll] ⚠️ Fallo búsqueda Internet Archive '{query}': {e}")
     return None
+
+
+
+def _clip_filter(scored, query, desc, log=print, top_n=6):
+    """Verifica con CLIP la miniatura real de los mejores candidatos; descarta lo que no se parece a la escena."""
+    import io
+    from PIL import Image
+    min_score = float(os.getenv("STOCK_CLIP_MIN", "0.22"))
+    text = f"a real photo of {query}. {str(desc)[:120]}"
+    best = []
+    for rel, cand in sorted(scored, key=lambda x: x[0], reverse=True)[:top_n]:
+        try:
+            if not cand.get("thumb"):
+                continue
+            r = requests.get(cand["thumb"], timeout=10)
+            img = Image.open(io.BytesIO(r.content)).convert("RGB")
+            s = score_image_text(img, text)
+            if s >= min_score:
+                best.append((s, cand))
+        except Exception:
+            continue
+    best.sort(key=lambda x: x[0], reverse=True)
+    if not best:
+        _safe_log(log, f"[broll] CLIP rechazo todo el stock para '{query}' (min {min_score}); se usara archivo real/IA")
+    return best[:1]
 
 
 def find_stock_clip(desc: str, query: str, out_mp4: Path, duration: float = 6.5,
@@ -426,8 +458,8 @@ def find_stock_clip(desc: str, query: str, out_mp4: Path, duration: float = 6.5,
             doc_clip = find_documentary_clip(query, out_mp4, duration=duration, log=log)
             if doc_clip and doc_clip.exists() and doc_clip.stat().st_size > 10000:
                 return doc_clip
-        except Exception:
-            pass
+        except Exception as e:
+            _safe_log(log, f"[broll] ⚠️ Fallo archivo histórico para '{query}': {e}")
 
     pexels_key = os.getenv("PEXELS_API_KEY", "").strip()
     pixabay_key = os.getenv("PIXABAY_API_KEY", "").strip()
@@ -465,8 +497,8 @@ def find_stock_clip(desc: str, query: str, out_mp4: Path, duration: float = 6.5,
                             "rank": idx_v,
                             "source": "pexels"
                         })
-        except Exception:
-            pass
+        except Exception as e:
+            _safe_log(log, f"[broll] ⚠️ Fallo API Pexels para '{query}': {e}")
 
     # 2. Pixabay (complementar pool de videos reales)
     if len(candidates) < 6 and pixabay_key:
@@ -498,8 +530,8 @@ def find_stock_clip(desc: str, query: str, out_mp4: Path, duration: float = 6.5,
                             "rank": idx_h + 5,
                             "source": "pixabay"
                         })
-        except Exception:
-            pass
+        except Exception as e:
+            _safe_log(log, f"[broll] ⚠️ Fallo API Pixabay para '{query}': {e}")
 
     target_terms = set(re.findall(r'\b[a-zA-Z]{3,}\b', f"{query} {desc}".lower()))
     stop_words = {
@@ -521,12 +553,13 @@ def find_stock_clip(desc: str, query: str, out_mp4: Path, duration: float = 6.5,
         if negative_keywords and any(neg.lower() in c_tags for neg in negative_keywords if len(neg) > 2):
             continue
         matches = [w for w in target_terms if w in c_tags]
-        # Si Pexels/Pixabay devolvió el video directamente para `query` y pasó el filtro negativo,
-        # conservarlo con score base 0.5 aunque su URL slug esté abreviado.
-        relevance = float(len(matches)) if matches else max(0.1, 0.8 - cand.get("rank", 0) * 0.08)
+        if target_terms and not matches:
+            continue
+        relevance = float(len(matches)) + max(0.0, 0.5 - cand.get("rank", 0) * 0.05)
         if relevance > 0.2:
             scored_candidates.append((relevance, cand))
 
+    scored_candidates = _clip_filter(scored_candidates, query, desc, log) if scored_candidates else []
     if scored_candidates:
         scored_candidates.sort(key=lambda x: x[0], reverse=True)
         chosen = scored_candidates[0][1]

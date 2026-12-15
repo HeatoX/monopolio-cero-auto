@@ -251,7 +251,8 @@ def auto_inject_documentary_pauses(voice_path: Path, srt_path: Path, topic_title
                                     break
 
                 if found_cut:
-                    # Verificar si ya hay pausa natural >= 0.9s antes del siguiente bloque (ej. insertada en voice.py)
+                    # Verificar si ya existe la pausa dramática de ~2.85s post-título (inyectada nativamente en voice.py).
+                    # Si el audio proviene de una toma previa con pausa menor a 2.2s, completar hasta ~2.85s.
                     gap_after = 0.0
                     next_block_idx = end_block_idx + 1
                     if next_block_idx < len(blocks):
@@ -260,11 +261,12 @@ def auto_inject_documentary_pauses(voice_path: Path, srt_path: Path, topic_title
                             mn = re.search(r'([\d:,]+)\s*-->\s*([\d:,]+)', nl[1])
                             if mn:
                                 gap_after = max(0.0, parse_srt_time(mn.group(1)) - found_cut)
-                    if gap_after < 0.9:
+                    if gap_after < 2.2:
+                        needed_pause = round(max(1.4, 2.85 - gap_after), 2)
                         pauses.append({
                             "cut_time": round(found_cut, 2),
-                            "pause_duration": 1.4,
-                            "label": "Post-Título (Respiración solemne)"
+                            "pause_duration": needed_pause,
+                            "label": "Post-Título (Pausa dramática solemne)"
                         })
                         seen_times.add(round(found_cut, 2))
             break

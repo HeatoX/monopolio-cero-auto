@@ -1,0 +1,2112 @@
+{
+  "assets": [
+    {
+      "hash": "3ffd358d601e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_001_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:51:49.391383"
+    },
+    {
+      "hash": "2d1c48b425a8",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_001_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:51:53.827865"
+    },
+    {
+      "hash": "1b0b0843790b",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_002_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:52:16.850697"
+    },
+    {
+      "hash": "299115153e47",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_002_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:52:21.101059"
+    },
+    {
+      "hash": "5004b119a011",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_003_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:53:10.474997"
+    },
+    {
+      "hash": "240b71a177a9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_003_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:53:18.513405"
+    },
+    {
+      "hash": "71d1807cc4f3",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_004_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:53:55.720891"
+    },
+    {
+      "hash": "c3f5ea30e653",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_004_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:54:00.009586"
+    },
+    {
+      "hash": "cb79175e947e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_005_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:54:39.292960"
+    },
+    {
+      "hash": "9fe4e365e185",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_005_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:54:46.390484"
+    },
+    {
+      "hash": "25d744e5bb1b",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_006_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:56:43.688704"
+    },
+    {
+      "hash": "53346c6b821a",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_006_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:56:51.979342"
+    },
+    {
+      "hash": "c1d43d16ae7b",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_007_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:58:29.000312"
+    },
+    {
+      "hash": "03ac7beddadb",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_007_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T21:58:34.293230"
+    },
+    {
+      "hash": "6c158637e522",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_008_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:00:30.576699"
+    },
+    {
+      "hash": "8439f09aa59f",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_008_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:00:35.373641"
+    },
+    {
+      "hash": "d2b64e850d8e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_009_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:01:13.009163"
+    },
+    {
+      "hash": "9394f8e2f273",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_009_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:01:17.047504"
+    },
+    {
+      "hash": "673566f68cd9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_010_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:01:45.077200"
+    },
+    {
+      "hash": "634150e6ebe4",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_010_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:01:52.290073"
+    },
+    {
+      "hash": "4228ae5974a3",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_011_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:03:23.962350"
+    },
+    {
+      "hash": "fd98f5825b64",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_011_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:03:30.462831"
+    },
+    {
+      "hash": "48d2655f8f65",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_012_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:03:58.661368"
+    },
+    {
+      "hash": "ebff396d636d",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_012_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:04:02.638806"
+    },
+    {
+      "hash": "5b278bf9aa2a",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_013_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:04:37.689210"
+    },
+    {
+      "hash": "f1404daa9f22",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_013_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:04:41.533465"
+    },
+    {
+      "hash": "a9af186ad086",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_014_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:06:10.017562"
+    },
+    {
+      "hash": "a0092a9b8082",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_014_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:06:14.281678"
+    },
+    {
+      "hash": "75573071aa19",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_015_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:07:21.446369"
+    },
+    {
+      "hash": "0122b8d48055",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_015_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:07:28.244831"
+    },
+    {
+      "hash": "3764a74f2c77",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_016_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:09:08.203429"
+    },
+    {
+      "hash": "6ea82f01af94",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_016_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:09:22.368320"
+    },
+    {
+      "hash": "bc3c87ac1371",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_017_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:10:09.378337"
+    },
+    {
+      "hash": "61867928cc5b",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_017_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:10:13.002316"
+    },
+    {
+      "hash": "76b18d0a3a61",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_018_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:10:40.126341"
+    },
+    {
+      "hash": "98800bc93c70",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_018_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:11:07.261513"
+    },
+    {
+      "hash": "04798ef98cdf",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_019_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:11:47.571263"
+    },
+    {
+      "hash": "d50691d8beff",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_019_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:11:52.535191"
+    },
+    {
+      "hash": "f6cce5cb300e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_020_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:12:17.266599"
+    },
+    {
+      "hash": "46b321800843",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\mcdonalds-imperio-inmobiliario-oculto\\images\\scene_020_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-14T22:12:21.947448"
+    },
+    {
+      "hash": "65b329ac9806",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-14_mcdonalds-imperio-inmobiliario-oculto\\production_shots\\shot_0059.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-14T23:05:18.856823"
+    },
+    {
+      "hash": "9614ca48c2ab",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-14_mcdonalds-imperio-inmobiliario-oculto\\production_shots\\shot_0108.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-14T23:10:48.573735"
+    },
+    {
+      "hash": "a4f6218f3285",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-14_mcdonalds-imperio-inmobiliario-oculto\\production_shots\\shot_0116.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-14T23:11:58.975979"
+    },
+    {
+      "hash": "09000474c532",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-14_mcdonalds-imperio-inmobiliario-oculto\\production_shots\\shot_0126.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-14T23:13:13.059548"
+    },
+    {
+      "hash": "c8f54c248629",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-14_mcdonalds-imperio-inmobiliario-oculto\\production_shots\\shot_0136.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-14T23:14:21.715868"
+    },
+    {
+      "hash": "ea03480a6260",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-14_mcdonalds-imperio-inmobiliario-oculto\\production_shots\\shot_0139.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-14T23:14:53.122906"
+    },
+    {
+      "hash": "cfb9f017c273",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-14_mcdonalds-imperio-inmobiliario-oculto\\production_shots\\shot_0143.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-14T23:15:50.501648"
+    },
+    {
+      "hash": "58ad0c84c26c",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-14_mcdonalds-imperio-inmobiliario-oculto\\production_shots\\shot_0145.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-14T23:16:14.966816"
+    },
+    {
+      "hash": "689d9f301ec7",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-14_mcdonalds-imperio-inmobiliario-oculto\\production_shots\\shot_0170.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-14T23:19:01.780349"
+    },
+    {
+      "hash": "0f28480e101d",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_001_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:41:01.971974"
+    },
+    {
+      "hash": "fd53a447fdba",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_001_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:47:39.390469"
+    },
+    {
+      "hash": "1acfc87ad58c",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_002_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:48:51.098572"
+    },
+    {
+      "hash": "7351c4cdcc08",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_002_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:48:55.381937"
+    },
+    {
+      "hash": "b21c8a29cf12",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_003_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:49:25.961953"
+    },
+    {
+      "hash": "3add39c4254b",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_003_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:49:32.061445"
+    },
+    {
+      "hash": "2c18f0cbbeac",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_004_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:51:29.977690"
+    },
+    {
+      "hash": "b2b5e6fa9951",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_004_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:51:33.646665"
+    },
+    {
+      "hash": "7e1565ad710c",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_005_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:52:04.510311"
+    },
+    {
+      "hash": "346cec8b13c3",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_005_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:52:11.127260"
+    },
+    {
+      "hash": "d4491a0b68a2",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_006_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:52:52.937165"
+    },
+    {
+      "hash": "9cc68db25f48",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_006_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:52:56.838660"
+    },
+    {
+      "hash": "2045dcf9829d",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_007_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:53:22.491235"
+    },
+    {
+      "hash": "c08c98ee000f",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_007_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:53:29.813248"
+    },
+    {
+      "hash": "57e97dea4f92",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_008_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:54:05.673807"
+    },
+    {
+      "hash": "a93f2ddf4091",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_008_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:54:11.974505"
+    },
+    {
+      "hash": "36eae87b3556",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_009_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:54:49.551210"
+    },
+    {
+      "hash": "fe4eb703850d",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_009_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:54:53.343974"
+    },
+    {
+      "hash": "18a092c3592d",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_010_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:55:36.516321"
+    },
+    {
+      "hash": "d523d3a53999",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_010_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:55:40.537814"
+    },
+    {
+      "hash": "7e4bbd8feb80",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_011_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:56:19.020863"
+    },
+    {
+      "hash": "24160e582cde",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_011_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:56:26.475351"
+    },
+    {
+      "hash": "27df2deb4dc9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_012_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:57:01.172848"
+    },
+    {
+      "hash": "1691e942827c",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_012_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:57:05.043657"
+    },
+    {
+      "hash": "84b092573034",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_013_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:57:41.250044"
+    },
+    {
+      "hash": "ac651a9e93a9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_013_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:58:08.766600"
+    },
+    {
+      "hash": "b652326d3cd2",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_014_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:58:38.142719"
+    },
+    {
+      "hash": "5c0d288e896b",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_014_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:58:44.784759"
+    },
+    {
+      "hash": "04ffe355d2df",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_015_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:59:33.094903"
+    },
+    {
+      "hash": "43956e3626d6",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_015_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T22:59:36.984084"
+    },
+    {
+      "hash": "eefa75a5bffe",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_016_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T23:00:51.273751"
+    },
+    {
+      "hash": "c00c0e81318e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_016_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T23:00:57.655427"
+    },
+    {
+      "hash": "416798866613",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_017_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T23:01:28.646123"
+    },
+    {
+      "hash": "69bf859f77c2",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_017_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T23:01:32.640720"
+    },
+    {
+      "hash": "48a76976f3e6",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_018_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T23:02:08.665464"
+    },
+    {
+      "hash": "9368e5bd020a",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_018_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T23:02:14.557875"
+    },
+    {
+      "hash": "3899ebf0618f",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_019_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T23:03:11.712234"
+    },
+    {
+      "hash": "ff7e9850b811",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_019_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T23:03:15.771655"
+    },
+    {
+      "hash": "466811f0d1b9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_020_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T23:04:48.777621"
+    },
+    {
+      "hash": "b5655c337d8d",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\blackberry-ascenso-y-tragico-fin\\images\\scene_020_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-26T23:04:52.764916"
+    },
+    {
+      "hash": "5b28c9966b39",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-26_blackberry-ascenso-y-tragico-fin\\production_shots\\shot_0044.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-27T00:02:58.021381"
+    },
+    {
+      "hash": "ad28cf17e5eb",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-26_blackberry-ascenso-y-tragico-fin\\production_shots\\shot_0046.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-27T00:03:21.653381"
+    },
+    {
+      "hash": "de49232f700c",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-26_blackberry-ascenso-y-tragico-fin\\production_shots\\shot_0078.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-27T00:06:57.753232"
+    },
+    {
+      "hash": "61c9f89cd6a8",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-26_blackberry-ascenso-y-tragico-fin\\production_shots\\shot_0083.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-27T00:07:50.481232"
+    },
+    {
+      "hash": "39b210771f57",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-26_blackberry-ascenso-y-tragico-fin\\production_shots\\shot_0089.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-27T00:08:29.745233"
+    },
+    {
+      "hash": "5364efcb5637",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-26_blackberry-ascenso-y-tragico-fin\\production_shots\\shot_0099.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-27T00:09:20.647232"
+    },
+    {
+      "hash": "a7fa67f49bee",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-26_blackberry-ascenso-y-tragico-fin\\production_shots\\shot_0102.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-27T00:10:10.486232"
+    },
+    {
+      "hash": "25cca8d58c32",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-26_blackberry-ascenso-y-tragico-fin\\production_shots\\shot_0128.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-27T00:12:45.821234"
+    },
+    {
+      "hash": "fb25582176be",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-26_blackberry-ascenso-y-tragico-fin\\production_shots\\shot_0130.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-27T00:13:08.726233"
+    },
+    {
+      "hash": "4d3310bf94a9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-26_blackberry-ascenso-y-tragico-fin\\production_shots\\shot_0182.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-27T00:17:16.662421"
+    },
+    {
+      "hash": "953cea3b88b6",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-26_blackberry-ascenso-y-tragico-fin\\production_shots\\shot_0193.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-27T00:18:12.127421"
+    },
+    {
+      "hash": "df4161e8378e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-26_blackberry-ascenso-y-tragico-fin\\production_shots\\shot_0208.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-27T00:19:25.913421"
+    },
+    {
+      "hash": "6d160096c193",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-26_blackberry-ascenso-y-tragico-fin\\production_shots\\shot_0218.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-27T00:20:45.505421"
+    },
+    {
+      "hash": "e0cc39c17d83",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_001_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T08:58:40.749502"
+    },
+    {
+      "hash": "4e364af252ca",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_001_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T08:58:45.925924"
+    },
+    {
+      "hash": "7ec18fc8e17b",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_002_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T08:59:17.519887"
+    },
+    {
+      "hash": "e40fccf58580",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_002_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T08:59:23.430179"
+    },
+    {
+      "hash": "865aed0b26c5",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_003_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:00:07.019248"
+    },
+    {
+      "hash": "1363aace2450",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_003_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:00:10.440045"
+    },
+    {
+      "hash": "8f20c9c566d5",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_004_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:01:07.246113"
+    },
+    {
+      "hash": "9914ef284034",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_004_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:01:20.477157"
+    },
+    {
+      "hash": "992177835f67",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_005_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:02:31.581735"
+    },
+    {
+      "hash": "8ccb5ed4ed69",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_005_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:02:35.285660"
+    },
+    {
+      "hash": "9fac0992a46b",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_006_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:03:05.688183"
+    },
+    {
+      "hash": "3260a1485426",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_006_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:03:09.128406"
+    },
+    {
+      "hash": "3fc58114cff4",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_007_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:03:29.460283"
+    },
+    {
+      "hash": "88558d5b091f",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_007_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:03:33.168135"
+    },
+    {
+      "hash": "d5ca01a095cd",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_008_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:04:01.126413"
+    },
+    {
+      "hash": "93a89137821c",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_008_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:04:05.196224"
+    },
+    {
+      "hash": "9016c51aedbc",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_009_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:04:25.249730"
+    },
+    {
+      "hash": "cba80673ce60",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_009_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:04:28.840102"
+    },
+    {
+      "hash": "09fd11676812",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_010_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:05:13.982581"
+    },
+    {
+      "hash": "01101139ddca",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_010_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:05:19.893982"
+    },
+    {
+      "hash": "20e5fbac485e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_011_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:07:04.157157"
+    },
+    {
+      "hash": "c6cfe1b4630a",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_011_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:07:09.015980"
+    },
+    {
+      "hash": "820a782de1ab",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_012_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:07:57.709435"
+    },
+    {
+      "hash": "6d6b24901078",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_012_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:08:01.130445"
+    },
+    {
+      "hash": "10bbcbd12852",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_013_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:08:33.640157"
+    },
+    {
+      "hash": "d1b6d8cad8fe",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_013_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:08:39.581356"
+    },
+    {
+      "hash": "e22777c8b326",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_014_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:09:31.006873"
+    },
+    {
+      "hash": "372884d0e25f",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_014_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:09:34.449021"
+    },
+    {
+      "hash": "65fb8aa074ce",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_015_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:11:08.307963"
+    },
+    {
+      "hash": "c58c29a70bcc",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_015_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:11:14.397458"
+    },
+    {
+      "hash": "3c95ba36c8fc",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_016_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:11:33.780700"
+    },
+    {
+      "hash": "6660738b10b9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_016_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:11:37.381067"
+    },
+    {
+      "hash": "a29ba2f2ff6c",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_017_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:13:12.601527"
+    },
+    {
+      "hash": "66455067c09c",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_017_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:13:18.161762"
+    },
+    {
+      "hash": "6a80e59e05a5",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_018_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:13:49.070690"
+    },
+    {
+      "hash": "98d2621fa871",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_018_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:13:52.456468"
+    },
+    {
+      "hash": "b9fccb9a74b3",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_019_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:15:23.030080"
+    },
+    {
+      "hash": "39e24590982a",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_020_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:16:46.145299"
+    },
+    {
+      "hash": "a10a91f77345",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\kodak-el-monopolio-que-invento-la-camara-digital\\images\\scene_020_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-11-30T09:16:50.320671"
+    },
+    {
+      "hash": "860e2394b621",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-30_kodak-el-monopolio-que-invento-la-camara-digital\\production_shots\\shot_0072.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-30T10:19:33.992778"
+    },
+    {
+      "hash": "bef94e69f70c",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-30_kodak-el-monopolio-que-invento-la-camara-digital\\production_shots\\shot_0102.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-30T10:22:50.991779"
+    },
+    {
+      "hash": "f2c17d55edc7",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-30_kodak-el-monopolio-que-invento-la-camara-digital\\production_shots\\shot_0121.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-30T10:24:49.059778"
+    },
+    {
+      "hash": "beb7c6c61e27",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-30_kodak-el-monopolio-que-invento-la-camara-digital\\production_shots\\shot_0139.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-30T10:26:36.944927"
+    },
+    {
+      "hash": "a39baf9ba4b7",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-30_kodak-el-monopolio-que-invento-la-camara-digital\\production_shots\\shot_0151.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-30T10:27:36.195927"
+    },
+    {
+      "hash": "639a1453c498",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-30_kodak-el-monopolio-que-invento-la-camara-digital\\production_shots\\shot_0153.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-30T10:27:59.546926"
+    },
+    {
+      "hash": "43e1665f98cb",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-30_kodak-el-monopolio-que-invento-la-camara-digital\\production_shots\\shot_0167.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-30T10:29:56.263295"
+    },
+    {
+      "hash": "62fd2fe6d077",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-30_kodak-el-monopolio-que-invento-la-camara-digital\\production_shots\\shot_0171.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-30T10:30:25.808295"
+    },
+    {
+      "hash": "8c9dc9acd220",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-30_kodak-el-monopolio-que-invento-la-camara-digital\\production_shots\\shot_0179.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-30T10:31:12.955493"
+    },
+    {
+      "hash": "49d61d079e9a",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-30_kodak-el-monopolio-que-invento-la-camara-digital\\production_shots\\shot_0181.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-30T10:31:36.883493"
+    },
+    {
+      "hash": "fed74f012135",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-30_kodak-el-monopolio-que-invento-la-camara-digital\\production_shots\\shot_0185.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-30T10:32:08.060644"
+    },
+    {
+      "hash": "23bbad168ed5",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-30_kodak-el-monopolio-que-invento-la-camara-digital\\production_shots\\shot_0187.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-30T10:32:32.345645"
+    },
+    {
+      "hash": "eb628656854f",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-11-30_kodak-el-monopolio-que-invento-la-camara-digital\\production_shots\\shot_0195.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-11-30T10:33:22.069644"
+    },
+    {
+      "hash": "bfbd0d157863",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_001_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:52:17.762628"
+    },
+    {
+      "hash": "2e7237a2fed0",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_001_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:52:31.463336"
+    },
+    {
+      "hash": "5a569870ad50",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_002_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:53:01.016723"
+    },
+    {
+      "hash": "733132ff587e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_002_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:53:06.164956"
+    },
+    {
+      "hash": "ac3b04b7a909",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_003_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:53:54.052545"
+    },
+    {
+      "hash": "25a3a842a78b",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_003_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:54:00.048189"
+    },
+    {
+      "hash": "a5de76b31ebc",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_004_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:56:05.571735"
+    },
+    {
+      "hash": "618dce92fe49",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_004_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:56:09.318001"
+    },
+    {
+      "hash": "1d62cbc347d2",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_005_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:56:30.939532"
+    },
+    {
+      "hash": "d7c415ca7ec7",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_005_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:56:37.438754"
+    },
+    {
+      "hash": "d2a9401f5a2b",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_006_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:57:15.674380"
+    },
+    {
+      "hash": "8277b82eb314",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_006_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:57:19.417945"
+    },
+    {
+      "hash": "0d0fe9148cae",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_007_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:58:03.786890"
+    },
+    {
+      "hash": "69998ae0421f",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_007_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:58:07.882602"
+    },
+    {
+      "hash": "85b738328723",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_008_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:58:41.741632"
+    },
+    {
+      "hash": "f96ec7bd88de",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_008_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:58:45.504584"
+    },
+    {
+      "hash": "986b4663c711",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_009_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:59:06.659578"
+    },
+    {
+      "hash": "c9dbfa36a206",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_009_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T10:59:10.244664"
+    },
+    {
+      "hash": "63929aa4d2dd",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_010_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:00:14.412261"
+    },
+    {
+      "hash": "f2ccc5635ba5",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_010_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:00:22.957503"
+    },
+    {
+      "hash": "b1e5a4760bc5",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_011_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:00:44.262338"
+    },
+    {
+      "hash": "1266423ee668",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_011_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:00:48.016690"
+    },
+    {
+      "hash": "784f97ac3e2c",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_012_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:02:22.935426"
+    },
+    {
+      "hash": "9a290801db04",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_012_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:02:26.903978"
+    },
+    {
+      "hash": "fca4d32dc710",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_013_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:02:57.948382"
+    },
+    {
+      "hash": "7f3b3a737ed4",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_013_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:03:01.706412"
+    },
+    {
+      "hash": "07e9ed7cf4c7",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_014_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:03:54.773074"
+    },
+    {
+      "hash": "2b51e827fb9a",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_015_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:04:31.729521"
+    },
+    {
+      "hash": "8262abad9796",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_016_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:06:12.057621"
+    },
+    {
+      "hash": "60ba58c9ac4e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_016_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:06:17.072702"
+    },
+    {
+      "hash": "dfd1f82ce68e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_017_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:07:12.476232"
+    },
+    {
+      "hash": "b6385740e7dd",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_017_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:10:44.474790"
+    },
+    {
+      "hash": "3be8262a8cfd",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_018_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:12:19.144221"
+    },
+    {
+      "hash": "e06e27519d2e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_018_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:12:24.296614"
+    },
+    {
+      "hash": "e1270e076665",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_019_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:13:49.842351"
+    },
+    {
+      "hash": "5f198815dff2",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_019_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:13:53.846094"
+    },
+    {
+      "hash": "c480a6854abc",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_020_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:14:31.064614"
+    },
+    {
+      "hash": "d88279be11c0",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\red-bull-dietrich-mateschitz-imperio-sin-fabricas\\images\\scene_020_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-03T11:14:34.971199"
+    },
+    {
+      "hash": "245ee9bf534f",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-03_red-bull-dietrich-mateschitz-imperio-sin-fabricas\\production_shots\\shot_0085.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-03T12:26:00.742742"
+    },
+    {
+      "hash": "5de356698778",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-03_red-bull-dietrich-mateschitz-imperio-sin-fabricas\\production_shots\\shot_0129.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-03T12:31:21.483248"
+    },
+    {
+      "hash": "24956167bb67",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-03_red-bull-dietrich-mateschitz-imperio-sin-fabricas\\production_shots\\shot_0131.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-03T12:31:53.152230"
+    },
+    {
+      "hash": "69e2806710e9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-03_red-bull-dietrich-mateschitz-imperio-sin-fabricas\\production_shots\\shot_0133.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-03T12:32:28.850766"
+    },
+    {
+      "hash": "bd8553b97dc9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-03_red-bull-dietrich-mateschitz-imperio-sin-fabricas\\production_shots\\shot_0149.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-03T12:35:51.862900"
+    },
+    {
+      "hash": "b99124afa33b",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-03_red-bull-dietrich-mateschitz-imperio-sin-fabricas\\production_shots\\shot_0152.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-03T12:36:37.237821"
+    },
+    {
+      "hash": "2c079e79a1c5",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-03_red-bull-dietrich-mateschitz-imperio-sin-fabricas\\production_shots\\shot_0158.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-03T12:37:59.267585"
+    },
+    {
+      "hash": "1dba84753f4f",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-03_red-bull-dietrich-mateschitz-imperio-sin-fabricas\\production_shots\\shot_0160.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-03T12:38:33.530175"
+    },
+    {
+      "hash": "057997d92481",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-03_red-bull-dietrich-mateschitz-imperio-sin-fabricas\\production_shots\\shot_0173.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-03T12:41:00.051393"
+    },
+    {
+      "hash": "d743e5cd1e67",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-03_red-bull-dietrich-mateschitz-imperio-sin-fabricas\\production_shots\\shot_0183.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-03T12:42:52.912410"
+    },
+    {
+      "hash": "957b0e4965fe",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_001_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:04:11.858409"
+    },
+    {
+      "hash": "19d31b02c2d3",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_001_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:04:21.071700"
+    },
+    {
+      "hash": "4b65558b6502",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_002_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:06:15.077593"
+    },
+    {
+      "hash": "2fafce914a0f",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_002_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:06:19.021344"
+    },
+    {
+      "hash": "de4d57080240",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_003_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:06:41.767146"
+    },
+    {
+      "hash": "18bee3ef9561",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_003_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:06:46.041954"
+    },
+    {
+      "hash": "f7001fab8827",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_004_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:08:19.907479"
+    },
+    {
+      "hash": "51f30098157e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_004_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:08:24.171477"
+    },
+    {
+      "hash": "d38d2a8e5201",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_005_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:08:56.647710"
+    },
+    {
+      "hash": "de4e08ce2661",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_005_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:09:03.271444"
+    },
+    {
+      "hash": "64d4bc64fffc",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_006_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:09:30.140839"
+    },
+    {
+      "hash": "02c31f1c0395",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_006_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:09:58.517880"
+    },
+    {
+      "hash": "c528aa108fd8",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_007_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:10:23.932471"
+    },
+    {
+      "hash": "d013323e15e7",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_007_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:10:31.851336"
+    },
+    {
+      "hash": "958e460e129a",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_008_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:12:05.540018"
+    },
+    {
+      "hash": "646664775e17",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_008_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:12:09.855722"
+    },
+    {
+      "hash": "ac893582c8a8",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_009_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:12:33.104913"
+    },
+    {
+      "hash": "3e29f2bf6d70",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_009_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:12:37.485190"
+    },
+    {
+      "hash": "11540e06ec1d",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_010_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:13:01.741492"
+    },
+    {
+      "hash": "d818c4b60be0",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_010_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:13:06.089333"
+    },
+    {
+      "hash": "fb6b8b030842",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_011_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:14:03.057673"
+    },
+    {
+      "hash": "20c4adf6cf52",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_011_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:14:07.653870"
+    },
+    {
+      "hash": "4763ea30760e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_012_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:14:20.308409"
+    },
+    {
+      "hash": "79ade91ad1ac",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_012_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:14:24.238214"
+    },
+    {
+      "hash": "8a118cd9f748",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_013_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:15:05.510009"
+    },
+    {
+      "hash": "b5f49148b732",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_013_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:15:10.147774"
+    },
+    {
+      "hash": "56122f178d1b",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_014_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:15:35.955158"
+    },
+    {
+      "hash": "3b7da5a83108",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_014_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:15:49.428151"
+    },
+    {
+      "hash": "06faddb40c9d",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_015_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:16:26.106550"
+    },
+    {
+      "hash": "b1e1ec0eef93",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_015_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:16:30.289500"
+    },
+    {
+      "hash": "e7b9de0d39fc",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_016_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:16:55.852698"
+    },
+    {
+      "hash": "348e20d2a857",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_016_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:17:00.426443"
+    },
+    {
+      "hash": "795b8d87430e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_017_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:17:59.992225"
+    },
+    {
+      "hash": "e59799371215",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_017_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:18:04.845667"
+    },
+    {
+      "hash": "4c69bdd3a59a",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_018_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:20:19.605975"
+    },
+    {
+      "hash": "ff7f5621bc09",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_019_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:21:08.795114"
+    },
+    {
+      "hash": "f4401cb82180",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_019_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:21:15.020968"
+    },
+    {
+      "hash": "4b81808a6301",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_020_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:21:58.780211"
+    },
+    {
+      "hash": "9793dde5bf06",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\bitcoin-mineros-energia-poder-oculto\\images\\scene_020_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-10T21:22:02.783370"
+    },
+    {
+      "hash": "b3d3b5d5dc39",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0032.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:08:26.889519"
+    },
+    {
+      "hash": "e429b1c03040",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0042.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:09:50.025124"
+    },
+    {
+      "hash": "f71cc5eaa754",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0064.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:12:49.589863"
+    },
+    {
+      "hash": "f7ba9d42f64f",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0069.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:13:30.243258"
+    },
+    {
+      "hash": "d7941dedc69f",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0077.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:14:19.119179"
+    },
+    {
+      "hash": "d8087832beb9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0101.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:16:40.757429"
+    },
+    {
+      "hash": "76a7d5a150ac",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0105.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:17:46.310239"
+    },
+    {
+      "hash": "478b27fd5df8",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0110.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:18:50.854228"
+    },
+    {
+      "hash": "9ddd23b6997f",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0118.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:21:19.120344"
+    },
+    {
+      "hash": "9e4811fa1982",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0128.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:23:10.781785"
+    },
+    {
+      "hash": "92bf4332183d",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0130.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:23:32.060963"
+    },
+    {
+      "hash": "279354c08e26",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0135.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:24:28.534760"
+    },
+    {
+      "hash": "ea0ff79cb823",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0137.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:24:57.650506"
+    },
+    {
+      "hash": "24fa182cc83d",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0140.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:25:48.084493"
+    },
+    {
+      "hash": "80d319257da9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0142.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:26:34.403459"
+    },
+    {
+      "hash": "9cbc9553e8d7",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0149.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:28:14.085240"
+    },
+    {
+      "hash": "7fe69086dbb0",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0151.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:28:39.755496"
+    },
+    {
+      "hash": "77c209551d78",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0153.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:29:00.276378"
+    },
+    {
+      "hash": "6bb37d2ab1cb",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0158.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:29:56.912988"
+    },
+    {
+      "hash": "f2c7cf305556",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-10_bitcoin-mineros-energia-poder-oculto\\production_shots\\shot_0164.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-10T22:31:12.823096"
+    },
+    {
+      "hash": "749cfb76d403",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_001_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:18:54.496226"
+    },
+    {
+      "hash": "b8185d9ccdb5",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_001_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:20:54.829219"
+    },
+    {
+      "hash": "d8b86c583278",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_002_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:21:25.626329"
+    },
+    {
+      "hash": "3f50fcaba681",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_002_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:21:37.771344"
+    },
+    {
+      "hash": "fe76d52d3da0",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_003_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:22:26.978688"
+    },
+    {
+      "hash": "347c6c80afc7",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_003_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:22:39.532449"
+    },
+    {
+      "hash": "4ea667a345b9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_004_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:24:20.536429"
+    },
+    {
+      "hash": "7057ae79686c",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_004_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:24:33.417402"
+    },
+    {
+      "hash": "21c5f563dec5",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_005_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:25:55.361321"
+    },
+    {
+      "hash": "8dec7c8c3cd0",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_005_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:26:20.084275"
+    },
+    {
+      "hash": "5f3874189296",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_006_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:27:31.338273"
+    },
+    {
+      "hash": "61624cc1917a",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_006_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:27:57.515844"
+    },
+    {
+      "hash": "53f0e3d678f1",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_007_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:28:35.073441"
+    },
+    {
+      "hash": "780fec879ef9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_007_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:28:47.695978"
+    },
+    {
+      "hash": "d435e9f64b6a",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_008_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:30:30.418471"
+    },
+    {
+      "hash": "e66e361d0367",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_008_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:30:45.409285"
+    },
+    {
+      "hash": "797e78bdbf96",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_009_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:31:42.866065"
+    },
+    {
+      "hash": "810f8bbc16f8",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_009_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:31:55.222518"
+    },
+    {
+      "hash": "cb5c08904059",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_010_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:33:37.530405"
+    },
+    {
+      "hash": "f5a05f59b406",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_010_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:33:50.108284"
+    },
+    {
+      "hash": "a63474912e8c",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_011_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:34:32.671533"
+    },
+    {
+      "hash": "6991d6df7b96",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_011_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:34:45.274229"
+    },
+    {
+      "hash": "ca89b447a320",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_012_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:35:24.954276"
+    },
+    {
+      "hash": "a6dab04c6db9",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_012_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:35:37.289410"
+    },
+    {
+      "hash": "2de49560c85e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_013_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:38:10.186526"
+    },
+    {
+      "hash": "34541ea1eb3e",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_014_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:39:03.086065"
+    },
+    {
+      "hash": "a97a6a2485f3",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_014_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:39:15.340321"
+    },
+    {
+      "hash": "801ca71b6048",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_015_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:39:54.987080"
+    },
+    {
+      "hash": "24d6ba742b14",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_015_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:40:09.794172"
+    },
+    {
+      "hash": "083f5c69c158",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_016_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:42:03.503107"
+    },
+    {
+      "hash": "e07e06cbddcf",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_017_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:43:01.100348"
+    },
+    {
+      "hash": "b6fd432f1d00",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_017_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:43:13.599584"
+    },
+    {
+      "hash": "09d907cae31d",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_018_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:44:26.001596"
+    },
+    {
+      "hash": "ad905a8b0746",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_018_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:44:38.443070"
+    },
+    {
+      "hash": "b12c0a9f185b",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_019_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:46:19.282238"
+    },
+    {
+      "hash": "85377dd39eeb",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_019_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:46:31.522236"
+    },
+    {
+      "hash": "829cb78c7b4d",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_020_a.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:48:11.397085"
+    },
+    {
+      "hash": "a85c1ee7dfec",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\work\\el-hongo-que-devora-radiacion-en-chernobil\\images\\scene_020_b.jpg",
+      "slug": "current",
+      "type": "image",
+      "date": "2026-12-13T13:48:23.476899"
+    },
+    {
+      "hash": "60bfd87583dd",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-13_el-hongo-que-devora-radiacion-en-chernobil\\production_shots\\shot_0046.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-13T14:49:54.584182"
+    },
+    {
+      "hash": "73f116e0bbd3",
+      "path": "C:\\Users\\PABLO\\Desktop\\Monopolio Cero\\LISTOS_PARA_SUBIR\\ES\\2026-12-13_el-hongo-que-devora-radiacion-en-chernobil\\production_shots\\shot_0072.mp4",
+      "slug": "current",
+      "type": "graphic",
+      "date": "2026-12-13T14:52:27.759372"
+    }
+  ],
+  "queries": []
+}

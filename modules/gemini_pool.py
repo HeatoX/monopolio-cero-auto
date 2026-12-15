@@ -66,6 +66,8 @@ def rotate_to_next_key(reason: str = "") -> str:
     global _current_index
     keys = get_all_gemini_keys()
     with _lock:
+        if not keys:
+            return ""
         old_idx = _current_index
         _current_index = (_current_index + 1) % len(keys)
         new_key = keys[_current_index]

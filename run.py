@@ -16,6 +16,11 @@ from datetime import datetime
 from pathlib import Path
 
 import os
+if sys.stdout and hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
@@ -27,15 +32,6 @@ from brain.brain import (
     check_topic_similarity, register_topic, log_credit_usage,
     get_credit_summary, get_db
 )
-from modules.script import generate_documentary_package
-from modules.voice import generate_narration
-from modules.transcribe import transcribe_audio
-from modules.images import generate_scene_images
-from modules.animate import animate_all_scenes
-from modules.assemble import assemble_documentary
-from modules.thumbnail import generate_thumbnail_pack
-from modules.shorts import generate_shorts_pack
-from modules.youtube_block import generate_long_form_block
 
 
 def cmd_ideas(args):
@@ -101,7 +97,16 @@ def cmd_largo(args):
 
     # 2. Generación del paquete documental con Gemini Pro
     print("📝 Generando guion cinematográfico, shot list y prompts visuales...")
-    doc_pkg = generate_documentary_package(tema, target_minutes=14, preview_only=preview)
+    from modules.script import generate_documentary_package
+    from modules.voice import generate_narration
+    from modules.transcribe import transcribe_audio
+    from modules.images import generate_scene_images
+    from modules.animate import animate_all_scenes
+    from modules.assemble import assemble_documentary
+    from modules.thumbnail import generate_thumbnail_pack
+    from modules.shorts import generate_shorts_pack
+    from modules.youtube_block import generate_long_form_block
+    doc_pkg = generate_documentary_package(tema, target_minutes=12, preview_only=preview)
     topic_data = doc_pkg["topic"]
     slug = topic_data.get("slug", "doc_" + datetime.now().strftime("%Y%m%d_%H%M"))
     today_str = datetime.now().strftime("%Y-%m-%d")
@@ -131,19 +136,32 @@ def cmd_largo(args):
         print(f'  python run.py largo --tema "{tema}"')
         return
 
-    # 3. Locución con ElevenLabs (ES) / Edge-TTS (EN)
+    # 3. Locución con ElevenLabs (ES) / Gemini Orus / Edge-TTS (EN)
     print("🎙️ Generando narración de voz...")
     voices = generate_narration(
         script_es=doc_pkg["narration"]["script_es"],
         script_en=doc_pkg["narration"].get("script_en") if idioma in ("en", "ambos") else None,
         work_dir=work_dir,
-        video_id=slug
+        video_id=slug,
+        presentation=doc_pkg.get("presentation"),
+        topic_title=topic_data.get("title_es") or tema
     )
 
     # 4. Transcripción y subtítulos con Whisper
     print("⏱️ Generando alineación temporal y subtítulos SRT...")
     srt_es = work_dir / "SUBTITULOS_ES.srt"
     transcribe_audio(voices["es"]["path"], output_srt=srt_es, language="es")
+
+    try:
+        from modules.production.audio_pacer import auto_inject_documentary_pauses
+        auto_inject_documentary_pauses(
+            voice_path=voices["es"]["path"],
+            srt_path=srt_es,
+            topic_title=topic_data.get("title_es") or tema,
+            log_callback=print
+        )
+    except Exception as _e_pacer:
+        print(f"⚠️ Pacing Director aviso: {_e_pacer}")
 
     srt_en = None
     if idioma in ("en", "ambos") and "en" in voices:
@@ -208,7 +226,7 @@ def cmd_largo(args):
         print(f"🖼️ Creando paquete de 3 miniaturas A/B/C en [{lang_upper}]...")
         bg_for_thumb = scene_images[0] if scene_images else (ROOT / "assets" / "logos" / f"logo_{lang}.png")
         punchlines = doc_pkg.get("youtube_metadata", {}).get(f"thumbnail_punchlines_{lang}")
-        generate_thumbnail_pack(bg_for_thumb, out_final_dir, topic_title=topic_data.get(f"title_{lang}", tema), lang=lang, custom_punchlines=punchlines)
+        generate_thumbnail_pack(bg_for_thumb, out_final_dir, topic_title=topic_data.get(f"title_{lang}", tema), lang=lang, custom_punchlines=punchlines, work_dir=work_dir)
 
         # 8. Bloque completo de subida a YouTube
         print(f"📋 Generando ficha de subida SUBIR_A_YOUTUBE.md...")
@@ -238,6 +256,19 @@ def cmd_largo(args):
         src_srt = srt_es if lang == "es" else srt_en
         if src_srt and Path(src_srt).exists():
             shutil.copy2(src_srt, out_final_dir / "SUBTITULOS.srt")
+
+        # 10. Enjambre Autónomo de Control de Calidad y Benchmarking Competitivo (9 Agentes)
+        try:
+            from modules.qa_swarm import run_full_qa_swarm
+            print(f"\n🐝 Desplegando Enjambre de Control de Calidad (9 Agentes) para [{lang_upper}]...")
+            run_full_qa_swarm(
+                work_dir=work_dir,
+                export_dir=out_final_dir,
+                topic_title=topic_data.get(f"title_{lang}", tema),
+                log_callback=print
+            )
+        except Exception as e_qa:
+            print(f"⚠️ QA Swarm error: {e_qa}")
 
         print(f"\n🎉 DOCUMENTAL LISTO PARA SUBIR [{lang_upper}]:")
         print(f"👉 Carpeta: {out_final_dir}")

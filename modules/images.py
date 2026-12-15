@@ -1,44 +1,124 @@
 """Módulo de Generación Visual con Replicate (Flux Schnell / Dev).
+
 Genera imágenes 16:9 con estética cinematográfica noir (obsidian, oro pulido, anamórfico 35mm).
+
 Costo ultra-optimizado: ~0.003 USD por imagen con Flux Schnell (~0.30 USD por video completo).
+
 """
 
+
+
 import os
+
 import requests
+
 from pathlib import Path
+
 from dotenv import load_dotenv
+
 from modules.asset_tracker import tracker
 
+
+
 ROOT = Path(__file__).resolve().parents[1]
+
 load_dotenv(ROOT / "config" / ".env")
 
 
-def generate_flux_image(prompt: str, output_path: Path, model_name: str = "black-forest-labs/flux-schnell", aspect_ratio: str = "16:9") -> float:
+
+
+
+
+_TEXT_PROMPTS = ["a photo containing written text, letters, words, labels or a document with writing",
+                 "a photo with no text, no letters and no writing anywhere"]
+
+
+def flux_text_score(path) -> float:
+    """Probabilidad (CLIP zero-shot) de que la imagen contenga texto/escritura. 0.0 si CLIP no esta disponible."""
+    try:
+        import torch
+        from PIL import Image
+        from modules.broll_smart import _get_clip
+        model, proc = _get_clip()
+        if model is None:
+            return 0.0
+        img = Image.open(path).convert("RGB")
+        with torch.no_grad():
+            out = model(**proc(text=_TEXT_PROMPTS, images=img, return_tensors="pt", padding=True))
+        return float(out.logits_per_image.softmax(dim=1)[0][0])
+    except Exception:
+        return 0.0
+
+
+def _gen_checked(prompt, out_path, model_name="black-forest-labs/flux-schnell", threshold=0.75):
+    """Genera con Flux; si CLIP detecta texto probable, regenera 1 vez con un sujeto sin escritura."""
+    cost = generate_flux_image(prompt, out_path, model_name=model_name)
+    if flux_text_score(out_path) >= threshold:
+        alt = prompt + ", close view of physical objects and architecture only, nothing with markings, bare surfaces"
+        cost += generate_flux_image(alt, out_path, model_name="black-forest-labs/flux-schnell")
+    return cost
+
+
+_EXTRA_FRAMINGS = [
+    "extreme close-up of hands and physical objects, shallow depth of field",
+    "low angle wide shot of the location at dusk, long shadows",
+    "silhouette of a lone figure seen from behind in the setting, moody backlight",
+    "empty interior of the location at night, single practical light source",
+]
+
+
+def generate_flux_image(prompt: str, output_path: Path, model_name: str = "black-forest-labs/flux-schnell", aspect_ratio: str = "16:9", raw_prompt: bool = False) -> float:
     """Genera una imagen con Replicate y la guarda localmente. Retorna el costo estimado en USD."""
     import replicate
+
 
     api_token = os.getenv("REPLICATE_API_TOKEN")
     if not api_token:
         raise ValueError("REPLICATE_API_TOKEN no configurada en config/.env")
 
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
+
 
     import re
 
-    # Sanitización estricta de prompts para evitar que Flux dibuje palabras literales o carteles
+
+    # Sanitización estricta de prompts para evitar que Flux dibuje carpetas, periódicos o carteles con texto falso en inglés roto
     banned_terms = [
         r"title\s*card", r"title-card", r"titlecard", r"title\s*screen",
         r"gold\s*text", r"golden\s*text", r"typography", r"lettering",
         r"words\s+on\s+screen", r"text\s+overlay", r"subtitles?",
-        r"cinematic\s+title", r"bold\s+letters?", r"letters?", r"words?"
+        r"cinematic\s+title", r"bold\s+letters?", r"letters?", r"words?",
+        r"storefront\s+sign", r"shop\s+sign", r"neon\s+sign", r"brand\s+sign",
+        r"billboard", r"banner\s+text", r"signboard", r"cafeter[ií]a",
+        r"folders?", r"dossiers?", r"documents?", r"newspapers?", r"headlines?",
+        r"passports?", r"ledgers?", r"certificates?", r"contracts?", r"reports?", r"forms?", r"letterhead", r"diplomas?", r"licen[sc]e", r"ID\s*cards?", r"labeled", r"labels?", r"stamped", r"binders?", r"files?\s+on", r"papers?"
     ]
     sanitized_prompt = prompt
+    # Eliminar frases entre comillas que inducen a Flux a escribir texto corrupto
+    sanitized_prompt = re.sub(r"[\x22\x27][^\x22\x27]{2,45}[\x22\x27]", "", sanitized_prompt)
     for bt in banned_terms:
-        sanitized_prompt = re.sub(rf"\b{bt}\b", "dramatic atmospheric environment", sanitized_prompt, flags=re.IGNORECASE)
+        sanitized_prompt = re.sub(rf"\b{bt}\b", "sleek dark architectural environment", sanitized_prompt, flags=re.IGNORECASE)
 
-    # Añadir sufijo fotográfico estricto sin texto
-    if "no text" not in sanitized_prompt.lower():
-        sanitized_prompt = sanitized_prompt.strip().rstrip(",") + ", 35mm film still, photorealistic, clean composition, no text, no words, no letters, no watermark"
+
+    # Usar descriptores puramente ópticos/fotográficos (evitar 'no text/no letters' que en T5 activa tokens de texto)
+    # Si es una miniatura (thumb_*), usar estética de póster viral ultra-vibrante y brillante en vez de pared oscura minimalista
+    is_thumb = output_path.name.lower().startswith("thumb_") or "youtube thumbnail" in prompt.lower() or "movie poster" in prompt.lower()
+    if raw_prompt:
+        sanitized_prompt = sanitized_prompt.strip()
+    elif is_thumb:
+        sanitized_prompt = (
+            sanitized_prompt.strip().rstrip(",")
+            + ", ultra-vibrant 8k cinematic movie poster photography, intense dramatic rim lighting, "
+              "rich saturated colors, large expressive close-up subject filling the upper 70% of the frame, "
+              "high luminance, razor-sharp focus, epic visual impact"
+        )
+    else:
+        sanitized_prompt = (
+            sanitized_prompt.strip().rstrip(",")
+            + ", 35mm anamorphic film still, photorealistic, minimalist blank metallic and glass surfaces, "
+              "shallow depth of field, moody chiaroscuro lighting, Fincher style"
+        )
 
     input_data = {
         "prompt": sanitized_prompt,
@@ -47,12 +127,14 @@ def generate_flux_image(prompt: str, output_path: Path, model_name: str = "black
         "output_quality": 90,
     }
 
+
     if "dev" in model_name:
         input_data["num_inference_steps"] = 28
         cost_est = 0.025
     else:
         input_data["num_inference_steps"] = 4
         cost_est = 0.003
+
 
     import time
     output = None
@@ -66,11 +148,28 @@ def generate_flux_image(prompt: str, output_path: Path, model_name: str = "black
             if ("429" in err_msg or "throttled" in err_msg.lower() or "rate limit" in err_msg.lower()) and attempt < max_retries - 1:
                 wait_time = 8.0 + (attempt * 3.0)
                 time.sleep(wait_time)
+            elif attempt == max_retries - 1 or "timed out" in err_msg.lower() or "timeout" in err_msg.lower():
+                # Fallback de alta velocidad a Pollinations AI Flux
+                try:
+                    import urllib.parse
+                    enc_p = urllib.parse.quote(sanitized_prompt[:400])
+                    w, h = (768, 1344) if aspect_ratio == "9:16" else (1344, 768)
+                    poll_url = f"https://image.pollinations.ai/prompt/{enc_p}?width={w}&height={h}&nologo=true&seed=42"
+                    p_resp = requests.get(poll_url, timeout=25, headers={"User-Agent": "Mozilla/5.0"})
+                    if p_resp.status_code == 200 and len(p_resp.content) > 15000:
+                        with open(output_path, "wb") as f:
+                            f.write(p_resp.content)
+                        return 0.0
+                except Exception:
+                    pass
+                raise
             else:
                 raise
 
+
     # Replicate retorna una URL o un generador de URLs
     img_url = str(output[0]) if isinstance(output, list) else str(output)
+
 
     resp = requests.get(img_url, stream=True)
     if resp.status_code == 200:
@@ -80,25 +179,33 @@ def generate_flux_image(prompt: str, output_path: Path, model_name: str = "black
     else:
         raise RuntimeError(f"Error descargando imagen de Replicate: {resp.status_code}")
 
+
     return cost_est
 
 
-def generate_scene_images(scenes: list[dict], work_dir: Path, video_id: str = "video_01", preview_only: bool = False) -> list[Path]:
+
+
+
+def generate_scene_images(scenes: list[dict], work_dir: Path, video_id: str = "video_01", preview_only: bool = False, style: str = "monopolio") -> list[Path]:
     """Genera las imágenes para la lista de escenas del guion con manejo robusto de errores."""
     import time
     from brain.brain import log_credit_usage
 
+
     img_dir = work_dir / "images"
     img_dir.mkdir(parents=True, exist_ok=True)
+
 
     generated_paths = []
     total_cost = 0.0
     failed_count = 0
 
+
     # En modo preview solo generar las primeras 4 escenas
     scenes_to_process = scenes[:4] if preview_only else scenes
     archive_dir = work_dir / "archive"
     archive_dir.mkdir(parents=True, exist_ok=True)
+
 
     for i, sc in enumerate(scenes_to_process):
         idx = sc["id"]
@@ -116,13 +223,25 @@ def generate_scene_images(scenes: list[dict], work_dir: Path, video_id: str = "v
         prompt_wide = sc.get("prompt_flux_wide") or sc.get("prompt_flux", "")
         prompt_detail = sc.get("prompt_flux_detail") or sc.get("prompt_flux", "")
 
+        # Detectar estilo editorial si viene en la escena o en el parámetro
+        eff_style = str(sc.get("style") or style or "monopolio").lower()
+        is_sapiens = eff_style == "sapiens"
+
         # Si es la escena del Title Card (escena 4 o prompt con title card), NUNCA pedirle a Flux un título
         if idx == 4 or "title card" in prompt_wide.lower() or "title screen" in prompt_wide.lower():
             vis = sc.get("visual_description", "")
             if not vis or any(w in vis.lower() for w in ("título", "title", "dorado", "letras")):
-                vis = "massive corporate headquarters building illuminated at night in a rainy city"
-            prompt_wide = f"Cinematic wide 35mm photograph of {vis}, dark moody lighting, David Fincher style, high detail"
-            prompt_detail = f"Macro 35mm film still of architectural glass and steel reflections, dark atmosphere, shallow depth of field"
+                vis = (
+                    "panoramic scientific research observatory and extreme natural phenomenon at dusk"
+                    if is_sapiens else
+                    "massive corporate headquarters building illuminated at night in a rainy city"
+                )
+            if is_sapiens:
+                prompt_wide = f"Cinematic 8k IMAX science documentary wide shot of {vis}, deep space navy and quantum cyan atmospheric lighting, ultra sharp realism, no text"
+                prompt_detail = f"Extreme macro IMAX science photograph of microscopic structures and crystalline textures related to {vis}, shallow depth of field, no text"
+            else:
+                prompt_wide = f"Cinematic wide 35mm photograph of {vis}, dark moody lighting, David Fincher style, high detail"
+                prompt_detail = f"Macro 35mm film still of architectural glass and steel reflections, dark atmosphere, shallow depth of field"
 
         is_hero = sc.get("is_hero_runway", False)
         model = "black-forest-labs/flux-dev" if is_hero else "black-forest-labs/flux-schnell"
@@ -137,7 +256,7 @@ def generate_scene_images(scenes: list[dict], work_dir: Path, video_id: str = "v
 
         if needs_gen_a:
             try:
-                cost = generate_flux_image(prompt_wide, out_file_a, model_name=model)
+                cost = _gen_checked(prompt_wide, out_file_a, model_name=model)
                 tracker.register(out_file_a, 'image')
                 total_cost += cost
                 print(f"[images] ✅ Escena {idx} Ángulo A (Wide) generado.")
@@ -147,7 +266,11 @@ def generate_scene_images(scenes: list[dict], work_dir: Path, video_id: str = "v
                 time.sleep(3.0)
                 try:
                     vis_short = sc.get("visual_description", "industrial technology documentary scene")[:100]
-                    fallback_p = f"Cinematic 35mm documentary photography of {vis_short}, David Fincher style, dark atmospheric lighting, 8k"
+                    fallback_p = (
+                        f"Ultra-photorealistic 8k IMAX science documentary photograph of {vis_short}, dramatic atmospheric lighting, no text"
+                        if is_sapiens else
+                        f"Cinematic 35mm documentary photography of {vis_short}, David Fincher style, dark atmospheric lighting, 8k"
+                    )
                     cost = generate_flux_image(fallback_p, out_file_a, model_name="black-forest-labs/flux-schnell")
                     tracker.register(out_file_a, 'image')
                     total_cost += cost
@@ -176,11 +299,14 @@ def generate_scene_images(scenes: list[dict], work_dir: Path, video_id: str = "v
         if needs_gen_b:
             if not prompt_detail or prompt_detail == prompt_wide:
                 vis_desc = sc.get("visual_description", "")
-                prompt_detail = f"Cinematic extreme macro detail shot, {vis_desc or 'high tech equipment, confidential documents and machinery'}, 35mm photograph, David Fincher style, moody low key lighting, shallow depth of field, 8k resolution"
-
+                prompt_detail = (
+                    f"Cinematic extreme macro IMAX photograph of {vis_desc or 'scientific specimen and instruments'}, crisp realistic light, shallow depth of field, 8k, no text"
+                    if is_sapiens else
+                    f"Cinematic extreme macro detail shot, {vis_desc or 'high tech equipment, confidential documents and machinery'}, 35mm photograph, David Fincher style, moody low key lighting, shallow depth of field, 8k resolution"
+                )
             try:
                 time.sleep(1.2)
-                cost_b = generate_flux_image(prompt_detail, out_file_b, model_name="black-forest-labs/flux-schnell")
+                cost_b = _gen_checked(prompt_detail, out_file_b, model_name="black-forest-labs/flux-schnell")
                 tracker.register(out_file_b, 'image')
                 total_cost += cost_b
                 print(f"[images] ✅ Escena {idx} Ángulo B (Detail) generado.")
@@ -203,6 +329,23 @@ def generate_scene_images(scenes: list[dict], work_dir: Path, video_id: str = "v
                 except Exception as e_crop:
                     pass
 
+
+        # 2b. Variantes extra (c,d) para ampliar el pool visual por escena y evitar repeticion con mas cortes
+        try:
+            n_extra = int(os.getenv("IMAGES_EXTRA_VARIANTS", "2"))
+        except Exception:
+            n_extra = 2
+        vis_x = (sc.get("visual_description") or sc.get("prompt_flux_wide") or "documentary scene")[:140]
+        for v_i, suf in enumerate(("c", "d", "e", "f")[:n_extra]):
+            out_x = img_dir / f"scene_{idx:03d}_{suf}.jpg"
+            if out_x.exists() and out_x.stat().st_size > 5000:
+                continue
+            try:
+                time.sleep(1.0)
+                total_cost += _gen_checked(f"Cinematic 35mm documentary photograph, {vis_x}, {_EXTRA_FRAMINGS[v_i % len(_EXTRA_FRAMINGS)]}, Fincher style", out_x)
+            except Exception as e_x:
+                print(f"[images] Aviso: variante {suf} escena {idx} omitida: {str(e_x)[:80]}")
+
         # 3. Pre-descargar fotografía real o logo de la entidad mencionada
         entity = sc.get("archive_entity")
         if entity and str(entity).lower() not in ("null", "none"):
@@ -221,8 +364,11 @@ def generate_scene_images(scenes: list[dict], work_dir: Path, video_id: str = "v
         if i < len(scenes_to_process) - 1:
             time.sleep(1.5)  # Margen de seguridad para rate limit de Replicate
 
+
     if failed_count > 0:
         print(f"[images] RESUMEN: {len(generated_paths)} escenas procesadas con imágenes 100% únicas.")
 
+
     log_credit_usage(video_id, "replicate_flux", len(scenes_to_process) * 2, "images", cost_usd_est=total_cost)
     return generated_paths
+

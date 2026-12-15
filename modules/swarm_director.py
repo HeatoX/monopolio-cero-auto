@@ -58,7 +58,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def run_swarm_visual_direction(topic_title: str,
                                synopsis: str,
                                scenes: list[dict],
-                               log_callback=print) -> list[dict]:
+                               log_callback=print,
+                               style: str = "monopolio") -> list[dict]:
     """Ejecuta el debate y consenso del Enjambre de 1.000 Agentes para auditar y generar
     los prompts visuales y queries de video de cada escena con fidelidad temática absoluta.
     """
@@ -69,30 +70,47 @@ def run_swarm_visual_direction(topic_title: str,
     # =========================================================================
     _safe_log(log_callback, f"🏛️ [Cámara Forense]: 100 Investigadores desglosando la verdad técnica e histórica de: '{topic_title}'...")
 
-    prompt_debate_dna = f"""Eres el COORDINADOR GENERAL del Enjambre de 1.000 Agentes de MONOPOLIO CERO.
-El canal produce documentales cinematográficos de élite (estilo MagnatesMedia / David Fincher) sobre monopolios, tecnología crítica, geopolítica e imperios corporativos.
+    if str(style).lower() == "sapiens":
+        prompt_debate_dna = f"""Eres el COORDINADOR CIENTÍFICO VISUAL del Enjambre de MONOPOLIO CERO (Modo Sapiens 360° / Veritasium / Interstellar IMAX).
+El documental explora ciencia extrema, IA, espacio profundo o fenómenos físicos reales.
 
-TEMA A ANALIZAR:
-"{topic_title}"
+TEMA: "{topic_title}"
+SINOPSIS: {synopsis or 'Exploración científica cinematográfica de este fenómeno.'}
 
-SINOPSIS / CONTEXTO:
-{synopsis or 'Investigación sobre el control global de esta industria crítica.'}
-
-La Asamblea General del Enjambre (100 Agentes Forenses, 200 Auditores Críticos, 300 Directores de Arte 35mm) debe debatir y establecer el ADN VISUAL OBLIGATORIO:
-
-1. ELEMENTOS TÉCNICOS Y GEOGRÁFICOS REALES (Lugares exactos, maquinaria, instalaciones industriales, trajes, documentos, logotipos reales).
-2. ELEMENTOS TERMINANTEMENTE PROHIBIDOS (Vetos del Auditor: qué imágenes o videos destruirían la credibilidad del documental por ser genéricos o irrelevantes).
-3. ATMÓSFERA Y PALETA DE COLOR NOIR 35MM (Iluminación, texturas, niebla, sombras chiaroscuro).
-
-Responde en formato JSON:
+Define el ADN VISUAL IMAX 35MM (Deep Space & Quantum Cyan, laboratorio criogénico, microscopía real, telescopios; PROHIBIDO Wall Street, maletines de dinero, tribunales o trajes corporativos).
+Responde en JSON:
 {{
-  "debate_summary": "Resumen conciso del debate de los agentes en 3 líneas",
-  "real_technical_elements": ["elemento real 1", "elemento real 2", "elemento real 3", "elemento real 4", "elemento real 5"],
-  "strictly_forbidden_elements": ["palmeras/playas", "gente sonriendo en oficina", "robots CGI", "fondos de neón abstractos", "edificios de cristal genéricos"],
-  "visual_dna_keywords": "palabras clave visuales para inyectar en cada prompt de Flux",
-  "historical_entities": ["Nombre de entidad 1", "Nombre de figura clave 2"]
-}}
-"""
+  "debate_summary": "Resumen en 3 líneas",
+  "real_technical_elements": ["elemento físico/científico 1", "elemento 2", "elemento 3", "elemento 4", "elemento 5"],
+  "strictly_forbidden_elements": ["wall street", "money cash", "smiling office staff", "cartoon CGI"],
+  "visual_dna_keywords": "IMAX science documentary 35mm, deep cosmic navy, luminous quantum cyan and solar amber volumetric light, ultra photorealistic",
+  "historical_entities": ["Laboratorio / Agencia / Científico real"]
+}}"""
+    else:
+        prompt_debate_dna = f"""Eres el COORDINADOR GENERAL del Enjambre de 1.000 Agentes de MONOPOLIO CERO.
+    El canal produce documentales cinematográficos de élite (estilo MagnatesMedia / David Fincher) sobre monopolios, tecnología crítica, geopolítica e imperios corporativos.
+
+    TEMA A ANALIZAR:
+    "{topic_title}"
+
+    SINOPSIS / CONTEXTO:
+    {synopsis or 'Investigación sobre el control global de esta industria crítica.'}
+
+    La Asamblea General del Enjambre (100 Agentes Forenses, 200 Auditores Críticos, 300 Directores de Arte 35mm) debe debatir y establecer el ADN VISUAL OBLIGATORIO:
+
+    1. ELEMENTOS TÉCNICOS Y GEOGRÁFICOS REALES (Lugares exactos, maquinaria, instalaciones industriales, trajes, documentos, logotipos reales).
+    2. ELEMENTOS TERMINANTEMENTE PROHIBIDOS (Vetos del Auditor: qué imágenes o videos destruirían la credibilidad del documental por ser genéricos o irrelevantes).
+    3. ATMÓSFERA Y PALETA DE COLOR NOIR 35MM (Iluminación, texturas, niebla, sombras chiaroscuro).
+
+    Responde en formato JSON:
+    {{
+      "debate_summary": "Resumen conciso del debate de los agentes en 3 líneas",
+      "real_technical_elements": ["elemento real 1", "elemento real 2", "elemento real 3", "elemento real 4", "elemento real 5"],
+      "strictly_forbidden_elements": ["palmeras/playas", "gente sonriendo en oficina", "robots CGI", "fondos de neón abstractos", "edificios de cristal genéricos"],
+      "visual_dna_keywords": "palabras clave visuales para inyectar en cada prompt de Flux",
+      "historical_entities": ["Nombre de entidad 1", "Nombre de figura clave 2"]
+    }}
+    """
 
     dna_info = {}
     try:
@@ -107,7 +125,7 @@ Responde en formato JSON:
         dna_info = {
             "real_technical_elements": ["industrial machinery", "government ministry files", "raw material processing", "high-security transport"],
             "strictly_forbidden_elements": ["tropical beach", "palm trees", "smiling office staff", "neon abstract 3D"],
-            "visual_dna_keywords": "cinematic 35mm, Fincher noir chiaroscuro, atmospheric haze, authentic documentary photography",
+            "visual_dna_keywords": ("IMAX science 35mm, deep space navy, quantum cyan and solar amber rim light" if str(style).lower() == "sapiens" else "cinematic 35mm, Fincher noir chiaroscuro, atmospheric haze, authentic documentary photography"),
             "historical_entities": []
         }
 
@@ -125,7 +143,7 @@ Responde en formato JSON:
         for sc in batch_scenes:
             batch_input_data.append({
                 "id": sc.get("id"),
-                "narration_es": sc.get("narration_es", "")[:250],
+                "narration_es": (sc.get("narration_es") or sc.get("narration_cue") or "")[:250],
                 "act": sc.get("act", 1)
             })
 
@@ -247,15 +265,16 @@ def swarm_prefetch_authentic_visuals(scenes: list[dict], work_dir: Path, log_cal
                             sc["authentic_clip"] = str(clip_dest)
                             _safe_log(log_callback, f"📹 [Metraje Real #{sc_id}]: Clip de archivo descargado ('{str(doc_q)[:35]}').")
                         else:
-                            # Fallback inteligente a stock B-roll cinematográfico temático
+                            # Fallback a stock B-roll cinematográfico temático (guardado como stock_XXX.mp4 para no confundirlo con archivo histórico real)
                             from modules.broll_smart import find_stock_clip, _GLOBAL_USED_STOCK
                             bqs = sc.get("broll_queries", [])
                             stock_q = bqs[0] if bqs else str(doc_q)
-                            c_stock = find_stock_clip(desc=stock_q, query=stock_q, out_mp4=clip_dest, duration=4.5, used=_GLOBAL_USED_STOCK, log=None)
+                            stock_dest = clips_dir / f"stock_{sc_id:03d}.mp4"
+                            c_stock = find_stock_clip(desc=stock_q, query=stock_q, out_mp4=stock_dest, duration=4.5, used=_GLOBAL_USED_STOCK, log=None)
                             if c_stock and c_stock.exists() and c_stock.stat().st_size > 10000:
                                 count_real_clips += 1
-                                sc["authentic_clip"] = str(clip_dest)
-                                _safe_log(log_callback, f"📹 [Metraje Real #{sc_id}]: Clip cinematográfico temático asegurado ('{str(stock_q)[:35]}').")
+                                sc["authentic_clip"] = str(stock_dest)
+                                _safe_log(log_callback, f"📹 [B-Roll Temático #{sc_id}]: Clip cinematográfico temático asegurado ('{str(stock_q)[:35]}').")
                     except Exception:
                         pass
 

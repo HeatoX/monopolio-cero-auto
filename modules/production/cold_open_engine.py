@@ -1,3 +1,4 @@
+from modules.production.motif_director import classify_visual_motif
 """Motor de Cold Open / Tráiler Cinematográfico Explosivo (Cold Open & Trailer Hook Engine).
 
 Arquitectura de Tráiler Documental (0:00 -> Fin de Proclamación del Título):
@@ -25,6 +26,24 @@ ROOT = Path(__file__).resolve().parents[2]
 FONTS_DIR = ROOT / "assets" / "fonts"
 W, H = 1920, 1080
 FPS = 24
+
+
+def _has_matching_duration(mp4_path: Path, expected_dur: float, tol: float = 0.12) -> bool:
+    """Verifica que un clip en caché exista y tenga la duración exacta requerida (±0.12s)."""
+    if not mp4_path or not mp4_path.exists() or mp4_path.stat().st_size < 5000:
+        return False
+    try:
+        cmd = [
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", str(mp4_path)
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=8)
+        if res.returncode == 0 and res.stdout.strip():
+            actual = float(res.stdout.strip())
+            return abs(actual - float(expected_dur)) <= tol
+    except Exception:
+        pass
+    return False
 
 
 def _get_font(name: str, size: int) -> ImageFont.FreeTypeFont:
@@ -82,7 +101,7 @@ def render_slam_text(text: str, out_mp4: Path, duration: float = 1.8,
                      bg_image: Path | None = None,
                      accent_color=(245, 195, 55)) -> Path:
     """Renderiza texto de impacto estilo tráiler de cine SOBRE una fotografía/video real en zoom dinámico."""
-    if out_mp4.exists() and out_mp4.stat().st_size > 5000:
+    if _has_matching_duration(out_mp4, duration):
         return out_mp4
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -95,9 +114,38 @@ def render_slam_text(text: str, out_mp4: Path, duration: float = 1.8,
         stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     )
 
-    font_main = _get_font("BebasNeue.ttf", 140)
-    font_sub = _get_font("Montserrat-Bold.ttf", 34)
-    font_badge = _get_font("Montserrat-Bold.ttf", 22)
+    import textwrap
+    raw_text = text.strip()
+    words = raw_text.split()
+    # Límite estricto anti-diapositiva: máximo 12 palabras
+    if len(words) > 12:
+        raw_text = " ".join(words[:12])
+        words = words[:12]
+
+    # Retícula segura: ancho máximo 1076 px (22% margen lateral a cada lado de 1920)
+    MAX_TEXT_WIDTH = 1076
+    MAX_TEXT_HEIGHT = 648
+
+    if len(words) > 3 or len(raw_text) > 18:
+        lines = textwrap.wrap(raw_text, width=20)
+    else:
+        lines = [raw_text]
+
+    dummy_img = Image.new("RGB", (W, H))
+    d_test = ImageDraw.Draw(dummy_img)
+
+    font_size = 110 if len(lines) <= 2 else 80
+    font_main = _get_font("BebasNeue.ttf", font_size)
+    while font_size > 40:
+        max_w = max(d_test.textbbox((0, 0), l, font=font_main)[2] - d_test.textbbox((0, 0), l, font=font_main)[0] for l in lines)
+        total_h = len(lines) * int(font_size * 0.96)
+        if max_w <= MAX_TEXT_WIDTH and total_h <= MAX_TEXT_HEIGHT:
+            break
+        font_size -= 4
+        font_main = _get_font("BebasNeue.ttf", font_size)
+
+    font_sub = _get_font("Montserrat-Bold.ttf", 26)
+    font_badge = _get_font("Montserrat-Bold.ttf", 20)
 
     raw_bg = _load_real_rgb(bg_image)
     graded_bg = _apply_trailer_grade(raw_bg, darken=0.48, contrast=1.22)
@@ -105,13 +153,6 @@ def render_slam_text(text: str, out_mp4: Path, duration: float = 1.8,
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     r = np.sqrt(((xx - W/2)/(W/2))**2 + ((yy - H/2)/(H/2))**2)
     vignette = np.clip(1.0 - r * 0.55, 0.35, 1.0)[..., None]
-
-    words = text.strip().split()
-    if len(text) > 18 and len(words) >= 2:
-        mid = len(words) // 2
-        lines = [" ".join(words[:mid]), " ".join(words[mid:])]
-    else:
-        lines = [text.strip()]
 
     for frame_idx in range(n_frames):
         t = frame_idx / float(FPS)
@@ -146,7 +187,7 @@ def render_slam_text(text: str, out_mp4: Path, duration: float = 1.8,
         draw.rectangle([(W//2 - bw//2 - 18, int(H * 0.18) - 6), (W//2 + bw//2 + 18, int(H * 0.18) + 30)], fill=(18, 20, 26))
         draw.text((W//2 - bw//2, int(H * 0.18)), full_badge, font=font_badge, fill=(245, 195, 55))
 
-        line_height = 132
+        line_height = int(font_size * 0.96)
         total_text_h = len(lines) * line_height
         y_start = H // 2 - total_text_h // 2 - (20 if sub_text else 0)
 
@@ -184,7 +225,7 @@ def render_trailer_photo_shot(img_path: Path, out_mp4: Path, duration: float = 1
                               motion: str = "push_in") -> Path:
     """Renderiza una fotografía histórica real a pantalla completa con movimiento de cámara de tráiler,
     flash óptico en el corte inicial y subtítulo documental limpio en el tercio inferior."""
-    if out_mp4.exists() and out_mp4.stat().st_size > 5000:
+    if _has_matching_duration(out_mp4, duration):
         return out_mp4
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -237,12 +278,12 @@ def render_trailer_photo_shot(img_path: Path, out_mp4: Path, duration: float = 1
         draw = ImageDraw.Draw(img)
 
         if caption:
-            # Cinta inferior cinematográfica de tráiler
-            bar_y = int(H * 0.80)
-            draw.rectangle([(110, bar_y), (116, bar_y + 74)], fill=(235, 185, 45))
-            draw.rectangle([(116, bar_y), (860, bar_y + 74)], fill=(12, 15, 22))
-            draw.text((134, bar_y + 8), tag.upper(), font=font_tag, fill=(235, 185, 45))
-            draw.text((134, bar_y + 34), caption.upper()[:42], font=font_cap, fill=(245, 245, 250))
+            # Cinta documental elevada (H * 0.71) para dejar libre el tercio inferior a los subtítulos
+            bar_y = int(H * 0.71)
+            draw.rectangle([(96, bar_y), (104, bar_y + 74)], fill=(235, 185, 45))
+            draw.rectangle([(104, bar_y), (880, bar_y + 74)], fill=(10, 13, 20))
+            draw.text((124, bar_y + 8), tag.upper(), font=font_tag, fill=(235, 185, 45))
+            draw.text((124, bar_y + 34), caption.upper()[:40], font=font_cap, fill=(245, 245, 250))
 
         proc.stdin.write(np.array(img).tobytes())
 
@@ -254,7 +295,7 @@ def render_trailer_photo_shot(img_path: Path, out_mp4: Path, duration: float = 1
 def render_trailer_split_clash(left_img: Path, right_img: Path, out_mp4: Path,
                                duration: float = 1.8, label_left: str = "", label_right: str = "") -> Path:
     """Renderiza un plano explosivo de DUELO EN PANTALLA DIVIDIDA (Split-Screen Clash) entre los dos protagonistas/marcas reales."""
-    if out_mp4.exists() and out_mp4.stat().st_size > 5000:
+    if _has_matching_duration(out_mp4, duration):
         return out_mp4
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -329,7 +370,7 @@ def render_cold_open_title_card(title: str, out_mp4: Path, duration: float = 6.5
       del tema en slow-motion con contraste cinematográfico nítido detrás de un velo óptico oscuro (55%),
       de modo que el espectador ve las máquinas/protagonistas reales mientras se proclama el título.
     """
-    if out_mp4.exists() and out_mp4.stat().st_size > 5000:
+    if _has_matching_duration(out_mp4, duration):
         return out_mp4
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -342,34 +383,41 @@ def render_cold_open_title_card(title: str, out_mp4: Path, duration: float = 6.5
         stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     )
 
-    font_badge = _get_font("Montserrat-Bold.ttf", 26)
+    font_eyebrow = _get_font("Montserrat-Bold.ttf", 20)
+    font_meta = _get_font("Montserrat-Regular.ttf", 15)
 
     clean_title = re.sub(r'^(?:ESTO\s+ES|THIS\s+IS)\s*:\s*', '', title, flags=re.IGNORECASE).strip().rstrip('.')
     import textwrap
-    lines = []
+
     if ":" in clean_title:
         main_p, sub_p = [p.strip().upper() for p in clean_title.split(":", 1)]
-        lines.extend(textwrap.wrap(main_p, width=26) if len(main_p) > 28 else [main_p])
-        lines.extend(textwrap.wrap(sub_p, width=32) if len(sub_p) > 34 else [sub_p])
     else:
-        clean_upper = clean_title.upper()
-        lines = textwrap.wrap(clean_upper, width=28) if len(clean_upper) > 26 else [clean_upper]
+        main_p, sub_p = clean_title.upper(), ""
 
-    MAX_ALLOWED_WIDTH = 1600
-    title_size = 78 if len(lines) <= 2 else 62
-    font_title = _get_font("Cinzel.ttf", title_size)
+    main_lines = textwrap.wrap(main_p, width=24) if len(main_p) > 26 else [main_p]
+    sub_lines = (textwrap.wrap(sub_p, width=32) if len(sub_p) > 34 else [sub_p]) if sub_p else []
+
     dummy_img = Image.new("RGB", (W, H))
     d_test = ImageDraw.Draw(dummy_img)
 
-    while title_size > 38:
-        max_line_w = max(d_test.textbbox((0, 0), l, font=font_title)[2] - d_test.textbbox((0, 0), l, font=font_title)[0] for l in lines)
-        if max_line_w <= MAX_ALLOWED_WIDTH:
+    main_size = 120 if len(main_lines) == 1 else 95
+    font_main = _get_font("BebasNeue.ttf", main_size)
+    while main_size > 50:
+        max_w = max(d_test.textbbox((0, 0), l, font=font_main)[2] - d_test.textbbox((0, 0), l, font=font_main)[0] for l in main_lines)
+        if max_w <= 1650:
             break
-        title_size -= 2
-        font_title = _get_font("Cinzel.ttf", title_size)
+        main_size -= 4
+        font_main = _get_font("BebasNeue.ttf", main_size)
 
-    line_step = int(title_size * 1.28)
-    total_h = line_step * len(lines)
+    sub_size = 72 if len(sub_lines) <= 1 else 56
+    font_sub = _get_font("BebasNeue.ttf", sub_size)
+    if sub_lines:
+        while sub_size > 36:
+            max_w = max(d_test.textbbox((0, 0), l, font=font_sub)[2] - d_test.textbbox((0, 0), l, font=font_sub)[0] for l in sub_lines)
+            if max_w <= 1600:
+                break
+            sub_size -= 3
+            font_sub = _get_font("BebasNeue.ttf", sub_size)
 
     # Cargar galería de hasta 3 fondos reales distintos para que el fondo cambie con dinamismo de tráiler
     candidates = []
@@ -381,26 +429,23 @@ def render_cold_open_title_card(title: str, out_mp4: Path, duration: float = 6.5
     bg_plates = []
     for c_path in candidates[:3]:
         raw_p = _load_real_rgb(c_path)
-        # Suavizado ligero (11x11) para mantener detalle real reconocible detrás del título
-        soft_p = cv2.GaussianBlur(raw_p, (11, 11), 0)
-        graded_p = _apply_trailer_grade(soft_p, darken=0.45, contrast=1.20)
+        soft_p = cv2.GaussianBlur(raw_p, (9, 9), 0)
+        graded_p = _apply_trailer_grade(soft_p, darken=0.36, contrast=1.28)
         bg_plates.append(graded_p)
 
     if not bg_plates:
-        bg_plates = [_apply_trailer_grade(cinematic_backdrop(W, H), darken=0.5, contrast=1.1)]
+        bg_plates = [_apply_trailer_grade(cinematic_backdrop(W, H), darken=0.45, contrast=1.2)]
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     r = np.sqrt(((xx - W/2)/(W/2))**2 + ((yy - H/2)/(H/2))**2)
-    vignette = np.clip(1.0 - r * 0.60, 0.32, 1.0)[..., None]
-
-    np.random.seed(99)
-    n_dust = 35
-    dust_x = np.random.uniform(50, W - 50, n_dust)
-    dust_y = np.random.uniform(50, H - 50, n_dust)
-    dust_speeds = np.random.uniform(0.4, 1.0, n_dust)
+    vignette = np.clip(1.0 - r * 0.72, 0.18, 1.0)[..., None]
 
     n_plates = len(bg_plates)
     seg_dur = max(1.5, duration / float(n_plates))
+
+    main_step = int(main_size * 1.08)
+    sub_step = int(sub_size * 1.15) if sub_lines else 0
+    total_block_h = len(main_lines) * main_step + (len(sub_lines) * sub_step + 30 if sub_lines else 0) + 90
 
     for frame_idx in range(n_frames):
         t = frame_idx / float(FPS)
@@ -408,156 +453,220 @@ def render_cold_open_title_card(title: str, out_mp4: Path, duration: float = 6.5
         local_t = (t - plate_idx * seg_dur) / seg_dur
         active_plate = bg_plates[plate_idx]
 
-        # Zoom progresivo sobre la placa real activa
-        z = 1.02 + 0.09 * local_t
+        # Slow-push cinematográfico sobre la placa activa
+        z = 1.02 + 0.07 * local_t
         cw, ch = int(W / z), int(H / z)
         x0, y0 = (W - cw) // 2, (H - ch) // 2
         bg_zoomed = cv2.resize(active_plate[y0:y0+ch, x0:x0+cw], (W, H), interpolation=cv2.INTER_LINEAR).astype(np.float32)
 
-        # Destello anamórfico horizontal detrás del título
-        flare_x = int(W * 0.15 + (W * 0.7) * (t / max(0.1, duration)))
-        flare_dist_x = np.abs(xx - flare_x) / 360.0
-        flare_dist_y = np.abs(yy - H/2) / 65.0
-        flare_beam = np.exp(-(flare_dist_x**2 + flare_dist_y**2)) * 68.0
+        # Destello anamórfico sutil (streak horizontal cinematográfico azul/blanco)
+        flare_x = int(W * 0.10 + (W * 0.8) * (t / max(0.1, duration)))
+        flare_dist_x = np.abs(xx - flare_x) / 420.0
+        flare_dist_y = np.abs(yy - H/2) / 45.0
+        flare_beam = np.exp(-(flare_dist_x**2 + flare_dist_y**2)) * 48.0
 
         bg = bg_zoomed * vignette
-        bg[..., 0] += flare_beam * 1.0
-        bg[..., 1] += flare_beam * 0.82
-        bg[..., 2] += flare_beam * 0.38
+        bg[..., 0] += flare_beam * 0.55
+        bg[..., 1] += flare_beam * 0.75
+        bg[..., 2] += flare_beam * 0.95
         if t < 0.12:
-            bg += (1.0 - t / 0.12) * 85.0
+            bg += (1.0 - t / 0.12) * 75.0
         bg = np.clip(bg, 0, 255).astype(np.uint8)
 
         img = Image.fromarray(bg)
         draw = ImageDraw.Draw(img)
 
-        # Banda central traslúcida oscura para contraste de lectura impecable
-        box_top = max(60, H//2 - total_h//2 - 80)
-        box_bot = min(H - 60, H//2 + total_h//2 + 65)
-        draw.line([(200, box_top), (W - 200, box_top)], fill=(215, 170, 45), width=2)
-        draw.line([(200, box_bot), (W - 200, box_bot)], fill=(215, 170, 45), width=2)
-
-        for p_i in range(n_dust):
-            px = int((dust_x[p_i] + np.sin(t * 0.8 + p_i) * 20) % W)
-            py = int((dust_y[p_i] - t * dust_speeds[p_i] * 35) % H)
-            p_rad = 1 + (p_i % 2)
-            draw.ellipse([(px, py), (px + p_rad, py + p_rad)], fill=(235, 195, 95))
-
-        badge_text = f"· {channel_name} · PRESENTACIÓN ESPECIAL ·"
-        b_box = draw.textbbox((0, 0), badge_text, font=font_badge)
+        # 1. Eyebrow superior elegante y espaciado
+        ch_upper = channel_name.upper().strip()
+        eyebrow_text = f"M O N O P O L I O   C E R O   ·   E X P E D I E N T E   E S P E C I A L"
+        b_box = draw.textbbox((0, 0), eyebrow_text, font=font_eyebrow)
         bw = b_box[2] - b_box[0]
-        badge_y = max(80, H//2 - (total_h // 2) - 58)
-        draw.text((W//2 - bw//2, badge_y), badge_text, font=font_badge, fill=(245, 195, 55))
+        y_cursor = max(180, H // 2 - total_block_h // 2)
+        draw.text((W//2 - bw//2, y_cursor), eyebrow_text, font=font_eyebrow, fill=(185, 200, 220))
+        y_cursor += 55
 
-        y_cursor = H//2 - (total_h // 2) + 8
-        for l_i, line in enumerate(lines):
-            t_box = draw.textbbox((0, 0), line, font=font_title)
+        # 2. Título principal monumental en blanco puro con micro-sombra óptica suave
+        for line in main_lines:
+            t_box = draw.textbbox((0, 0), line, font=font_main)
             tw = t_box[2] - t_box[0]
-            for off in [(-5, -5), (5, 5), (-5, 5), (5, -5), (0, 7)]:
-                draw.text((W//2 - tw//2 + off[0], y_cursor + off[1]), line, font=font_title, fill=(0, 0, 0))
-            fill_col = (255, 248, 230) if l_i == 0 else (245, 200, 75)
-            draw.text((W//2 - tw//2, y_cursor), line, font=font_title, fill=fill_col,
-                      stroke_width=2, stroke_fill=(185, 140, 35))
-            y_cursor += line_step
+            for dx, dy in [(-3, 3), (3, 3), (0, 5), (0, 7)]:
+                draw.text((W//2 - tw//2 + dx, y_cursor + dy), line, font=font_main, fill=(0, 0, 0))
+            draw.text((W//2 - tw//2, y_cursor), line, font=font_main, fill=(255, 255, 255))
+            y_cursor += main_step
 
-        line_len = int(min(760, 760 * min(1.0, t / 0.55)))
-        x_left = W//2 - line_len//2
-        x_right = W//2 + line_len//2
-        y_line = y_cursor + 18
-        draw.line([(x_left, y_line), (x_right, y_line)], fill=(245, 195, 55), width=3)
-        if line_len > 40:
-            draw.ellipse([(x_left - 5, y_line - 5), (x_left + 5, y_line + 5)], fill=(255, 240, 170))
-            draw.ellipse([(x_right - 5, y_line - 5), (x_right + 5, y_line + 5)], fill=(255, 240, 170))
+        # 3. Subtítulo en rojo carmesí / platino de investigación
+        if sub_lines:
+            y_cursor += 15
+            for s_line in sub_lines:
+                s_box = draw.textbbox((0, 0), s_line, font=font_sub)
+                sw = s_box[2] - s_box[0]
+                for dx, dy in [(-2, 2), (2, 2), (0, 4), (0, 6)]:
+                    draw.text((W//2 - sw//2 + dx, y_cursor + dy), s_line, font=font_sub, fill=(0, 0, 0))
+                draw.text((W//2 - sw//2, y_cursor), s_line, font=font_sub, fill=(235, 48, 48))
+                y_cursor += sub_step
+
+        # 4. Micro-línea de acento y etiqueta de pie
+        y_cursor += 20
+        draw.line([(W//2 - 110, y_cursor), (W//2 + 110, y_cursor)], fill=(235, 48, 48), width=2)
+        y_cursor += 18
+        tag_text = "DOCUMENTAL DE INVESTIGACIÓN ORIGINAL"
+        tb = draw.textbbox((0, 0), tag_text, font=font_meta)
+        tw_tag = tb[2] - tb[0]
+        draw.text((W//2 - tw_tag//2, y_cursor), tag_text, font=font_meta, fill=(160, 175, 195))
 
         proc.stdin.write(np.array(img).tobytes())
 
     proc.stdin.close()
     proc.wait()
     return out_mp4
+    return out_mp4
 
 
-def detect_title_timing_from_subtitles(work_dir: Path, topic_title: str, lang: str = "es") -> tuple[float, float]:
-    """Detecta el segundo exacto en que la locución proclama 'Esto es: [Título]' / 'This is: [Title]' en los subtítulos."""
-    is_en = (lang == "en") or any(w in f" {topic_title.lower()} " for w in (" the ", " that ", " how ", " why ", " created "))
-    srt_order = ("SUBTITULOS_EN.srt", "subtitles_en.srt", "SUBTITULOS_ES.srt", "subtitles.srt") if is_en else ("SUBTITULOS_ES.srt", "subtitles_es.srt", "SUBTITULOS_EN.srt", "subtitles.srt")
-    for srt_name in srt_order:
-        srt_path = work_dir / srt_name
-        if srt_path.exists():
-            try:
-                content = srt_path.read_text(encoding="utf-8", errors="replace")
-                blocks = content.strip().split("\n\n")
-                for idx, block in enumerate(blocks):
-                    lines = block.strip().split("\n")
-                    if len(lines) >= 3 and "-->" in lines[1]:
-                        full_txt = " ".join(lines[2:]).lower()
-                        if any(k in full_txt for k in ("esto es", "this is")):
-                            m = re.search(r'([\d:,]+)\s*-->\s*([\d:,]+)', lines[1])
-                            if not m:
-                                continue
-                            from modules.production.audio_pacer import parse_srt_time
-                            block_start_s = parse_srt_time(m.group(1))
-                            if block_start_s > 75.0:
-                                continue
+def detect_title_timing_details(work_dir: Path, topic_title: str, lang: str = "es", srt_file: Path | None = None) -> dict:
+    """Obtiene la sincronía exacta al milisegundo del Title Card:
+    1. Prioridad 1 (Hardware-Locked): Lee title_timing_{lang}.json generado durante la síntesis vocal en voice.py,
+       donde el bloque 'Esto es: [TÍTULO]' fue medido con ffprobe junto con su pausa dramática de 2.85s.
+    2. Prioridad 2 (SRT Fallback): Detecta 'Esto es:' en SUBTITULOS y extiende la duración del Title Card
+       hasta cubrir tanto la locución del título como la pausa de silencio previa al Acto 1.
+    """
+    import json
+    lang_code = "en" if str(lang).lower().startswith("en") else "es"
+    if work_dir and Path(work_dir).exists():
+        for cand_json in (Path(work_dir) / f"title_timing_{lang_code}.json", Path(work_dir) / "title_timing.json"):
+            if cand_json.exists():
+                try:
+                    t_meta = json.loads(cand_json.read_text(encoding="utf-8"))
+                    t_start = float(t_meta.get("title_start_sec", 0.0))
+                    t_card_dur = float(t_meta.get("title_card_dur_sec", 0.0))
+                    t_speech_end = float(t_meta.get("title_speech_end_sec", t_start + max(3.0, t_card_dur - 2.85)))
+                    t_pause = float(t_meta.get("post_title_pause_sec", 2.85))
+                    if 4.0 <= t_start <= 95.0 and 4.0 <= t_card_dur <= 14.0:
+                        return {
+                            "start_sec": round(t_start, 2),
+                            "card_dur_sec": round(t_card_dur, 2),
+                            "speech_end_sec": round(t_speech_end, 2),
+                            "post_pause_sec": round(t_pause, 2),
+                            "source": cand_json.name
+                        }
+                except Exception:
+                    pass
 
-                            block_end_s = parse_srt_time(m.group(2))
-                            kw_used = "esto es" if "esto es" in full_txt else "this is"
-                            before_esto, after_esto = full_txt.split(kw_used, 1)
-                            before_esto = before_esto.strip()
-                            after_esto = after_esto.strip()
+    candidates = []
+    if srt_file and Path(srt_file).exists():
+        candidates.append(Path(srt_file))
 
-                            if len(before_esto) > 4 and len(full_txt) > 0:
-                                char_ratio = len(before_esto) / float(len(full_txt))
-                                start_s = block_start_s + (block_end_s - block_start_s) * char_ratio
-                            else:
-                                start_s = block_start_s
+    dirs_to_check = [work_dir, work_dir.parent] if work_dir else []
+    for d in dirs_to_check:
+        if d and d.exists():
+            for name in (f"SUBTITULOS_{lang_code.upper()}.srt", "SUBTITULOS.srt", "subtitles.srt", "SUBTITULOS_ES.srt", "SUBTITULOS_EN.srt"):
+                cand = d / name
+                if cand.exists() and cand not in candidates:
+                    candidates.append(cand)
 
-                            end_s = block_end_s
-                            last_title_idx = idx
-                            if after_esto.endswith((".", "!", "?")) and len(after_esto.split()) >= 4:
-                                last_title_idx = idx
-                            else:
-                                accum_w = len(after_esto.split())
-                                for j in range(idx + 1, min(idx + 5, len(blocks))):
-                                    b_j = blocks[j]
-                                    lines_j = b_j.strip().split('\n')
-                                    if len(lines_j) >= 3:
-                                        m_cand = re.search(r'([\d:,]+)\s*-->\s*([\d:,]+)', lines_j[1])
-                                        txt_j = " ".join(lines_j[2:]).strip()
-                                        accum_w += len(txt_j.split())
-                                        if m_cand and (parse_srt_time(m_cand.group(2)) - start_s <= 14.0):
-                                            last_title_idx = j
-                                            end_s = parse_srt_time(m_cand.group(2))
-                                            if txt_j.endswith((".", "!", "?")) and accum_w >= 4:
+    for srt_path in candidates:
+        try:
+            content = srt_path.read_text(encoding="utf-8", errors="replace")
+            blocks = content.strip().split("\n\n")
+            for idx, block in enumerate(blocks):
+                lines = block.strip().split("\n")
+                if len(lines) >= 3 and "-->" in lines[1]:
+                    full_txt = " ".join(lines[2:]).lower()
+                    if any(k in full_txt for k in ("esto es", "this is")):
+                        m = re.search(r'([\d:,]+)\s*-->\s*([\d:,]+)', lines[1])
+                        if not m:
+                            continue
+                        from modules.production.audio_pacer import parse_srt_time
+                        block_start_s = parse_srt_time(m.group(1))
+                        if block_start_s > 95.0:
+                            continue
+
+                        block_end_s = parse_srt_time(m.group(2))
+                        kw_used = "esto es" if "esto es" in full_txt else "this is"
+                        before_esto, after_esto = full_txt.split(kw_used, 1)
+                        before_esto = before_esto.strip()
+                        after_esto = after_esto.strip()
+
+                        if len(before_esto) > 4 and len(full_txt) > 0:
+                            char_ratio = len(before_esto) / float(len(full_txt))
+                            start_s = block_start_s + (block_end_s - block_start_s) * char_ratio
+                        else:
+                            start_s = block_start_s
+
+                        speech_end_s = block_end_s
+                        end_block_idx = idx
+                        # Solo extender al bloque siguiente si el título aún no cerró en punto y no hay pausa intermedia
+                        if not after_esto.endswith((".", "!", "?")) or len(after_esto.split()) < 3:
+                            for j in range(idx + 1, min(idx + 3, len(blocks))):
+                                lines_j = blocks[j].strip().split('\n')
+                                if len(lines_j) >= 3:
+                                    m_cand = re.search(r'([\d:,]+)\s*-->\s*([\d:,]+)', lines_j[1])
+                                    txt_j = " ".join(lines_j[2:]).strip()
+                                    if m_cand:
+                                        s_j = parse_srt_time(m_cand.group(1))
+                                        e_j = parse_srt_time(m_cand.group(2))
+                                        if (s_j - speech_end_s) < 0.8 and (e_j - start_s) <= 8.0:
+                                            speech_end_s = e_j
+                                            end_block_idx = j
+                                            if txt_j.endswith((".", "!", "?")):
                                                 break
+                                        else:
+                                            break
 
-                            if last_title_idx + 1 < len(blocks):
-                                next_lines = blocks[last_title_idx + 1].strip().split('\n')
-                                if len(next_lines) >= 2:
-                                    m_next = re.search(r'([\d:,]+)\s*-->\s*([\d:,]+)', next_lines[1])
-                                    if m_next:
-                                        end_s = parse_srt_time(m_next.group(1))
-                            else:
-                                m_last = re.search(r'([\d:,]+)\s*-->\s*([\d:,]+)', blocks[last_title_idx].split('\n')[1])
-                                if m_last:
-                                    end_s = parse_srt_time(m_last.group(2)) + 2.0
+                        # Incluir la pausa dramática post-título dentro de la duración en pantalla del Title Card
+                        card_end_s = speech_end_s + 2.80
+                        if end_block_idx + 1 < len(blocks):
+                            lines_next = blocks[end_block_idx + 1].strip().split('\n')
+                            if len(lines_next) >= 2:
+                                m_next = re.search(r'([\d:,]+)\s*-->\s*([\d:,]+)', lines_next[1])
+                                if m_next:
+                                    next_start_s = parse_srt_time(m_next.group(1))
+                                    if next_start_s > speech_end_s + 0.5:
+                                        card_end_s = min(speech_end_s + 4.0, max(speech_end_s + 1.5, next_start_s - 0.08))
 
-                            dur = max(4.5, min(13.5, round(end_s - start_s, 2)))
-                            return round(start_s, 2), dur
-            except Exception as _e:
-                print(f"[cold_open] ⚠️ operación: {_e}")
-    return 20.3, 8.16
+                        dur = max(4.8, min(11.5, round(card_end_s - start_s, 2)))
+                        return {
+                            "start_sec": round(start_s, 2),
+                            "card_dur_sec": dur,
+                            "speech_end_sec": round(speech_end_s, 2),
+                            "post_pause_sec": round(max(1.5, dur - (speech_end_s - start_s)), 2),
+                            "source": srt_path.name
+                        }
+        except Exception as _e:
+            print(f"[cold_open] ⚠️ Error analizando subtítulos para título: {_e}")
+
+    return {
+        "start_sec": 20.3,
+        "card_dur_sec": 7.5,
+        "speech_end_sec": 24.8,
+        "post_pause_sec": 2.7,
+        "source": "default_fallback"
+    }
 
 
-def _extract_caption_from_filename(p: Path, default_topic: str = "") -> str:
-    """Convierte el nombre de archivo de Wikimedia Commons en un rótulo documental limpio (ej. '1965 LAMBORGHINI 350 GT')."""
+def detect_title_timing_from_subtitles(work_dir: Path, topic_title: str, lang: str = "es", srt_file: Path | None = None) -> tuple[float, float]:
+    """Detecta el segundo exacto en que la locución proclama 'Esto es: [Título]' y la duración total del Title Card + Pausa."""
+    details = detect_title_timing_details(work_dir, topic_title, lang=lang, srt_file=srt_file)
+    return details["start_sec"], details["card_dur_sec"]
+
+
+def _extract_caption_from_filename(p: Path | None, default_topic: str = "") -> str:
+    """Convierte el nombre de archivo de Wikimedia Commons en un rótulo documental limpio y humano
+    (eliminando prefijos técnicos como 'wiki_real_06_File_641' o códigos crípticos)."""
+    fallback_clean = (default_topic.split(":")[0].strip() if default_topic else "EXPEDIENTE").upper()
+    if not p:
+        return f"{fallback_clean} · ARCHIVO OFICIAL"
     name = p.stem
-    name = re.sub(r'^commons_real_\d+_File_', '', name, flags=re.IGNORECASE)
-    name = re.sub(r'^portrait_\d+_', '', name, flags=re.IGNORECASE)
-    name = re.sub(r'(_jpg|_png|_jpeg|_cropped|\bFile\b)', '', name, flags=re.IGNORECASE)
+    name = re.sub(r'^(?:commons_real|wiki_real|portrait|entity|scene)_\d+_(?:File_)?', '', name, flags=re.IGNORECASE)
+    name = re.sub(r'^(?:commons_real|wiki_real|portrait|entity|scene)_?', '', name, flags=re.IGNORECASE)
+    name = re.sub(r'\b(?:File|Archivo|Image| Wiki |Real)\b', '', name, flags=re.IGNORECASE)
+    name = re.sub(r'(_jpg|_png|_jpeg|_svg|_cropped|_edit)', '', name, flags=re.IGNORECASE)
     name = re.sub(r'[_\-]+', ' ', name).strip()
-    if len(name) < 4 or name.startswith("entity") or name.startswith("scene"):
-        return default_topic.split(":")[0].strip().upper()
-    return name.upper()[:38]
+    # Eliminar códigos numéricos sueltos o siglas técnicas ilegibles al inicio
+    tokens = [t for t in name.split() if len(t) >= 3 and not t.isdigit() and not re.match(r'^\d+[a-zA-Z]+$', t)]
+    clean_label = " ".join(tokens).strip()
+    if len(clean_label) < 5 or any(k in clean_label.lower() for k in ("wiki", "entity", "scene", "commons", "default", "stock")):
+        return f"{fallback_clean} · EVIDENCIA HISTÓRICA"
+    return clean_label.upper()[:36]
 
 
 def build_cold_open_sequence(scenes: list[dict],
@@ -565,14 +674,23 @@ def build_cold_open_sequence(scenes: list[dict],
                              work_dir: Path,
                              topic_title: str = "",
                              asset_pool: dict = None,
-                             log_callback=print) -> list[dict]:
-    """Construye un Tráiler Cinematográfico Explosivo (12 micro-planos de 1.5s-1.8s antes del título)
+                             log_callback=print,
+                             subtitles_srt: Path | None = None,
+                             lang: str = "es") -> list[dict]:
+    """Construye un Tráiler Cinematográfico Explosivo (11 micro-planos antes del título + Title Card sincronizado al milisegundo)
     utilizando 100% videos reales de archivo/acción y fotografías históricas reales del tema seleccionado."""
     shots = []
 
-    target_title_start, target_title_dur = detect_title_timing_from_subtitles(work_dir, topic_title)
+    title_details = detect_title_timing_details(work_dir, topic_title, lang=lang, srt_file=subtitles_srt)
+    target_title_start = title_details["start_sec"]
+    target_title_dur = title_details["card_dur_sec"]
+    target_speech_end = title_details["speech_end_sec"]
+    target_post_pause = title_details["post_pause_sec"]
     if log_callback:
-        log_callback(f"⏱️ [Cold Open Engine]: Título detectado en audio en t={target_title_start:.2f}s (duración {target_title_dur:.2f}s).")
+        log_callback(
+            f"⏱️ [Cold Open Engine]: Título sincronizado ({title_details['source']}) en t={target_title_start:.2f}s "
+            f"(voz hasta {target_speech_end:.2f}s + pausa dramática {target_post_pause:.2f}s -> Title Card {target_title_dur:.2f}s)."
+        )
 
     # Recopilar videos reales (priorizando metraje documental histórico doc_archive_* y stock automotriz/industrial)
     pool_vids = asset_pool.get("videos") if asset_pool and isinstance(asset_pool.get("videos"), list) else []
@@ -581,42 +699,125 @@ def build_cold_open_sequence(scenes: list[dict],
 
     # Seleccionar hasta 5 videos reales de alto impacto para el tráiler
     trailer_vids = []
-    # Preferir primero clips documentales reales (doc_archive_002 F1 pit stop, doc_archive_021 Miura, doc_archive_027 Aventador, etc.)
+    # Puntuación semántica por relevancia con la entidad y proceso industrial/histórico
+    title_words = set(re.findall(r'[a-zA-Z0-9]{3,}', topic_title.lower()))
+    industry_keywords = {"factory", "plant", "bottling", "machinery", "assembly", "archive", "vintage", "commercial", "headquarters", "conveyor", "industrial", "historic", "origin"}
+
+    def _vid_path(v) -> Path:
+        if isinstance(v, dict):
+            return Path(v.get("video_file"))
+        return Path(v)
+
+    def _score_vid_relevance(v) -> int:
+        p = _vid_path(v)
+        name_l = p.name.lower()
+        score = 0
+        if any(w in name_l for w in title_words):
+            score += 20
+        if any(w in name_l for w in industry_keywords):
+            score += 10
+        if "doc_archive" in name_l:
+            score += 5
+        if any(bw in name_l for bw in ("samoa", "pollution", "vlog", "unrelated", "reaction")):
+            score -= 100
+        return score
+
+    from modules.historical_archive import _verify_documentary_visual_asset
+
     preferred_vid_order = sorted(
-        [Path(v) for v in pool_vids if Path(v).exists() and Path(v).stat().st_size > 20000],
-        key=lambda p: (0 if "doc_archive_002" in p.name or "doc_archive_021" in p.name or "doc_archive_027" in p.name or "stock_04" in p.name or "stock_18" in p.name else (1 if "doc_archive" in p.name else 2))
+        [v for v in pool_vids if _vid_path(v).exists() and _vid_path(v).stat().st_size > 20000],
+        key=_score_vid_relevance,
+        reverse=True
     )
+    cat_items = (asset_pool.get("semantic_catalog", {}) or {}).get("items", {}) if asset_pool else {}
+    cold_bridge_vids = 0
+    cold_river_vids = 0
     for v in preferred_vid_order:
-        trailer_vids.append(v)
-        if v in pool_vids:
-            pool_vids.remove(v)
-        if len(trailer_vids) >= 5:
-            break
+        vp = _vid_path(v)
+        v_motif = classify_visual_motif(vp, catalog=cat_items)
+        if v_motif == "nature_forest":
+            continue
+        if v_motif == "bridge":
+            if cold_bridge_vids >= 1:
+                continue
+            cold_bridge_vids += 1
+        elif v_motif == "river_water":
+            if cold_river_vids >= 1:
+                continue
+            cold_river_vids += 1
+        if _verify_documentary_visual_asset(vp, topic_title, "Secuencia de Alto Impacto Inicial"):
+            trailer_vids.append(v)
+            if v in pool_vids:
+                pool_vids.remove(v)
+            if len(trailer_vids) >= 5:
+                break
 
-    # Seleccionar retratos reales de los protagonistas + fotos históricas reales icónicas del tema
+    # Helper para descartar imágenes oscuras, gráficos blancos o iconos PNG planos
+    def _is_safe_photo_lum(p: Path) -> bool:
+        try:
+            fn_l = p.name.lower()
+            if any(b in fn_l for b in ("diagram", "chart", "graph", "scatter", "plot", "_png", "_svg", "logo", "icon", "aviacionavion")):
+                return False
+            im = cv2.imread(str(p))
+            if im is None or im.size == 0:
+                return False
+            white_ratio = float(np.mean((im[..., 0] > 222) & (im[..., 1] > 222) & (im[..., 2] > 222)))
+            if white_ratio > 0.34:
+                return False
+            m = float(np.mean(im))
+            s = float(np.std(im))
+            return 22.0 <= m <= 212.0 and s >= 14.0
+        except Exception:
+            return False
+
+    # Priorizar SIEMPRE las fotografías reales de la marca (fachada, logo, producto, sede) en los primeros 3 lugares (0, 1, 2)
+    # y colocar los retratos de fundadores/CEOs a partir de la posición 3 para que el espectador identifique la marca al instante (0:00s)
     trailer_photos = []
-    for _, port_p in portraits_map.items():
-        if Path(port_p).exists() and Path(port_p) not in trailer_photos:
-            trailer_photos.append(Path(port_p))
-
-    # Priorizar fotos reales de las entidades principales (Ferrari 250 GTO, Lamborghini Miura/350 GT, Enzo Ferrari, Ferruccio Lamborghini)
     real_dir = work_dir / "real_assets" if work_dir else None
-    all_cand_photos = [Path(p) for p in pool_photos if Path(p).exists()]
-    if real_dir and real_dir.exists() and len(all_cand_photos) < 10:
-        for rp in sorted(real_dir.glob("commons_real_*.*")):
-            if rp not in all_cand_photos:
+    all_cand_photos = [Path(p) for p in pool_photos if Path(p).exists() and _is_safe_photo_lum(Path(p))]
+    if real_dir and real_dir.exists() and len(all_cand_photos) < 15:
+        for rp in [Path(p) for p in (image_paths or []) if p and Path(p).exists()]:
+            if rp not in all_cand_photos and _is_safe_photo_lum(rp):
                 all_cand_photos.append(rp)
 
+    # 1. Primeras fotos con cuota estricta de motivo (máximo 1 foto de puente/río en el tráiler)
+    cold_bridge_photos = 0
+    cold_river_photos = 0
     for p_cand in all_cand_photos:
+        p_motif = classify_visual_motif(p_cand, catalog=cat_items)
+        if p_motif in ("bridge", "river_water"):
+            if cold_bridge_photos >= 1:
+                continue
+            cold_bridge_photos += 1
         if p_cand not in trailer_photos:
             trailer_photos.append(p_cand)
             if p_cand in pool_photos:
                 pool_photos.remove(p_cand)
-            if len(trailer_photos) >= 12:
+            if len(trailer_photos) >= 3:
                 break
 
+    # 2. Retratos reales de fundadores / CEOs en posiciones 3+
+    for _, port_p in portraits_map.items():
+        if Path(port_p).exists() and Path(port_p) not in trailer_photos and _is_safe_photo_lum(Path(port_p)):
+            trailer_photos.append(Path(port_p))
+
+    # 3. Resto de fotos reales del archivo histórico (respetando cuota estricta de motivos)
+    for p_cand in all_cand_photos:
+        if p_cand in trailer_photos:
+            continue
+        p_motif = classify_visual_motif(p_cand, catalog=cat_items)
+        if p_motif in ("bridge", "river_water"):
+            if cold_bridge_photos >= 1:
+                continue
+            cold_bridge_photos += 1
+        trailer_photos.append(p_cand)
+        if p_cand in pool_photos:
+            pool_photos.remove(p_cand)
+        if len(trailer_photos) >= 12:
+            break
+
     if not trailer_photos and image_paths:
-        trailer_photos = [Path(p) for p in image_paths if p and Path(p).exists()]
+        trailer_photos = [Path(p) for p in image_paths if p and Path(p).exists() and _is_safe_photo_lum(Path(p))]
 
     def _get_photo(idx: int) -> Path | None:
         if not trailer_photos:
@@ -626,29 +827,57 @@ def build_cold_open_sequence(scenes: list[dict],
     def _get_vid(idx: int) -> Path | None:
         if not trailer_vids:
             return None
-        return trailer_vids[idx % len(trailer_vids)]
+        v = trailer_vids[idx % len(trailer_vids)]
+        return _vid_path(v)
+
+    def _get_vid_offset(idx: int) -> float:
+        if not trailer_vids:
+            return 0.0
+        v = trailer_vids[idx % len(trailer_vids)]
+        if isinstance(v, dict):
+            return float(v.get("start_offset", 0.0))
+        return 0.0
 
     cold_scenes = scenes[:3] if scenes else []
-    t1 = cold_scenes[0].get("text_overlay") if len(cold_scenes) > 0 and cold_scenes[0].get("text_overlay") else "1963 · MARANello, ITALIA"
-    t2 = cold_scenes[1].get("text_overlay") if len(cold_scenes) > 1 and cold_scenes[1].get("text_overlay") else "EL INSULTO QUE CAMBIÓ LA HISTORIA"
 
-    # Extraer nombres de los 2 rivales si el título tiene 'vs'
+    # Extraer nombres si el título tiene rivalidad 'vs' o entidad corporativa exacta
     main_title_part = topic_title.split(":")[0].strip()
-    if " vs " in main_title_part.lower():
-        parts_vs = re.split(r'\bvs\.?\b', main_title_part, flags=re.IGNORECASE)
+    is_vs = bool(re.search(r'\b(?:vs\.?|contra)\b', main_title_part, flags=re.IGNORECASE))
+    if is_vs:
+        parts_vs = re.split(r'\b(?:vs\.?|contra)\b', main_title_part, flags=re.IGNORECASE)
         rival_a = parts_vs[0].strip().upper()
-        rival_b = parts_vs[1].strip().upper() if len(parts_vs) > 1 else "RIVAL"
+        rival_b = parts_vs[1].strip().upper() if len(parts_vs) > 1 else "EL RIVAL"
     else:
-        rival_a = main_title_part.upper()[:18]
-        rival_b = "EL DESAFÍO"
+        try:
+            from modules.shorts_pro_engine import _extract_company_from_title
+            exact_brand = _extract_company_from_title(topic_title)
+        except Exception:
+            exact_brand = ""
+        rival_a = (exact_brand.upper() if (exact_brand and exact_brand != "Monopolio") else main_title_part.upper())[:22]
+        rival_b = "EL IMPERIO" if "monopolio" not in topic_title.lower() else "EL MONOPOLIO"
 
-    # Secuencia de Tráiler Cinematográfico (11 golpes visuales de ritmo rápido ~1.7s antes del Title Card en t=20.30s)
+    # Generación dinámica de fechas y titulares de apertura
+    t1_raw = cold_scenes[0].get("text_overlay") if len(cold_scenes) > 0 and cold_scenes[0].get("text_overlay") else None
+    if not t1_raw or "maranello" in str(t1_raw).lower():
+        sc0_narr = cold_scenes[0].get("narration_cue", "") if cold_scenes else ""
+        m_yr = re.search(r'\b(1[89]\d{2}|20\d{2})\b', sc0_narr)
+        yr_val = m_yr.group(1) if m_yr else "EL ORIGEN"
+        t1 = f"{yr_val} · {rival_a}"
+    else:
+        t1 = str(t1_raw).upper()
+
+    t2_raw = cold_scenes[1].get("text_overlay") if len(cold_scenes) > 1 and cold_scenes[1].get("text_overlay") else None
+    if not t2_raw or "insulto" in str(t2_raw).lower():
+        t2 = "EL NACIMIENTO DEL MONOPOLIO" if not is_vs else f"{rival_a} VS {rival_b}"
+    else:
+        t2 = str(t2_raw).upper()
+
+    # Secuencia de Tráiler Cinematográfico Dinámica y Adaptativa al Tema (Brand-First Hook desde 0.0s)
     pre_title_plan = [
-        # 1. Apertura explosiva en movimiento real (Video Real #1: F1 / Supercar en acción)
+        # 1. GANCHO INMEDIATO DE MARCA (0.0s - 1.8s): Fotografía Real Verificada #1 (Fachada / Logo / Producto oficial de la marca)
         {
             "scene_id": 1,
-            "type": "real_video" if _get_vid(0) else "trailer_photo",
-            "video_file": _get_vid(0),
+            "type": "trailer_photo",
             "arch_file": _get_photo(0),
             "caption": rival_a,
             "tag": "ARCHIVO HISTÓRICO REAL",
@@ -656,37 +885,38 @@ def build_cold_open_sequence(scenes: list[dict],
             "base_dur": 1.8,
             "sfx": "reveal"
         },
-        # 2. Fotografía Real Protagonista 1 (Enzo Ferrari / Ferrari histórico)
+        # 2. EVIDENCIA REAL DE MARCA #2 (1.8s - 3.5s): Segunda fotografía real verificada de la marca/sede/producto
         {
             "scene_id": 1,
             "type": "trailer_photo",
-            "arch_file": _get_photo(0),
-            "caption": _extract_caption_from_filename(_get_photo(0), rival_a),
-            "tag": "PROTAGONISTA · ARCHIVO REAL",
-            "motion": "push_in",
+            "arch_file": _get_photo(1),
+            "caption": _extract_caption_from_filename(_get_photo(1), rival_a),
+            "tag": "EVIDENCIA DOCUMENTAL · ARCHIVO REAL",
+            "motion": "zoom_out",
             "base_dur": 1.7,
             "sfx": "whoosh"
         },
-        # 3. Video Real #2 (Ingeniería / Motor / Embrague / Taller en movimiento)
+        # 3. Video Real en movimiento (Producción / Operaciones / Archivo en movimiento)
         {
             "scene_id": 1,
-            "type": "real_video" if _get_vid(1) else "trailer_photo",
-            "video_file": _get_vid(1),
-            "arch_file": _get_photo(1),
-            "caption": rival_b,
-            "tag": "INGENIERÍA MECÁNICA",
+            "type": "real_video" if _get_vid(0) else "trailer_photo",
+            "video_file": _get_vid(0),
+            "start_offset": _get_vid_offset(0),
+            "arch_file": _get_photo(2),
+            "caption": rival_b if is_vs else f"{rival_a} · OPERACIONES",
+            "tag": "INGENIERÍA MECÁNICA" if is_vs else "EXPANSIÓN GLOBAL",
             "motion": "pan_right",
             "base_dur": 1.8,
             "sfx": "whoosh"
         },
-        # 4. Fotografía Real Protagonista 2 (Ferruccio Lamborghini / Lamborghini 350 GT)
+        # 4. Fotografía Real Protagonista / Fundador / CEO
         {
             "scene_id": 1,
             "type": "trailer_photo",
-            "arch_file": _get_photo(1),
-            "caption": _extract_caption_from_filename(_get_photo(1), rival_b),
-            "tag": "EVIDENCIA DOCUMENTAL",
-            "motion": "zoom_out",
+            "arch_file": _get_photo(3),
+            "caption": _extract_caption_from_filename(_get_photo(3), rival_b if is_vs else rival_a),
+            "tag": "PROTAGONISTA · ARCHIVO REAL",
+            "motion": "push_in",
             "base_dur": 1.7,
             "sfx": "camera_flash"
         },
@@ -695,53 +925,55 @@ def build_cold_open_sequence(scenes: list[dict],
             "scene_id": 2,
             "type": "slam_text",
             "text": str(t1).upper(),
-            "sub": f"{rival_a} · EL DESPRECIO FATAL",
-            "badge": "MOMENTO DE QUIEBRE",
+            "sub": f"{rival_a} · EL PUNTO DE QUIEBRE" if not is_vs else f"{rival_a} · EL DESAFÍO",
+            "badge": "MOMENTO HISTÓRICO",
             "img": _get_photo(2),
             "base_dur": 1.9,
             "sfx": "impact"
         },
-        # 6. Video Real #3 (Lamborghini Miura / Velocidad pura)
+        # 6. Video Real #3 (Expansión masiva / Fábrica / Mercado)
         {
             "scene_id": 2,
             "type": "real_video" if _get_vid(2) else "trailer_photo",
             "video_file": _get_vid(2),
+            "start_offset": _get_vid_offset(2),
             "arch_file": _get_photo(3),
             "caption": _extract_caption_from_filename(_get_photo(3), main_title_part),
-            "tag": "ARCHIVO AUTOMOTRIZ",
+            "tag": "PRODUCCIÓN A GRAN ESCALA" if not is_vs else "ARCHIVO HISTÓRICO",
             "motion": "push_in",
             "base_dur": 1.9,
             "sfx": "whoosh"
         },
-        # 7. Fotografía Real Máquina Icónica (Ferrari 250 GTO / Lamborghini Miura)
+        # 7. Fotografía Real Máquina / Producto Icónico
         {
             "scene_id": 2,
             "type": "trailer_photo",
             "arch_file": _get_photo(4),
             "caption": _extract_caption_from_filename(_get_photo(4), main_title_part),
-            "tag": "LEYENDA INDUSTRIAL",
+            "tag": "IMPERIO COMERCIAL" if not is_vs else "LEYENDA INDUSTRIAL",
             "motion": "pan_left",
             "base_dur": 1.7,
             "sfx": "camera_flash"
         },
-        # 8. Video Real #4 (Pista de carreras / Fuego de escape / Forja industrial)
+        # 8. Video Real #4 (Distribución global / Fuerza de mercado)
         {
             "scene_id": 3,
             "type": "real_video" if _get_vid(3) else "trailer_photo",
             "video_file": _get_vid(3),
+            "start_offset": _get_vid_offset(3),
             "arch_file": _get_photo(5),
-            "caption": "GUERRA EN EL ASFALTO",
-            "tag": "RIVALIDAD HISTÓRICA",
+            "caption": "DOMINIO GLOBAL" if not is_vs else "RIVALIDAD HISTÓRICA",
+            "tag": "PODER DE MERCADO",
             "motion": "push_in",
             "base_dur": 1.8,
             "sfx": "whoosh"
         },
-        # 9. Golpe de Tráiler 2 (Slam Text SOBRE imagen real de archivo #5)
+        # 9. Golpe de Tráiler 2 (Slam Text SOBRE imagen real de archivo)
         {
             "scene_id": 3,
             "type": "slam_text",
             "text": str(t2).upper(),
-            "sub": "LA GUERRA MÁS CARA DE LA HISTORIA",
+            "sub": "EL CONTROL TOTAL DEL RECURSO" if not is_vs else "LA GUERRA MÁS CARA DE LA HISTORIA",
             "badge": "EXPEDIENTE ESPECIAL",
             "img": _get_photo(5),
             "base_dur": 1.8,
@@ -755,14 +987,18 @@ def build_cold_open_sequence(scenes: list[dict],
             "base_dur": 1.5,
             "sfx": "camera_flash"
         },
-        # 11. Duelo en Pantalla Dividida (Split-Screen Clash: Ferrari vs Lamborghini) justo antes del Título
+        # 11. Duelo en Pantalla Dividida (Split Clash) si es versus, o Slow-Push Épico a Sede si es monopolio único
         {
             "scene_id": 3,
-            "type": "split_clash",
-            "left_img": next((p for p in trailer_photos if rival_a.lower()[:5] in p.name.lower() or "enzo" in p.name.lower()), _get_photo(0)),
-            "right_img": next((p for p in trailer_photos if rival_b.lower()[:5] in p.name.lower() or "ferruccio" in p.name.lower()), _get_photo(1)),
+            "type": "split_clash" if is_vs else "trailer_photo",
+            "left_img": next((p for p in trailer_photos if rival_a.lower()[:4] in p.name.lower()), _get_photo(0)),
+            "right_img": next((p for p in trailer_photos if rival_b.lower()[:4] in p.name.lower()), _get_photo(1)),
+            "arch_file": _get_photo(0),
             "label_left": rival_a,
             "label_right": rival_b,
+            "caption": f"EL IMPERIO DE {rival_a}" if not is_vs else rival_a,
+            "tag": "PODER ABSOLUTO" if not is_vs else "RIVALIDAD",
+            "motion": "macro_push",
             "base_dur": 2.0,
             "sfx": "sub_drop"
         },
@@ -773,8 +1009,12 @@ def build_cold_open_sequence(scenes: list[dict],
     scale_factor = available_pre_title / total_base if total_base > 0 else 1.0
 
     current_time = 0.0
-    for p in pre_title_plan:
-        d = round(p["base_dur"] * scale_factor, 2)
+    for idx_p, p in enumerate(pre_title_plan):
+        if idx_p == len(pre_title_plan) - 1:
+            # El último plano antes del título absorbe exactamente el resto hasta target_title_start
+            d = round(max(1.0, target_title_start - current_time), 2)
+        else:
+            d = round(max(1.2, p["base_dur"] * scale_factor), 2)
         sh_entry = dict(p)
         sh_entry.pop("base_dur", None)
         sh_entry.update({
@@ -784,27 +1024,30 @@ def build_cold_open_sequence(scenes: list[dict],
             "end": round(current_time + d, 2)
         })
         shots.append(sh_entry)
-        current_time += d
+        current_time = round(current_time + d, 2)
 
-    if shots and current_time < target_title_start:
-        shots[-1]["duration"] = round(shots[-1]["duration"] + (target_title_start - current_time), 2)
-        shots[-1]["end"] = round(target_title_start, 2)
-        current_time = target_title_start
-    elif current_time > target_title_start:
-        target_title_start = current_time
+    # Forzar el límite exacto del Title Card
+    current_time = round(target_title_start, 2)
 
-    # Seleccionar 3 fotos horizontales icónicas (autos/escenas reales) para la galería del Title Card
+    # Seleccionar hasta 3 fotos horizontales icónicas reales con prioridad semántica a la entidad
     horiz_photos = []
-    for cand_p in all_cand_photos:
+    entity_stem = rival_a.lower()[:5]
+    all_cand_photos_sorted = sorted(
+        all_cand_photos,
+        key=lambda p: (0 if entity_stem in p.name.lower() or "commons_real" in p.name.lower() else 1)
+    )
+    for cand_p in all_cand_photos_sorted:
         try:
             im_chk = cv2.imread(str(cand_p))
-            if im_chk is not None and im_chk.shape[1] >= im_chk.shape[0] * 1.15:
-                horiz_photos.append(cand_p)
+            if im_chk is not None and im_chk.shape[1] >= im_chk.shape[0] * 1.12:
+                m_lum = float(np.mean(im_chk))
+                if 22.0 <= m_lum <= 245.0 and float(np.std(im_chk)) >= 8.0:
+                    horiz_photos.append(cand_p)
         except Exception as _e:
             print(f"[cold_open] ⚠️ im_chk = cv2.imread(str(cand_p)): {_e}")
     title_gallery = horiz_photos[:3] if len(horiz_photos) >= 3 else [p for p in (_get_photo(4), _get_photo(6), _get_photo(8)) if p]
 
-    # Plano 12: Title Card Monumental con Galería Dinámica de 3 fondos reales detrás del título
+    # Plano 12: Title Card Monumental sincronizado al milisegundo con 'Esto es: [TÍTULO]' + Pausa Dramática
     shots.append({
         "i": len(shots) + 1,
         "scene_id": 999,
@@ -815,7 +1058,9 @@ def build_cold_open_sequence(scenes: list[dict],
         "duration": target_title_dur,
         "start": round(target_title_start, 2),
         "end": round(target_title_start + target_title_dur, 2),
-        "sfx": "braam"
+        "title_speech_end": round(target_speech_end, 2),
+        "post_title_pause": round(target_post_pause, 2),
+        "sfx": "reveal"
     })
     current_time = round(target_title_start + target_title_dur, 2)
 
@@ -826,12 +1071,13 @@ def build_cold_open_sequence(scenes: list[dict],
 
 
 def render_cold_open_shot(sh: dict, out_file: Path) -> Path | None:
-    """Renderiza cada plano del Tráiler Cold Open con activos 100% reales."""
-    if out_file.exists() and out_file.stat().st_size > 5000:
-        return out_file
-
+    """Renderiza cada plano del Tráiler Cold Open con activos 100% reales y verificación estricta de duración."""
     stype = sh.get("type")
     dur = sh.get("duration", 1.8)
+    if _has_matching_duration(out_file, dur):
+        return out_file
+    elif out_file.exists():
+        out_file.unlink(missing_ok=True)
 
     if stype == "approved_demo_shot" and sh.get("approved_file"):
         import shutil

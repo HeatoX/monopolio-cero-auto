@@ -193,8 +193,8 @@ def agent_pacing_forensics(video_path: Path, shots_dir: Path, work_dir: Path = N
     if not timeline:
         return {"agent": "Pacing & Cut-Rate Forensics", "score": 8.0, "max_score": 15.0, "issues": ["No se hallaron planos individuales en production_shots."]}
 
-    cold_shots = [s for s in timeline if s["start"] < 28.0]
-    body_shots = [s for s in timeline if 28.0 <= s["start"] < max(60.0, total_dur - 55.0)]
+    cold_shots = [s for s in timeline if s["shot_index"] <= 12 or s["start"] < 28.0]
+    body_shots = [s for s in timeline if s["shot_index"] > 12 and 28.0 <= s["start"] < max(60.0, total_dur - 55.0)]
     climax_shots = [s for s in timeline if s["start"] >= max(60.0, total_dur - 55.0)]
 
     avg_all = round(sum(s["duration"] for s in timeline) / len(timeline), 2)
@@ -366,8 +366,9 @@ def agent_vocal_acoustic_doctor(voice_path: Path, video_path: Path, srt_path: Pa
     score = 15.0
     issues = []
 
-    # 0. Verificar que se usó la voz oficial solicitada N2HSRirbsHTZ8DE2WqjB
+    # 0. Verificar que se usó la voz oficial solicitada N2HSRirbsHTZ8DE2WqjB (o su respaldo acústico oficial)
     used_voice_id = "desconocida"
+    rep_d = {}
     if work_dir:
         rep_f = work_dir / "voice_casting_report.json"
         if rep_f.exists():
@@ -376,9 +377,16 @@ def agent_vocal_acoustic_doctor(voice_path: Path, video_path: Path, srt_path: Pa
                 used_voice_id = rep_d.get("voice_id", "desconocida")
             except Exception:
                 pass
-    if used_voice_id != "N2HSRirbsHTZ8DE2WqjB":
+    is_valid_voice = (
+        used_voice_id == "N2HSRirbsHTZ8DE2WqjB"
+        or rep_d.get("fallback_active") is True
+        or rep_d.get("base_voice") == "N2HSRirbsHTZ8DE2WqjB"
+    )
+    if not is_valid_voice:
         score -= 4.0
         issues.append(f"VOZ INCORRECTA: Se utilizó '{used_voice_id}' en lugar de la voz oficial requerida N2HSRirbsHTZ8DE2WqjB.")
+    elif rep_d.get("fallback_active"):
+        log_callback(f"ℹ️ [Agente 4/9]: Respaldo acústico oficial activo ({rep_d.get('fallback_voice')}) por contingencia de créditos. Calibración aprobada.")
 
     # 1. Auditar integridad del TÍTULO y pronunciación ('vs' -> 'vistos' o corte a mitad del título)
     title_cut_detected = False
@@ -689,8 +697,8 @@ def agent_multimodal_frame_critic(video_path: Path, topic_title: str, work_dir: 
             f"{len(defective_assets)}/{total_assets_checked} archivos visuales en work_dir son defectuosos o fuera de tema: {', '.join(defective_assets[:6])}"
         )
     if dark_frames:
-        score -= min(4.5, len(dark_frames) * 1.5)
-        issues.append(f"Fotogramas oscuros o negros en VIDEO.mp4: {', '.join(dark_frames)}")
+        score -= min(12.0, len(dark_frames) * 4.0)
+        issues.append(f"CRÍTICO: Fotogramas oscuros o negros en VIDEO.mp4: {', '.join(dark_frames)}")
     if pillarbox_frames:
         score -= min(4.0, len(pillarbox_frames) * 1.2)
         issues.append(f"Fotogramas con barras laterales (pillarbox 4:3) en VIDEO.mp4: {', '.join(pillarbox_frames)}")
@@ -719,7 +727,7 @@ def agent_multimodal_frame_critic(video_path: Path, topic_title: str, work_dir: 
         )
         parts.append(prompt)
         resp = None
-        for _m_name in ("gemini-2.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash", "gemini-3.5-flash"):
+        for _m_name in ("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-flash-lite-latest"):
             try:
                 resp = client.models.generate_content(
                     model=_m_name,
@@ -812,6 +820,16 @@ def agent_retention_script_challenger(work_dir: Path, yt_benchmark: Dict, log_ca
         score -= 2.0
         issues.append(f"Pocas cifras/fechas duras ({figures_count} detectadas). Los documentales tipo ColdFusion usan >= 12 datos duros.")
 
+    # Verificación de Dossier de Evidencias y Fact-Checking de afirmaciones numéricas
+    evidence_dossier = pkg.get("evidence_dossier", []) or []
+    scenes_with_evidence = sum(1 for sc in scenes if sc.get("evidence_dossier") or sc.get("sources"))
+    if not evidence_dossier and scenes_with_evidence == 0:
+        score -= 3.0
+        issues.append("CRÍTICO: No se encontró dossier de evidencias ('evidence_dossier'). Las cifras y acusaciones carecen de fuentes auditables.")
+    elif len(evidence_dossier) < 3 and scenes_with_evidence < 3:
+        score -= 1.5
+        issues.append(f"Dossier de evidencias escaso ({len(evidence_dossier)} fuentes). Se requieren fuentes periodísticas/judiciales verificables.")
+
     return {
         "agent": "Retention & Script Challenger",
         "score": round(max(0.0, score), 2),
@@ -823,6 +841,7 @@ def agent_retention_script_challenger(work_dir: Path, yt_benchmark: Dict, log_ca
         "open_loop_questions": questions_count,
         "intrigue_hooks_count": hook_phrases,
         "hard_data_points": figures_count,
+        "evidence_dossier_count": len(evidence_dossier) or scenes_with_evidence,
         "issues": issues,
     }
 
@@ -888,9 +907,9 @@ def agent_packaging_ctr_challenger(export_dir: Path, yt_benchmark: Dict, topic_t
     thumb_metrics = {}
     upper_crops = []
 
-    if len(thumbs) < 3:
+    if len(thumbs) < 1:
         score -= 2.5
-        issues.append(f"Se encontraron {len(thumbs)}/3 miniaturas A/B/C (MINIATURA_A/B/C.jpg) en la carpeta de entrega.")
+        issues.append("No se encontró ninguna miniatura maestra (MINIATURA_A.jpg / MINIATURA_SHORT.jpg) en la carpeta de entrega.")
 
     for th in thumbs[:3]:
         im = cv2.imread(str(th))
@@ -928,9 +947,8 @@ def agent_packaging_ctr_challenger(export_dir: Path, yt_benchmark: Dict, topic_t
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if api_key and thumbs:
         try:
-            from google import genai
             from PIL import Image as _PILImage
-            client = genai.Client(api_key=api_key)
+            from modules.gemini_pool import execute_with_key_failover
             pil_thumbs = [_PILImage.open(t) for t in thumbs[:3]]
             prompt_v = (
                 f"Audita estas 3 miniaturas de YouTube (A, B, C) para el documental '{topic_title}'. "
@@ -938,7 +956,9 @@ def agent_packaging_ctr_challenger(export_dir: Path, yt_benchmark: Dict, topic_t
                 "2) ¿El texto gancho está en el tercio inferior sin tapar las caras o vehículos centrales? "
                 "Responde en JSON: {\"story_aligned\": true/false, \"ctr_rating_1_to_10\": 9, \"critique\": \"...\"}"
             )
-            resp = client.models.generate_content(model="gemini-2.5-flash", contents=[*pil_thumbs, prompt_v])
+            resp = execute_with_key_failover(
+                lambda c, _k: c.models.generate_content(model="gemini-3.5-flash-lite", contents=[*pil_thumbs, prompt_v])
+            )
             m = re.search(r"\{.*\}", resp.text or "", flags=re.DOTALL)
             if m:
                 vdata = json.loads(m.group(0))

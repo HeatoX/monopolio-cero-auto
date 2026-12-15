@@ -3,15 +3,19 @@ channels:
   es: {name: "MONOPOLIO CERO", tagline: "El misterio del poder global", logo: assets/logos/logo_es.png, outro_text: "SUSCRÍBETE"}
   en: {name: "MONOPOLY ZERO", tagline: "The mystery of global power", logo: assets/logos/logo_en.png, outro_text: "SUBSCRIBE"}
 
-# Flujo: se produce en ES (ElevenLabs) y se adapta a EN (Gemini TTS) reutilizando visuales
+# Flujo: 100% gratis y autónomo en nube (Gemini 2.5 Flash Human TTS 'Orus' en ES)
 primary_lang: es
+free_cloud_mode: true            # Salta directo a Gemini TTS + B-roll auditado + Pollinations sin esperar errores de pago
+primary_voice_engine: gemini     # gemini (Orus, $0) | elevenlabs
 secondary_voice_engine: gemini   # gemini (sin gastar ElevenLabs) | elevenlabs_flash (mitad de créditos)
 
 models:
-  text: gemini-3.8-flash
-  text_fast: gemini-3.8-flash
+  text: gemini-flash-latest
+  text_fast: gemini-flash-latest
   embed: gemini-embedding-001
-  tts_en: gemini-3.1-flash-tts-preview
+  tts_es: gemini-2.5-flash-preview-tts
+  tts_es_voice: Orus
+  tts_en: gemini-2.5-flash-preview-tts
   tts_en_voice: Charon
   eleven_model: eleven_multilingual_v2
   eleven_flash: eleven_flash_v2_5
@@ -20,14 +24,21 @@ models:
   runway_model: gen4_turbo
 
 long_form:
-  target_minutes: 14          # 13–15 min máximos exactos (estándar MagnatesMedia)
-  words_per_minute: 130       # Ritmo cinematográfico ágil de Ludovico
-  min_words: 1700
-  max_words: 1950             # Límite estricto para no exceder 15 minutos
-  scenes_count: 18            # 18 escenas clave (~42s por escena)
-  images: 18                  # escenas generadas
+  target_minutes: 12          # 12–13 min punto dulce de máxima retención documental
+  words_per_minute: 135       # Ritmo cinematográfico ágil y dinámico
+  min_words: 1550
+  max_words: 1750             # Calibrado exacto para 12 a 13 minutos reales con pausas y outro
+  scenes_count: 20            # 20 escenas clave (4 Cold Open + 16 Investigación)
+  images: 20                  # escenas generadas
   runway_hero_clips: 6
   shorts_per_video: 3
+
+quality_control:
+  visual_review_threshold: 0.25  # Si >25% de planos tienen baja pertinencia, exige revisión humana
+  min_relevance_score: 0.70
+  min_image_match_score: 0.65     # Umbral estricto de pertinencia semántica para fotografías
+  min_video_match_score: 0.68     # Umbral estricto de pertinencia semántica para clips de vídeo
+  strict_fact_check: true
 
 short_form:
   max_seconds: 58
@@ -35,11 +46,11 @@ short_form:
 video:
   width: 1920
   height: 1080
-  fps: 24
+  fps: 30
   letterbox: true             # barras 2.39:1 en largos
   grain: 0.06
-  crf: 20
-  preset: faster              # CPU i5-4690: más rápido sin perder calidad visible
+  crf: 19
+  preset: faster              # CPU rápido sin perder calidad visible
   loudness_lufs: -14
   music_volume_db: -20
   outro_seconds: 6
@@ -55,4 +66,4 @@ budget:                       # límites de seguridad por video
 brain:
   similarity_reject: 0.85     # rechaza temas demasiado parecidos a los ya hechos
 
-cleanup_work_after_success: false
+cleanup_work_after_success: true

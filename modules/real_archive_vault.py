@@ -78,12 +78,18 @@ def _format_photo_to_1080p(img_bytes: bytes, out_path: Path, preserve_aspect: bo
         if w < 200 or h < 200:
             return None
 
+        # Rechazar gráficos, tablas o diagramas sobre fondo blanco (estilo PowerPoint/Wikipedia)
+        gray_chk = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        white_ratio = float(np.mean(gray_chk > 235))
+        if white_ratio > 0.34 or float(np.mean(gray_chk)) > 205.0:
+            return None
+
         target_w, target_h = 1920, 1080
         aspect = w / float(h)
         target_aspect = target_w / float(target_h)
 
-        if not preserve_aspect or abs(aspect - target_aspect) < 0.15:
-            # Crop cinematográfico centrado
+        # Toda fotografía apaisada (aspect >= 1.15) se formatea a pantalla completa 16:9 (1920x1080) sin bordes borrosos
+        if not preserve_aspect or aspect >= 1.15 or abs(aspect - target_aspect) < 0.25:
             if aspect > target_aspect:
                 new_h = target_h
                 new_w = int(round(target_h * aspect))
@@ -93,7 +99,7 @@ def _format_photo_to_1080p(img_bytes: bytes, out_path: Path, preserve_aspect: bo
 
             resized = cv2.resize(img, (new_w, new_h), interpolation=cv2.INTER_LANCZOS4)
             x0 = (new_w - target_w) // 2
-            y0 = (new_h - target_h) // 2
+            y0 = int((new_h - target_h) * 0.28)
             final_img = resized[y0:y0 + target_h, x0:x0 + target_w]
         else:
             # Aspect ratio muy vertical o muy apaisado: Fondo desenfocado cinematográfico + foto centrada
@@ -140,7 +146,7 @@ def fetch_wikipedia_page_images(page_title: str, max_images: int = 15) -> List[D
         "action": "query",
         "titles": page_title,
         "prop": "pageimages|images",
-        "pithumbsize": 1920,
+        "pithumbsize": 1280,
         "imlimit": 60,
         "format": "json"
     }
@@ -177,7 +183,10 @@ def fetch_wikipedia_page_images(page_title: str, max_images: int = 15) -> List[D
                 "icon", "symbol", "disambig", "increase", "decrease", "commons-logo", "flag of",
                 "padlock", "question book", "coat of arms", "chariot", " ger ", "_ger_", "students play",
                 "shrine", "worship", "altar", "temple", "statue", "sculpture", "monument", "park",
-                "resort", "hotel", "yurt", "playground"
+                "resort", "hotel", "yurt", "playground", "diagram", "chart", "graph", "scatter",
+                "plot", "timeline", "comparison", "competition_between", "orders_and_deliveries",
+                "market_share", "aviacionavion", "scheme", "map_of", "locator", "painting",
+                "mytholog", "cartoon", "caricature", "poster", "flyer"
             )):
                 continue
             clean_file_titles.append(ft)
@@ -193,7 +202,7 @@ def fetch_wikipedia_page_images(page_title: str, max_images: int = 15) -> List[D
                     "titles": "|".join(batch),
                     "prop": "imageinfo",
                     "iiprop": "url|size|mime",
-                    "iiurlwidth": 1920,
+                    "iiurlwidth": 1280,
                     "format": "json"
                 }
                 info_resp = _http_get(url, params=info_params, timeout=8)
@@ -290,7 +299,27 @@ def fetch_commons_person_photos(person_name: str, max_photos: int = 3) -> List[D
     return results
 
 
-def fetch_commons_entity_photos(entity: str, extra_queries: Optional[List[str]] = None, max_photos: int = 50) -> List[Dict]:
+def _disambiguated_relevance(ent_low: str, t_lower: str, allowed_keywords, default_relevant: bool) -> bool:
+    """Desambiguación genérica de entidades con calificador entre paréntesis.
+
+    Ej. "pegasus (spyware)": el nombre base "pegasus" es ambiguo (petroleros, cohetes, pinturas),
+    así que se exige el calificador ("spyware") o una palabra clave distintiva del tema.
+    Entidades sin calificador conservan el comportamiento original.
+    """
+    qualifiers = [q.strip() for q in re.findall(r"\((.*?)\)", ent_low or "") if q.strip()]
+    if not qualifiers:
+        return default_relevant
+    base_name = re.sub(r"\s*\(.*?\)", "", ent_low).strip()
+    qual_tokens = [t for q in qualifiers for t in re.findall(r"[a-z0-9]{3,}", q)]
+    clean_allowed = [re.sub(r"[()]", "", str(ak)).strip().lower() for ak in (allowed_keywords or [])]
+    distinct_allowed = [ak for ak in clean_allowed if len(ak) > 2 and ak != base_name and ak not in qual_tokens]
+    return bool(
+        (base_name and base_name in t_lower and any(qt in t_lower for qt in qual_tokens))
+        or any(ak in t_lower for ak in distinct_allowed)
+    )
+
+
+def fetch_commons_entity_photos(entity: str, extra_queries: Optional[List[str]] = None, max_photos: int = 50, profile=None) -> List[Dict]:
     """Busca en Wikimedia Commons fotografías reales de instalaciones, puertos, fábricas y sedes pertenecientes a la entidad."""
     import time
     url = "https://commons.wikimedia.org/w/api.php"
@@ -304,15 +333,19 @@ def fetch_commons_entity_photos(entity: str, extra_queries: Optional[List[str]] 
     ent_low = ent_clean.lower()
 
     from modules.topic_profiler import get_or_create_topic_profile
-    profile = get_or_create_topic_profile(entity, [])
+    profile = profile or get_or_create_topic_profile(entity, [])
     if profile.wiki_queries:
         for wq in profile.wiki_queries:
             if wq and wq not in search_queries:
                 search_queries.append(wq)
 
-    # Consultas universales de seguridad
+    # Consultas universales de seguridad (priorizando tienda/fachada, logo, producto y sede central)
     fallback_queries = [
+        f"{ent_clean} store",
+        f"{ent_clean} logo",
+        f"{ent_clean} product",
         f"{ent_clean} headquarters",
+        f"{ent_clean} building",
         f"{ent_clean} vintage archive photo",
         f"{ent_clean} corporate documents",
         f"{ent_clean}"
@@ -338,7 +371,7 @@ def fetch_commons_entity_photos(entity: str, extra_queries: Optional[List[str]] 
             "gsrlimit": 12,
             "prop": "imageinfo",
             "iiprop": "url|size|mime",
-            "iiurlwidth": 1920,
+            "iiurlwidth": 1280,
             "format": "json"
         }
         try:
@@ -352,7 +385,11 @@ def fetch_commons_entity_photos(entity: str, extra_queries: Optional[List[str]] 
                 t_lower = title.lower()
                 if any(ext in t_lower for ext in (".svg", ".ogv", ".webm", ".ogg", ".pdf", ".mid")):
                     continue
-                if any(ban in t_lower for ban in ("icon", "symbol", "disambig", "increase", "decrease", "commons-logo", "flag of", "padlock", "question book", "coat of arms", "blason", "insignia", "wappen", "diagram", "chart")):
+                if any(ban in t_lower for ban in (
+                    "icon", "symbol", "disambig", "increase", "decrease", "commons-logo", "flag of",
+                    "padlock", "question book", "coat of arms", "blason", "insignia", "wappen", "diagram", "chart",
+                    "painting", "mytholog", "cartoon", "caricature", "poster", "flyer", "sculpture", "etching", "statue", "monument"
+                )):
                     continue
 
                 # 1. Filtro negativo estricto del perfil dinámico: BLOQUEO ABSOLUTO de temas no relacionados
@@ -364,6 +401,7 @@ def fetch_commons_entity_photos(entity: str, extra_queries: Optional[List[str]] 
                 is_relevant = ent_low in t_lower
                 if not is_relevant and profile.allowed_keywords:
                     is_relevant = any(ak.lower() in t_lower for ak in profile.allowed_keywords if len(ak) > 2)
+                is_relevant = _disambiguated_relevance(ent_low, t_lower, profile.allowed_keywords, is_relevant)
                 # Casos regulatorios oficiales únicamente si mencionan la entidad o el cártel específico
                 if not is_relevant:
                     regulatory_strict = ("department of justice", "federal trade commission", "european commission antitrust", "wto dispute")
@@ -554,13 +592,25 @@ def fetch_entity_real_photos(entity: str, out_dir: Path, associated_people: Opti
                 print(f"[archive] ⚠️ Error descargando retrato de {p_name} desde {url}: {e}")
                 continue
 
-    # 2. Fotografías de la Entidad Corporativa desde Wikipedia (múltiples artículos temáticos vinculados)
-    wiki_topics = [entity_clean]
+    # 2. Fotografías de la Entidad/Caso desde Wikipedia + Director Visual Forense (Escudo Anti-Delirio)
+    wiki_topics = []
+    try:
+        from modules.smart_visual_director import resolve_topic_visual_brief
+        v_brief = resolve_topic_visual_brief(entity)
+        for wt in v_brief.get("wiki_targets", []):
+            if wt and wt not in wiki_topics:
+                wiki_topics.append(wt)
+        if not extra_queries and v_brief.get("commons_queries"):
+            extra_queries = list(v_brief.get("commons_queries", []))
+    except Exception:
+        pass
+    if entity_clean not in wiki_topics:
+        wiki_topics.append(entity_clean)
     if profile and profile.wiki_topics:
         for wt in profile.wiki_topics:
             if wt and wt not in wiki_topics:
                 wiki_topics.append(wt)
-    else:
+    elif len(wiki_topics) < 2:
         wiki_topics.extend([
             f"{entity_clean} (company)",
             f"History of {entity_clean}"
@@ -618,7 +668,7 @@ def fetch_entity_real_photos(entity: str, out_dir: Path, associated_people: Opti
 
     # 3. Fotografías de Wikimedia Commons (Fábricas, Puertos, Terminales, Buques, Barcos, Grúas, Archivo)
     if len(acquired_assets) < max_photos:
-        commons_imgs = fetch_commons_entity_photos(entity_clean, extra_queries=extra_queries, max_photos=max_photos)
+        commons_imgs = fetch_commons_entity_photos(entity_clean, extra_queries=extra_queries, max_photos=max_photos, profile=profile)
         for c_idx, c_cand in enumerate(commons_imgs):
             if len(acquired_assets) >= max_photos:
                 break
@@ -804,17 +854,18 @@ ESQUEMA DEL OBJETO:
   }}
 ]
 """
-            models_to_try = ["gemini-3.8-flash", "gemini-3.1-flash-lite", "gemini-3.5-flash", "gemini-3.6-flash"]
+            from modules.gemini_pool import execute_with_key_failover
+            models_to_try = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-flash-lite-latest"]
             for m_name in models_to_try:
                 try:
-                    resp = client.models.generate_content(
+                    resp = execute_with_key_failover(lambda c, _k: c.models.generate_content(
                         model=m_name,
                         contents=prompt,
                         config=types.GenerateContentConfig(
                             response_mime_type="application/json",
                             temperature=0.2
                         )
-                    )
+                    ))
                     parsed = json.loads(resp.text)
                     if isinstance(parsed, list) and len(parsed) >= 4:
                         ai_news = parsed

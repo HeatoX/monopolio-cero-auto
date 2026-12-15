@@ -9,12 +9,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Intentar cargar .env si existe
+# Intentar cargar config/.env y .env si existen
 try:
     from dotenv import load_dotenv
-    _env_file = ROOT / ".env"
-    if _env_file.exists():
-        load_dotenv(_env_file)
+    for _env_cand in (ROOT / "config" / ".env", ROOT / ".env"):
+        if _env_cand.exists():
+            load_dotenv(_env_cand)
 except ImportError:
     pass
 
@@ -42,8 +42,8 @@ LUFS_TARGET = -14
 W_LAND = 1920
 H_LAND = 1080
 FPS_LAND = 24
-DOC_TARGET_MINUTES = 14
-DOC_MIN_SCENES = 18
+DOC_TARGET_MINUTES = 12
+DOC_MIN_SCENES = 20
 
 # ═══════════════════════════════════════════════════════════════
 # SHORTS
@@ -56,17 +56,21 @@ CROSSFADE_DURATION = 0.12
 # ═══════════════════════════════════════════════════════════════
 # VOZ
 # ═══════════════════════════════════════════════════════════════
-OFFICIAL_VOICE_ID = os.getenv("ELEVENLABS_VOICE_ID", "N2HSRirbsHTZ8DE2WqjB")
+OFFICIAL_VOICE_ID = os.getenv("ELEVENLABS_VOICE_ES") or os.getenv("ELEVENLABS_VOICE_ID") or "N2HSRirbsHTZ8DE2WqjB"
+if OFFICIAL_VOICE_ID == "ziigB5Dny14v5lDIHo0x":
+    OFFICIAL_VOICE_ID = "N2HSRirbsHTZ8DE2WqjB"
 ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "")
-EDGE_TTS_VOICE_ES = "es-MX-JorgeNeural"
+USE_ELEVENLABS = False  # False = ir directo a Gemini 2.5 Flash TTS (Orus) sin errores 401
+AUTO_CLEANUP_WORK = True  # Limpiar temporales pesados en work/ tras verificar VIDEO.mp4 / SHORT.mp4
+EDGE_TTS_VOICE_ES = "es-ES-AlvaroNeural"
 EDGE_TTS_VOICE_EN = "en-US-GuyNeural"
 
 # Parámetros de emoción dinámica para ElevenLabs
 VOICE_EMOTION = {
-    "hook":   {"stability": 0.35, "similarity_boost": 0.80},  # Expresivo
-    "body":   {"stability": 0.50, "similarity_boost": 0.75},  # Informativo
-    "closer": {"stability": 0.30, "similarity_boost": 0.85},  # Urgente/emocional
-    "default": {"stability": 0.45, "similarity_boost": 0.78},
+    "hook":   {"stability": 0.55, "similarity_boost": 0.80},  # Expresivo y nítido
+    "body":   {"stability": 0.58, "similarity_boost": 0.78},  # Informativo y claro
+    "closer": {"stability": 0.55, "similarity_boost": 0.82},  # Concluyente sin balbuceos
+    "default": {"stability": 0.55, "similarity_boost": 0.80},
 }
 
 # ═══════════════════════════════════════════════════════════════
@@ -88,6 +92,8 @@ YOUTUBE_CATEGORY_ENTERTAINMENT = "24"
 # ═══════════════════════════════════════════════════════════════
 CHANNEL_ES = "MONOPOLIO CERO"
 CHANNEL_EN = "MONOPOLY ZERO"
+ENABLE_ENGLISH = False  # Solo Español activo
+ACTIVE_LANGS = ["es"]
 
 # ═══════════════════════════════════════════════════════════════
 # APIS EXTERNAS

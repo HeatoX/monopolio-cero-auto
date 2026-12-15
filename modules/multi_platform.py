@@ -10,8 +10,9 @@ from datetime import datetime
 
 
 def _clean_title(title: str) -> str:
-    """Limpia título removiendo emojis para caption TikTok."""
-    return re.sub(r'[\U00010000-\U0010ffff]', '', str(title or "")).strip()
+    """Limpia título removiendo emojis BMP y astrales para caption TikTok/Instagram."""
+    cleaned = re.sub(r'[\U00010000-\U0010ffff\u2190-\u2bff\u2600-\u27bf\ufe00-\ufe0f]', '', str(title or ""))
+    return re.sub(r'\s+', ' ', cleaned).strip()
 
 
 def export_tiktok(output_dir: Path, short_data: dict, topic_title: str, lang: str = "es"):

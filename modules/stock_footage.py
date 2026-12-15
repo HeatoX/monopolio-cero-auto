@@ -94,9 +94,33 @@ def _build_search_query(scene: dict) -> str:
 # Búsqueda y descarga de videos
 # ---------------------------------------------------------------
 
+_DOC_STOCK_FILLER = {
+    "the", "and", "for", "with", "from", "into", "over", "under", "shot", "shots", "cinematic", "documentary",
+    "dramatic", "footage", "video", "real", "scene", "aerial", "close", "wide", "dark", "moody", "view",
+}
+_DOC_STOCK_FORBIDDEN = {
+    "selfie", "vlog", "vlogger", "fitness", "workout", "yoga", "wedding", "party", "dancing", "bikini",
+    "beach", "vacation", "tourism", "cooking", "makeup", "fashion", "gamer", "petri", "cartoon", "meme",
+}
+
+
+def _score_stock_candidate(query: str, cand_text: str) -> tuple[int, bool]:
+    """Evalúa cuántos términos reales (no relleno) coinciden y rechaza stock de estilo de vida genérico."""
+    import re
+    txt = str(cand_text or "").lower()
+    q_terms = [w for w in re.findall(r"[a-zA-Z]{3,}", str(query or "").lower()) if w not in _DOC_STOCK_FILLER]
+    if not q_terms:
+        return 0, False
+    if any(fw in txt and fw not in q_terms for fw in _DOC_STOCK_FORBIDDEN):
+        return 0, False
+    hits = sum(1 for t in q_terms if re.search(rf"\b{re.escape(t[:5])}", txt))
+    min_req = 2 if len(q_terms) >= 2 else 1
+    return hits, hits >= min_req
+
+
 def search_pexels_video(query: str, min_duration: int = 5, max_duration: int = 30,
                         orientation: str = "landscape") -> dict | None:
-    """Busca un video en Pexels y devuelve la info del mejor resultado."""
+    """Busca un video en Pexels estrictamente relevante para la escena (cero coincidencias de 1 palabra genérica)."""
     api_key = _get_pexels_key()
     if not api_key:
         return None
@@ -107,7 +131,7 @@ def search_pexels_video(query: str, min_duration: int = 5, max_duration: int = 3
             headers={"Authorization": api_key},
             params={
                 "query": query,
-                "per_page": 10,
+                "per_page": 15,
                 "orientation": orientation,
                 "size": "medium",
             },
@@ -120,16 +144,24 @@ def search_pexels_video(query: str, min_duration: int = 5, max_duration: int = 3
         data = resp.json()
         videos = data.get("videos", [])
 
-        # Filtrar por duración y descartar videos ya utilizados
-        valid = [v for v in videos if min_duration <= v.get("duration", 0) <= max_duration and str(v.get("id")) not in _USED_STOCK_URLS]
-        if not valid:
-            valid = [v for v in videos if str(v.get("id")) not in _USED_STOCK_URLS][:3]
+        scored = []
+        for v in videos:
+            vid_id = str(v.get("id"))
+            if vid_id in _USED_STOCK_URLS or tracker.is_used(f"pexels_{vid_id}"):
+                continue
+            dur = v.get("duration", 0)
+            if not (min_duration <= dur <= max_duration):
+                continue
+            slug = str(v.get("url", "")).lower().replace("-", " ")
+            hits, ok = _score_stock_candidate(query, slug)
+            if ok:
+                scored.append((hits, v))
 
-        if not valid:
+        if not scored:
             return None
 
-        # Elegir el primer video no repetido con calidad HD
-        video = valid[0]
+        scored.sort(key=lambda x: x[0], reverse=True)
+        video = scored[0][1]
         hd_files = [f for f in video.get("video_files", [])
                     if f.get("quality") == "hd" and f.get("width", 0) >= 1280]
         if not hd_files:
@@ -143,6 +175,8 @@ def search_pexels_video(query: str, min_duration: int = 5, max_duration: int = 3
         chosen_url = best[0]["link"]
         _USED_STOCK_URLS.add(str(video.get("id")))
         _USED_STOCK_URLS.add(chosen_url)
+        tracker.register(f"pexels_{video.get('id')}", 'stock_url')
+        tracker.register_search(query, "stock")
         return {
             "url": chosen_url,
             "width": best[0].get("width", 1920),
@@ -177,13 +211,18 @@ def search_pixabay_video(query: str, min_duration: int = 5) -> dict | None:
         if resp.status_code != 200:
             return None
 
-        hits = [h for h in resp.json().get("hits", []) if str(h.get("id")) not in _USED_STOCK_URLS]
-        if not hits:
-            hits = resp.json().get("hits", [])
-        if not hits:
+        scored_hits = []
+        for h in resp.json().get("hits", []):
+            hid = str(h.get("id"))
+            if hid in _USED_STOCK_URLS or tracker.is_used(f"pixabay_{hid}"):
+                continue
+            hits, ok = _score_stock_candidate(query, h.get("tags", ""))
+            if ok:
+                scored_hits.append((hits, h))
+        if not scored_hits:
             return None
-
-        video = hits[0]
+        scored_hits.sort(key=lambda x: x[0], reverse=True)
+        video = scored_hits[0][1]
         large = video.get("videos", {}).get("large", {})
         if not large.get("url"):
             large = video.get("videos", {}).get("medium", {})
@@ -191,6 +230,7 @@ def search_pixabay_video(query: str, min_duration: int = 5) -> dict | None:
         chosen_url = large.get("url", "")
         _USED_STOCK_URLS.add(str(video.get("id")))
         _USED_STOCK_URLS.add(chosen_url)
+        tracker.register(f"pixabay_{video.get('id')}", 'stock_url')
 
         return {
             "url": chosen_url,
@@ -293,18 +333,9 @@ def get_broll_for_scene(scene: dict, output_path: Path,
         output_path = cached
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # Intentar Pexels primero
+    # Intentar Pexels primero; si no existe coincidencia estricta, intentar Pixabay.
+    # PROHIBIDO reemplazar escenas únicas del documental por stock genérico ("corporate business", etc.)
     info = search_pexels_video(query)
-
-    # Si no hay resultado, intentar con query más genérica
-    if not info:
-        generic_queries = ["corporate business", "technology data", "city aerial night"]
-        for gq in generic_queries:
-            info = search_pexels_video(gq)
-            if info:
-                break
-
-    # Si Pexels falla, intentar Pixabay
     if not info:
         info = search_pixabay_video(query)
 
@@ -318,39 +349,37 @@ def get_broll_for_scene(scene: dict, output_path: Path,
 
 def fetch_broll_batch(scenes: list[dict], work_dir: Path,
                       duration_per_scene: float = 5.0,
-                      max_broll: int = 8,
+                      max_broll: int = 5,
                       log_callback=None) -> dict[int, Path]:
-    """Descarga B-roll para las escenas que más se benefician de footage real.
-
-    Criterios de selección:
-    - Escenas de establishing shot (ciudades, fábricas, exteriores)
-    - Escenas de transición entre actos
-    - Escenas con keywords genéricos (tecnología, dinero, etc.)
-
-    Retorna dict: {scene_id: broll_path}
-    """
+    """Descarga B-roll REAL ÚNICAMENTE para escenas genuinamente filmables (entornos reales modernos),
+    preservando intacto el Parallax 2.5D de Flux en escenas históricas, científicas, cósmicas o de protagonistas."""
     broll_dir = work_dir / "broll"
     broll_dir.mkdir(parents=True, exist_ok=True)
 
-    # Determinar cuáles escenas se benefician de B-roll real
-    # Priorizar: transiciones de acto, establishing shots, temas genéricos
-    n = len(scenes)
-    priority_indices = set()
-
-    # Transiciones entre actos (escenas 3, 9, 19, 25 en estructura de 26)
-    act_transitions = [2, int(n * 0.3), int(n * 0.5), int(n * 0.7), n - 2]
-    priority_indices.update(act_transitions)
-
-    # Escenas con keywords de establishing
-    establishing_keywords = ["ciudad", "fábrica", "exterior", "aerial", "skyline",
-                             "establishing", "building", "landscape", "factory"]
+    # Términos que indican escenas que JAMÁS debe pisar stock genérico
+    unique_blockers = (
+        "ancient", "medieval", "century", "pharaoh", "roman", "black hole", "event horizon", "quantum",
+        "atom", "molecule", "petrified", "calcified", "natron", "fossil", "dinosaur", "neutron", "supernova",
+        "nebula", "big bang", "portrait", "scientist", "executive", "founder", "microscope", "virus", "dna",
+        "antimatter", "spacecraft", "voyager", "james webb", "tomb", "artifact", "antiguo", "faraón", "átomo",
+        "petrificado", "calcificado", "agujero negro", "célula", "neurona",
+    )
+    establishing_keywords = [
+        "skyline", "aerial city", "factory interior", "assembly line", "trading floor",
+        "server room", "data center", "cargo ship", "highway traffic", "volcano", "glacier",
+        "ocean waves", "rainforest", "observatory dome", "laboratory robotics",
+    ]
+    priority_list = []
     for i, sc in enumerate(scenes):
-        visual = (sc.get("visual_description", "") + sc.get("prompt_flux", "")).lower()
-        if any(kw in visual for kw in establishing_keywords):
-            priority_indices.add(i)
-
-    # Limitar a max_broll
-    priority_list = sorted(priority_indices)[:max_broll]
+        if i == 0:
+            continue  # El plano 1 héroe conserva siempre su visual exacto
+        visual = (sc.get("visual_description", "") + " " + sc.get("prompt_flux", "") + " " + sc.get("stock_search_query", "")).lower()
+        if any(ub in visual for ub in unique_blockers):
+            continue
+        if sc.get("stock_search_query") or any(kw in visual for kw in establishing_keywords):
+            priority_list.append(i)
+        if len(priority_list) >= max_broll:
+            break
 
     results = {}
     fetched = 0

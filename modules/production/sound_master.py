@@ -17,6 +17,73 @@ ROOT = Path(__file__).resolve().parents[2]
 SFX_DIR = ROOT / "assets" / "sfx"
 
 
+# Ganancia lineal de la música: mantiene una cama audible (base ~0.14) y
+# varía de forma moderada por intención narrativa; sidechaincompress la atenúa
+# automáticamente mientras habla la voz.
+_MUSIC_GAIN_BY_EMOTION = {
+    "mystery": 0.300,
+    "discovery": 0.320,
+    "conflict": 0.350,
+    "rise": 0.330,
+    "loss": 0.270,
+    "reflection": 0.260,
+    "neutral": 0.300,
+}
+
+
+def build_emotion_gain_expression(all_shots: list[dict], total_duration: float, max_segments: int = 48) -> str:
+    """Crea una automatización de música suave según la emoción asignada a los planos.
+
+    Es una automatización de ganancia, no un sustituto de mezcla o escucha humana. Se agrupa
+    el tiempo en segmentos limitados para mantener la expresión FFmpeg manejable.
+    """
+    try:
+        duration = max(0.1, float(total_duration))
+    except (TypeError, ValueError):
+        return "0.310"
+    emotional_shots = [s for s in (all_shots or []) if s.get("narrative_emotion") in _MUSIC_GAIN_BY_EMOTION]
+    if not emotional_shots:
+        return "0.310"
+
+    segment_count = max(1, min(int(max_segments), int(round(duration / 8.0))))
+    segment_len = duration / segment_count
+    gains = []
+    for idx in range(segment_count):
+        left = idx * segment_len
+        right = (idx + 1) * segment_len
+        gain_weight = 0.0
+        overlap_weight = 0.0
+        for shot in emotional_shots:
+            try:
+                s_start = float(shot.get("start", 0.0) or 0.0)
+                s_end = float(shot.get("end", s_start + float(shot.get("duration", 0.0) or 0.0)) or s_start)
+            except (TypeError, ValueError):
+                continue
+            overlap = max(0.0, min(right, s_end) - max(left, s_start))
+            if overlap:
+                gain_weight += _MUSIC_GAIN_BY_EMOTION[shot["narrative_emotion"]] * overlap
+                overlap_weight += overlap
+        gains.append(gain_weight / overlap_weight if overlap_weight > 0 else _MUSIC_GAIN_BY_EMOTION["neutral"])
+
+    # Evitar automatización microscópica: fusionar tramos adyacentes casi idénticos.
+    merged = []
+    for idx, gain in enumerate(gains):
+        if merged and abs(merged[-1][1] - gain) < 0.0025:
+            merged[-1] = (idx, (merged[-1][1] + gain) / 2.0)
+        else:
+            merged.append((idx, gain))
+    if len(merged) > max_segments:
+        step = len(merged) / max_segments
+        merged = [merged[min(len(merged)-1, int(i * step))] for i in range(max_segments)]
+
+    # FFmpeg requiere escapar comas dentro de las funciones expr del filtro volume.
+    expr = f"{merged[-1][1]:.4f}"
+    for segment_idx, gain in reversed(merged[:-1]):
+        boundary = min(duration, (segment_idx + 1) * segment_len)
+        expr = f"if(lt(t\\,{boundary:.3f})\\,{gain:.4f}\\,{expr})"
+    return expr
+
+
 def build_pro_soundtrack(all_shots: list[dict],
                          voice_path: Path,
                          output_audio_path: Path,
@@ -35,19 +102,23 @@ def build_pro_soundtrack(all_shots: list[dict],
         t_in = sh.get("start", 0.0)
         stype = sh.get("type", "")
 
-        # 1. SFX explícito del plano (máxima prioridad)
-        if sh.get("sfx"):
+        # 1. Caso Especial: Title Card (Entrada limpia mientras dice 'Esto es: [TÍTULO]' + Golpe Braam en la pausa dramática)
+        if stype == "title_card":
+            events.append({"t": t_in + 0.04, "sfx": "reveal", "gain": 0.45})
+            t_speech_end = float(sh.get("title_speech_end") or (t_in + max(2.5, float(sh.get("duration", 6.8)) - 2.85)))
+            events.append({"t": t_speech_end + 0.08, "sfx": "braam", "gain": 0.78})
+
+        # 2. SFX explícito del plano
+        elif sh.get("sfx"):
             events.append({"t": t_in + 0.05, "sfx": sh["sfx"], "gain": 0.70})
 
-        # 2. SFX en inicios de escena (whoosh cinematográfico que acompaña al destello de película)
+        # 3. SFX en inicios de escena (whoosh cinematográfico que acompaña al destello de película)
         elif sh.get("is_scene_start") and t_in > 5.0:
             events.append({"t": t_in + 0.02, "sfx": "whoosh", "gain": 0.55})
 
-        # 3. SFX según el motor visual especializado
+        # 4. SFX según el motor visual especializado
         elif stype == "slam_text":
             events.append({"t": t_in + 0.05, "sfx": "impact", "gain": 0.80})
-        elif stype == "title_card":
-            events.append({"t": t_in + 0.10, "sfx": "braam", "gain": 1.00})
         elif stype in ("press_collage", "newspaper_headline"):
             events.append({"t": t_in + 0.05, "sfx": "camera_flash", "gain": 0.55})
             events.append({"t": t_in + 0.20, "sfx": "paper_shuffle", "gain": 0.65})
@@ -116,9 +187,11 @@ def build_pro_soundtrack(all_shots: list[dict],
             log_callback(f"[Sound Master] Advertencia Director Musical: {str(e_md)[:100]}")
 
     if not music_track or not Path(music_track).exists():
-        # Fallback de emergencia
-        lib = ROOT / "assets" / "music_library"
-        fallbacks = list(lib.glob("**/*.mp3"))
+        # Fallback de emergencia seguro (nunca _quarantine_unfit)
+        lib = ROOT / "assets" / "music_library" / "tension_suspense"
+        fallbacks = [p for p in lib.glob("*.mp3") if "dark_pulse" in p.name or "noir_drone" in p.name or "conspiracy" in p.name]
+        if not fallbacks:
+            fallbacks = [p for p in (ROOT / "assets" / "music_library").glob("**/*.mp3") if "_quarantine" not in str(p)]
         music_track = fallbacks[0] if fallbacks else None
 
     # 4. Ensamblar inputs para FFmpeg
@@ -140,12 +213,16 @@ def build_pro_soundtrack(all_shots: list[dict],
         ]
     mix_sources = ["[avoice]"]
 
-    # Agregar música cinematográfica orquestal claramente audible (0.32 base + ducking suave 2.2:1)
+    # Agregar música cinematográfica orquestal en segundo plano (0.15 base + ducking limpio 3.5:1 para voz cristalina)
     if has_music:
         cur_in_idx += 1
         inputs.extend(["-stream_loop", "-1", "-i", str(music_track)])
-        filter_parts.append(f"[{cur_in_idx}:a]afade=t=in:st=0:d=2.5,volume=0.32,equalizer=f=2500:t=q:w=2.0:g=-3.0[amusic_raw]")
-        filter_parts.append(f"[amusic_raw][asplit_trigger]sidechaincompress=threshold=0.07:ratio=2.2:attack=30:release=450:makeup=1.15[amusic]")
+        music_gain_expr = build_emotion_gain_expression(all_shots, total_duration)
+        filter_parts.append(f"[{cur_in_idx}:a]highpass=f=45,lowpass=f=3800,equalizer=f=1500:t=q:w=1.5:g=-2.5,afade=t=in:st=0:d=2.5,volume='{music_gain_expr}'[amusic_raw]")
+        if log_callback:
+            emotional_count = sum(1 for shot in all_shots if shot.get("narrative_emotion"))
+            log_callback(f"🎼 [Sound Master]: Automatización de música oscura por emoción activada ({emotional_count} planos dirigidos).")
+        filter_parts.append(f"[amusic_raw][asplit_trigger]sidechaincompress=threshold=0.02:ratio=6.0:attack=10:release=550:makeup=1.0[amusic]")
         mix_sources.append("[amusic]")
 
     # Agregar ambiente sutil de fondo
@@ -200,7 +277,7 @@ def build_pro_soundtrack(all_shots: list[dict],
         if has_music:
             cmd_fallback = [
                 "ffmpeg", "-y", "-i", str(voice_path), "-stream_loop", "-1", "-i", str(music_track),
-                "-filter_complex", "[0:a]volume=1.0[v];[1:a]volume=0.28,afade=t=in:st=0:d=2.5[m];[v][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1[out]",
+                "-filter_complex", "[0:a]volume=1.0[v];[1:a]volume=0.10,afade=t=in:st=0:d=2.5[m];[v][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1[out]",
                 "-map", "[out]",
                 "-c:a", "libmp3lame", "-b:a", "256k", "-t", f"{total_duration:.2f}", str(output_audio_path)
             ]

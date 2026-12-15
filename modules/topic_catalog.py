@@ -201,10 +201,10 @@ Respond with ONLY the JSON array, no markdown, no explanation."""
 
 
 def _reload_catalog():
-    """Recarga CATALOG_TOPICS fusionando estáticos + dinámicos."""
+    """Recarga CATALOG_TOPICS fusionando estáticos + dinámicos y aplicando el blindaje Ad-Safe de títulos virales."""
     global CATALOG_TOPICS
+    from modules.viral_title_engine import sanitize_viral_text
     dynamic = _load_dynamic_topics()
-    # Fusionar sin duplicados (por entity normalizado)
     static_keys = _get_all_entity_keys(_STATIC_CATALOG)
     unique_dynamic = []
     for dt in dynamic:
@@ -212,10 +212,298 @@ def _reload_catalog():
         if dt_key and dt_key not in static_keys:
             unique_dynamic.append(dt)
             static_keys.add(dt_key)
-    CATALOG_TOPICS = list(_STATIC_CATALOG) + unique_dynamic
+    combined = list(_STATIC_CATALOG) + unique_dynamic
+    for item in combined:
+        if item.get("title_es"):
+            item["title_es"] = sanitize_viral_text(item["title_es"], lang="es")
+        if item.get("title_en"):
+            item["title_en"] = sanitize_viral_text(item["title_en"], lang="en")
+        if item.get("short_hook"):
+            item["short_hook"] = sanitize_viral_text(item["short_hook"], lang="es")
+    CATALOG_TOPICS = combined
 
 
 _STATIC_CATALOG = [
+    # =========================================================================
+    # 0. BÓVEDA S-TIER: PODER OSCURO, ATRACOS AL SISTEMA & MISTERIOS FORENSES
+    # (Fusión @MONOPOLIOCERO × @fern-tv / @Simplicissimus / @LEMMiNO / @Trash)
+    # =========================================================================
+    {
+        "title_es": "Cómo 1 Sola Letra Salvó $1,000 Millones en la Reserva Federal 💸",
+        "title_en": "How 1 Single Typo Saved $1 Billion at the Federal Reserve 💸",
+        "entity": "Bangladesh Bank robbery",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "tier": "S_TIER_VIRAL",
+        "summary": "En febrero de 2016, el grupo de hackers norcoreano Lazarus infiltró el sistema SWIFT del Banco Central de Bangladés para vaciar 1.000 millones de dólares de la Reserva Federal de Nueva York. Solo un error al escribir la palabra 'Foundation' detuvo el mayor golpe financiero de la historia.",
+        "hook": "Estuvieron a cinco letras mal escritas de vaciar mil millones de dólares de la bóveda más vigilada de la Reserva Federal sin disparar una sola bala.",
+        "short_hook": "Un error de ortografía salvó a la Reserva Federal de perder mil millones de dólares en una noche.",
+        "short_punchline": "Escribieron 'Fandango' en lugar de 'Foundation' y activaron la alarma del sistema SWIFT."
+    },
+    {
+        "title_es": "El Billete de $100 Tan Perfecto Que Engañó a la Reserva Federal (Oficina 39) 💵",
+        "title_en": "The $100 Bill So Flawless It Fooled the Federal Reserve (Room 39) 💵",
+        "entity": "Room 39",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "tier": "S_TIER_VIRAL",
+        "summary": "Dentro del tercer piso de un edificio blindado en Pionyang opera la Oficina 39: una organización estatal clandestina que imprime 'Superdólares' indetectables, trafica armas y opera flotas fantasma para financiar a la élite de Corea del Norte.",
+        "hook": "Existe una oficina gubernamental secreta cuya única misión oficial es falsificar billetes de cien dólares tan perfectos que ni la Reserva Federal podía distinguirlos.",
+        "short_hook": "En el tercer piso de un búnker en Pionyang existe la empresa más ilegal del planeta: la Habitación 39.",
+        "short_punchline": "Así es como un país bloqueado del sistema bancario recauda miles de millones en efectivo cada año."
+    },
+    {
+        "title_es": "La Bombilla de 1901 y el Acuerdo en Suiza Para Que Todo Dure 1,000 Horas 💡",
+        "title_en": "The 1901 Lightbulb and the Swiss Agreement That Limited Lifespans to 1,000 Hours 💡",
+        "entity": "Phoebus cartel",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "tier": "S_TIER_VIRAL",
+        "summary": "En la Navidad de 1924, Osram, Philips y General Electric firmaron en Suiza el pacto más lucrativo y cínico del siglo XX: multar a cualquier fábrica cuyas bombillas duraran más de 1.000 horas, naciendo la obsolescencia programada moderna.",
+        "hook": "En una estación de bomberos de California hay una bombilla que lleva encendida desde 1901 sin apagarse, y es la prueba viviente de un pacto secreto firmado en Ginebra contra tu bolsillo.",
+        "short_hook": "En 1924, los mayores fabricantes del mundo se reunieron en secreto para prohibir que las cosas duraran demasiado.",
+        "short_punchline": "Redujeron la vida útil a la mitad por decreto y crearon el negocio infinito de la obsolescencia programada."
+    },
+    {
+        "title_es": "Pegasus: El Software de $1,000M Que Entra a Cualquier Teléfono Sin Tocarlo 📱",
+        "title_en": "Pegasus: The $1B Software That Accesses Any Phone With Zero Clicks 📱",
+        "entity": "Pegasus (spyware)",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "tier": "S_TIER_VIRAL",
+        "summary": "NSO Group creó el arma cibernética 'Zero-Click' definitiva: un software capaz de encender la cámara y el micrófono de cualquier iPhone o Android sin que el dueño toque un solo enlace, vendido a gobiernos de todo el mundo.",
+        "hook": "No necesitas abrir un enlace ni contestar una llamada para que una corporación privada a diez mil kilómetros vea todo lo que enfoca la cámara de tu teléfono.",
+        "short_hook": "Existe una empresa privada cuyo software puede encender el micrófono de tu teléfono sin que toques la pantalla.",
+        "short_punchline": "Se llama Pegasus, cuesta millones por licencia y convirtió el espionaje de Estado en una industria privada."
+    },
+    {
+        "title_es": "El Secreto del Teflón: La Molécula de DuPont Que Está en el 99% del Mundo 🧪",
+        "title_en": "The Teflon Secret: How DuPont's Molecule Entered 99% of the World 🧪",
+        "entity": "DuPont",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "tier": "S_TIER_VIRAL",
+        "summary": "Durante 50 años, DuPont supo en secreto que el compuesto C8 (PFOA) usado para fabricar el Teflón no se degradaba jamás en la naturaleza y se acumulaba en la sangre humana, hasta que un abogado corporativo destapó 110.000 páginas de archivos internos.",
+        "hook": "Cuando los científicos buscaron muestras de sangre humana limpia para comparar los efectos de un químico industrial, tuvieron que usar sangre congelada de 1950 porque ya quedaba en el 99% de la humanidad.",
+        "short_hook": "El 99% de los seres humanos vivos hoy tienen en su sangre una molécula sintética creada por una sola empresa.",
+        "short_punchline": "DuPont conocía los estudios internos desde los años 60, pero el Teflón generaba mil millones al año."
+    },
+    {
+        "title_es": "Cómo Abrieron la Bóveda de Diamantes Más Segura del Mundo con Laca de $3 💎",
+        "title_en": "How the World's Safest Diamond Vault Was Opened With $3 Hairspray 💎",
+        "entity": "Antwerp diamond heist",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "tier": "S_TIER_VIRAL",
+        "summary": "Diez capas de seguridad, radar Doppler, sensores sísmicos, llave de 100 millones de combinaciones y patrullas armadas. En 2003, Leonardo Notarbartolo y la 'Escuela de Turín' vaciaron 123 cajas fuertes del Centro Mundial de Diamantes de Amberes sin disparar una alarma.",
+        "hook": "La bóveda tenía un radar Doppler, sensores térmicos y una cerradura con cien millones de combinaciones, pero fue derrotada con una lata de laca para el cabello y un trozo de poliestireno.",
+        "short_hook": "Vaciaron la bóveda de diamantes más protegida del planeta usando una lata de laca para el pelo de tres dólares.",
+        "short_punchline": "Se llevaron más de cien millones en diamantes sin cortar y el botín jamás volvió a aparecer."
+    },
+    {
+        "title_es": "D.B. Cooper: El Hombre de Traje que Cobró $200.000, Saltó al Vacío y Derrotó al FBI",
+        "title_en": "D.B. Cooper: The Only Unsolved Skyjacking Mystery in FBI History",
+        "entity": "D. B. Cooper",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "tier": "S_TIER_VIRAL",
+        "summary": "El 24 de noviembre de 1971, un hombre educado con traje negro y gafas oscuras pidió un bourbon en un Boeing 727, cobró 200.000 dólares en billetes de veinte y saltó en paracaídas en medio de una tormenta helada. Tras 45 años y mil sospechosos, el FBI se rindió.",
+        "hook": "Es el único pirata aéreo en la historia de los Estados Unidos que jamás fue capturado, y obligó a rediseñar físicamente todos los aviones comerciales del planeta.",
+        "short_hook": "Pidió un whisky, cobró doscientos mil dólares en efectivo y saltó de un avión comercial en plena tormenta nocturna.",
+        "short_punchline": "Tras cuarenta y cinco años buscando entre mil sospechosos, el FBI cerró el caso D.B. Cooper sin resolverlo."
+    },
+    {
+        "title_es": "El Hombre que Salvó a la Humanidad a 50 Metros Bajo el Mar (Vasili Arkhipov y el B-59)",
+        "title_en": "The Man Who Saved the World Inside a Dying Soviet Submarine (Vasili Arkhipov)",
+        "entity": "Vasili Arkhipov",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "tier": "S_TIER_VIRAL",
+        "summary": "El 27 de octubre de 1962, acorralado por once destructores estadounidenses, sin aire y a 50 grados de calor, el capitán del submarino soviético B-59 ordenó disparar un torpedo nuclear de 10 kilotones. Solo el voto de un hombre detuvo la Tercera Guerra Mundial.",
+        "hook": "En octubre de 1962, dos de los tres oficiales necesarios para disparar un torpedo nuclear contra la flota de Estados Unidos ya habían dicho que sí.",
+        "short_hook": "Estás vivo hoy gracias a que un solo oficial naval soviético se negó a girar su llave bajo el mar en 1962.",
+        "short_punchline": "Vasili Arkhipov detuvo el lanzamiento de un torpedo nuclear cuando su submarino creía que la guerra ya había empezado."
+    },
+    {
+        "title_es": "El Misterio del Vuelo MH370: Qué Ocurrió Realmente en la Cabina del Boeing 777",
+        "title_en": "The Mystery of Flight MH370: Forensic Reconstruction of the Vanished Boeing 777",
+        "entity": "Malaysia Airlines Flight 370",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "tier": "S_TIER_VIRAL",
+        "summary": "Un Boeing 777 con 239 personas —incluyendo 20 especialistas de élite en semiconductores de Freescale— apagó sus transpondedores exactamente en la frontera entre dos radares, dio un giro militar táctico y voló en silencio durante 7 horas hacia la nada.",
+        "hook": "Treinta y nueve minutos después de despegar, alguien dentro de la cabina apagó los sistemas de rastreo en el punto ciego exacto entre dos países y ejecutó una maniobra de piloto experto.",
+        "short_hook": "El avión más avanzado de su época no cayó por accidente: alguien apagó sus radares y lo pilotó durante siete horas en la oscuridad.",
+        "short_punchline": "Un solo satélite captó siete pulsos electrónicos silenciosos que revelaron la ruta imposible del vuelo MH370."
+    },
+    {
+        "title_es": "La Billetera Fantasma de $70,000 Millones: ¿Por Qué Satoshi Nakamoto Jamás Tocó su Fortuna?",
+        "title_en": "The $70 Billion Ghost Wallet: Why Satoshi Nakamoto Vanished Forever",
+        "entity": "Satoshi Nakamoto",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "tier": "S_TIER_VIRAL",
+        "summary": "Creó una red financiera de un billón de dólares, minó 1.1 millones de Bitcoins en silencio y el 26 de abril de 2011 envió su último correo electrónico antes de esfumarse para siempre, dejando intacta una fortuna de 70.000 millones de dólares a la vista de todo el mundo.",
+        "hook": "A la vista de todo el planeta existe una cuenta con más de setenta mil millones de dólares que nadie ha tocado ni un solo centavo desde el año 2010.",
+        "short_hook": "Imagina tener setenta mil millones de dólares en una cuenta pública y desaparecer sin gastar un solo dólar.",
+        "short_punchline": "Si una sola moneda de la billetera original de Satoshi Nakamoto se moviera hoy, colapsaría el mercado mundial en minutos."
+    },
+    {
+        "title_es": "Cicada 3301: El Enigma Criptográfico Más Oscuro de la Historia de Internet",
+        "title_en": "Cicada 3301: Inside the Internet's Most Mysterious Secret Recruitment Puzzle",
+        "entity": "Cicada 3301",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "tier": "S_TIER_VIRAL",
+        "summary": "El 4 de enero de 2012 apareció una imagen negra con una cigarra buscando 'individuos altamente inteligentes'. Lo que parecía un juego escondía esteganografía militar, literatura maya, teléfonos públicos físicos en 14 ciudades del planeta y un libro rúnico aún sin descifrar.",
+        "hook": "Para superar la tercera fase del acertijo, los participantes tuvieron que salir de sus casas a medianoche y buscar códigos QR pegados en postes de luz reales en Varsovia, Seúl, París y Seattle simultáneamente.",
+        "short_hook": "En 2012, una organización anónima colocó teléfonos públicos y códigos físicos en catorce países al mismo tiempo para reclutar genios.",
+        "short_punchline": "Quienes resolvieron el enigma final de Cicada 3301 firmaron silencio absoluto y jamás volvieron a hablar en público."
+    },
+    {
+        "title_es": "Aladdin de BlackRock: El Superordenador Secreto que Vigila $21 Billones de la Economía Mundial",
+        "title_en": "BlackRock's Aladdin: The Secret Supercomputer Controlling $21 Trillion",
+        "entity": "BlackRock",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "tier": "S_TIER_VIRAL",
+        "summary": "En centros de datos búnker en el estado de Washington corre Aladdin, la inteligencia artificial financiera de BlackRock que gestiona el riesgo de 21 billones de dólares —más que el PIB de Estados Unidos—, decidiendo en milisegundos el destino de bancos, pensiones y países.",
+        "hook": "Un solo sistema informático privado supervisa hoy más dinero que el Producto Interno Bruto de Estados Unidos y la Unión Europea combinados.",
+        "short_hook": "El verdadero cerebro de Wall Street no es un banquero humano: es una supercomputadora llamada Aladdin.",
+        "short_punchline": "Pertenece a BlackRock y vigila en tiempo real veintiún billones de dólares de la economía global."
+    },
+    {
+        "title_es": "Operación Rubicón (Crypto AG): La Empresa Suiza de Cifrado que en Secreto Pertenecía a la CIA",
+        "title_en": "Operation Rubicon (Crypto AG): The Swiss Encryption Company Secretly Owned by the CIA",
+        "entity": "Crypto AG",
+        "category": "Inteligencia Artificial & Big Tech",
+        "pillar": "ia_tech",
+        "tier": "S_TIER_VIRAL",
+        "badge": "🔥 S-TIER VIRAL",
+        "summary": "Durante más de 50 años, 120 gobiernos del mundo pagaron millones a la empresa suiza Crypto AG para proteger sus secretos militares y diplomáticos, sin saber que la compañía había sido comprada en secreto por la CIA y el espionaje alemán para leer todos sus mensajes en tiempo real.",
+        "hook": "Más de cien gobiernos pagaron millones de dólares por máquinas suizas para cifrar sus secretos de Estado, sin saber que el dueño oculto de la fábrica era la propia CIA.",
+        "short_hook": "Durante cincuenta años, ciento veinte países le compraron sus máquinas de cifrado secreto directamente a la CIA sin saberlo.",
+        "short_punchline": "Se llamó Operación Rubicón: el golpe de inteligencia electrónica más rentable de todo el siglo XX."
+    },
+    {
+        "title_es": "Stuxnet (Operación Juegos Olímpicos): El Virus Secreto que Destruyó 1.000 Centrifugadoras Nucleares",
+        "title_en": "Stuxnet (Operation Olympic Games): The Secret Cyberweapon That Destroyed a Nuclear Plant",
+        "entity": "Stuxnet",
+        "category": "Guerras Empresariales",
+        "pillar": "guerras_empresariales",
+        "tier": "S_TIER_VIRAL",
+        "badge": "🔥 S-TIER VIRAL",
+        "summary": "La primera arma cibernética de la historia capaz de destruir infraestructura física: un gusano informático infiltrado mediante memorias USB en la planta subterránea de Natanz que hacía girar las centrifugadoras nucleares hasta reventarlas mientras reproducía grabaciones falsas de normalidad en los monitores.",
+        "hook": "Mientras las pantallas de la sala de control mostraban que todo funcionaba a la perfección, al otro lado del cristal blindado mil turbinas nucleares se estaban despedazando solas.",
+        "short_hook": "Un código oculto en una memoria USB logró destruir mil centrifugadoras nucleares bajo tierra sin disparar un solo misil.",
+        "short_punchline": "Stuxnet engañaba a los sensores de seguridad mientras aceleraba los rotores hasta hacerlos estallar en silencio."
+    },
+    {
+        "title_es": "El Robo Industrial del Siglo (Caso Enercon): Cuando una Red de Espionaje Robó Patentes para un Rival",
+        "title_en": "The Enercon Espionage Affair: When Intelligence Satellites Stole Corporate Secrets for a Rival",
+        "entity": "Enercon",
+        "category": "Guerras Empresariales",
+        "pillar": "guerras_empresariales",
+        "tier": "S_TIER_VIRAL",
+        "badge": "🔥 S-TIER VIRAL",
+        "summary": "En los años 90, el ingeniero alemán Aloys Wobben desarrolló la turbina eólica más avanzada del planeta en Enercon, pero cuando intentó entrar al mercado estadounidense descubrió que su competidor Kenetech ya había patentado exactamente su diseño secreto tras una interceptación de la red ECHELON.",
+        "hook": "Imagina inventar una tecnología revolucionaria en secreto dentro de tu laboratorio y descubrir que otra empresa al otro lado del océano ya patentó tus planos palabra por palabra.",
+        "short_hook": "Una empresa alemana intentó vender su invento en Estados Unidos y descubrió que su rival ya había patentado sus planos secretos.",
+        "short_punchline": "Un informe del Parlamento Europeo reveló que la red de satélites ECHELON había interceptado sus comunicaciones internas."
+    },
+    {
+        "title_es": "La Conspiración del Tranvía: Cómo General Motors Compró y Destruyó el Transporte Público de 45 Ciudades",
+        "title_en": "The Great Streetcar Scandal: How General Motors Secretly Bought and Destroyed Public Transit",
+        "entity": "General Motors streetcar conspiracy",
+        "category": "Guerras Empresariales",
+        "pillar": "guerras_empresariales",
+        "tier": "S_TIER_VIRAL",
+        "badge": "🔥 S-TIER VIRAL",
+        "summary": "Entre 1936 y 1950, General Motors, Firestone y Standard Oil crearon la empresa fachada National City Lines para comprar las redes de tranvías eléctricos de 45 grandes ciudades de EE. UU., arrancar los rieles, quemar los vagones y obligar a millones de personas a comprar automóviles y gasolina.",
+        "hook": "Hace ochenta años podías cruzar casi cualquier ciudad de Estados Unidos en tranvía eléctrico barato, hasta que una empresa fantasma los compró todos solo para prenderles fuego.",
+        "short_hook": "General Motors, Firestone y Standard Oil se unieron en secreto para comprar los tranvías de cuarenta y cinco ciudades y destruirlos.",
+        "short_punchline": "Cuando el tribunal federal los declaró culpables de monopolio, la multa fue de apenas cinco mil dólares."
+    },
+    {
+        "title_es": "El Pacto Secreto del Azúcar: Cómo Pagaron a Científicos de Harvard en 1967 para Culpar a la Grasa",
+        "title_en": "The 1967 Sugar Conspiracy: How the Sugar Cartel Paid Scientists to Blame Fat",
+        "entity": "Sugar Research Foundation",
+        "category": "Monopolios Cotidianos",
+        "pillar": "cotidianos",
+        "tier": "S_TIER_VIRAL",
+        "badge": "🔥 S-TIER VIRAL",
+        "summary": "Documentos internos descubiertos 50 años después revelaron el 'Proyecto 226': la Sugar Research Foundation pagó en secreto el equivalente a 50.000 dólares a tres investigadores de Harvard en 1967 para publicar un estudio manipulado que absolvía al azúcar de las enfermedades cardíacas y culpaba exclusivamente a las grasas.",
+        "hook": "Toda la pirámide alimenticia con la que creciste nació en 1967 cuando un cártel industrial compró en silencio la firma de tres científicos de Harvard.",
+        "short_hook": "En 1967, el lobby del azúcar pagó en secreto a tres científicos de Harvard para borrar al azúcar como causa de los infartos.",
+        "short_punchline": "Cambiaron la dieta de todo el planeta durante cincuenta años con un solo estudio comprado."
+    },
+    {
+        "title_es": "El Hombre que Envenenó la Atmósfera por Dinero: Thomas Midgley Jr. y la Mentira del Plomo",
+        "title_en": "The Man Who Poisoned the World for Profit: Thomas Midgley Jr. and the Leaded Gas Cartel",
+        "entity": "Thomas Midgley Jr.",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "tier": "S_TIER_VIRAL",
+        "badge": "🔥 S-TIER VIRAL",
+        "summary": "General Motors y Standard Oil sabían desde 1923 que el plomo era neurotóxico, pero crearon Ethyl Corporation y llamaron a su aditivo 'Ethyl' para ocultar la palabra plomo, inhalándolo en ruedas de prensa mientras envenenaban la atmósfera y reducían el coeficiente intelectual de generaciones enteras.",
+        "hook": "Para convencer a los periodistas de que su nuevo combustible no era tóxico, su inventor se lavó las manos con plomo líquido frente a las cámaras justo después de pasar meses hospitalizado por envenenamiento.",
+        "short_hook": "Una sola corporación redujo el coeficiente intelectual de millones de personas durante medio siglo solo para poder patentar la gasolina.",
+        "short_punchline": "Ocultaron la palabra plomo bajo la marca comercial Ethyl y recaudaron miles de millones mientras envenenaban el aire."
+    },
+    {
+        "title_es": "Los Archivos Quemados de MKUltra: El Proyecto Financiero y Psicológico Más Oscuro de la Guerra Fría",
+        "title_en": "The Burned Files of MKUltra: Inside the Cold War's Darkest Mind Control Program",
+        "entity": "MKUltra",
+        "category": "Guerra Psicológica & Adicción",
+        "pillar": "adiccion",
+        "tier": "S_TIER_VIRAL",
+        "badge": "🔥 S-TIER VIRAL",
+        "summary": "En 1973, el director de la CIA ordenó destruir todas las cintas y documentos de los 149 subproyectos de MKUltra, pero un error burocrático dejó 20.000 páginas financieras intactas en un almacén de presupuestos, destapando cómo 80 instituciones y universidades operaron experimentos encubiertos.",
+        "hook": "Creyeron haber borrado cada rastro del programa en 1973, pero olvidaron destruir siete cajas de recibos contables guardadas en otro edificio.",
+        "short_hook": "La verdad sobre el proyecto MKUltra solo se descubrió porque alguien olvidó quemar siete cajas de facturas contables en 1973.",
+        "short_punchline": "Esos recibos revelaron ochenta instituciones fachada y ciento cuarenta y nueve experimentos secretos financiados con fondos negros."
+    },
+    {
+        "title_es": "Proyecto Azorian: El Barco Minero Falso de Howard Hughes que la CIA Usó para Robar un Submarino Soviético",
+        "title_en": "Project Azorian: How Howard Hughes and the CIA Built a Fake Ship to Steal a Soviet Submarine",
+        "entity": "Project Azorian",
+        "category": "Geopolítica & Cuellos de Botella",
+        "pillar": "geopolitica",
+        "tier": "S_TIER_VIRAL",
+        "badge": "🔥 S-TIER VIRAL",
+        "summary": "En 1974, cuando el submarino nuclear soviético K-129 se hundió a 5.000 metros en el Pacífico, la CIA convenció al multimillonario Howard Hughes de fingir que buscaba minerales en el fondo del mar para construir el Glomar Explorer: un buque con una garra mecánica gigante diseñado para levantar el submarino entero.",
+        "hook": "Todo el mundo creyó que el multimillonario más excéntrico de Estados Unidos había perdido la cabeza buscando piedras en el fondo del océano, pero su barco era en realidad una garra gigante de la CIA.",
+        "short_hook": "En 1974, la CIA usó a un multimillonario como fachada para construir un barco gigante y robar un submarino nuclear del fondo del mar.",
+        "short_punchline": "Bajaron una garra de acero a cinco kilómetros de profundidad frente a las narices de la flota soviética."
+    },
+    {
+        "title_es": "El Banco Más Peligroso de la Historia (BCCI): La Bóveda Clandestina de Espías, Reyes y Carteles",
+        "title_en": "The Dirtiest Bank in History (BCCI): The Secret Vault of Spies, Cartels and Presidents",
+        "entity": "Bank of Credit and Commerce International",
+        "category": "Poder en la Sombra & Dinastías",
+        "pillar": "dinastias",
+        "tier": "S_TIER_VIRAL",
+        "badge": "🔥 S-TIER VIRAL",
+        "summary": "En su apogeo, el BCCI tenía oficinas en 78 países y activos de 20.000 millones de dólares, pero los investigadores descubrieron que no era un banco ordinario: tenía su propia red de inteligencia ('La Red Negra'), sobornaba bancos centrales y movía dinero simultáneamente para la CIA, Abu Nidal, Noriega y cárteles globales.",
+        "hook": "No era un banco que cometía delitos: era una agencia de inteligencia clandestina con setenta y ocho sucursales disfrazada de banco internacional.",
+        "short_hook": "Existió un banco de veinte mil millones de dólares que tenía su propio ejército privado y lavaba dinero para espías y dictadores a la vez.",
+        "short_punchline": "Cuando el BCCI colapsó en 1991, destapó la mayor red de cuentas secretas de la historia financiera moderna."
+    },
+    {
+        "title_es": "El Banquero que Apareció Bajo el Puente de Londres: Roberto Calvi y el Agujero de $1,300 Millones",
+        "title_en": "The Banker Under Blackfriars Bridge: Roberto Calvi and the $1.3 Billion Vatican Bank Scandal",
+        "entity": "Roberto Calvi",
+        "category": "True Crime & Fraudes",
+        "pillar": "true_crime",
+        "tier": "S_TIER_VIRAL",
+        "badge": "🔥 S-TIER VIRAL",
+        "summary": "El 18 de junio de 1982, Roberto Calvi, presidente del Banco Ambrosiano, apareció colgado bajo el puente de Blackfriars en Londres con cinco ladrillos en los bolsillos y 14.000 dólares en efectivo, horas después de que su secretaria cayera del cuarto piso de la sede del banco en Milán.",
+        "hook": "Apareció bajo un puente de Londres con los bolsillos llenos de ladrillos y billetes de tres países distintos justo cuando iba a revelar dónde estaban mil trescientos millones de dólares desaparecidos.",
+        "short_hook": "El presidente del mayor banco privado de Italia apareció bajo un puente de Londres con ladrillos en los bolsillos y un secreto de mil millones.",
+        "short_punchline": "El colapso del Banco Ambrosiano expuso una red de empresas fantasma que conectaba a la logia P2 con la alta finanza europea."
+    
+    },
+
     # =========================================================================
     # 1. MONOPOLIOS COTIDIANOS (Lo que compras y usas a diario)
     # =========================================================================
@@ -1477,6 +1765,20 @@ _STATIC_CATALOG = [
     {"title_es": "Adobe: El Software que Te Cobra $600 al Año Sin Alternativa Real", "title_en": "Adobe: The Software Charging $600/Year With No Real Alternative", "entity": "Adobe Inc.", "category": "Inteligencia Artificial & Big Tech", "pillar": "ia_tech", "summary": "Adobe pasó de vender Photoshop por $699 una vez a cobrar $600/año de suscripción. Si cancelas, pierdes acceso a tus propios archivos.", "hook": "Tus propios archivos de diseño se vuelven inaccesibles si dejas de pagar. Es secuestro digital.", "short_hook": "Si dejas de pagar Adobe, pierdes acceso a TUS archivos.", "short_punchline": "De comprar una vez a pagar para siempre. Sin alternativa."},
     {"title_es": "Uber Eats y la Economía Gig: El Repartidor que Gana Menos que el Salario Mínimo", "title_en": "Uber Eats and the Gig Economy: Drivers Earning Below Minimum Wage", "entity": "Uber Eats / DoorDash / Gig Economy", "category": "Monopolios Cotidianos", "pillar": "cotidianos", "summary": "Los repartidores de Uber Eats y DoorDash ganan menos que el salario mínimo después de descontar gasolina y desgaste del auto.", "hook": "El repartidor que te trae la comida gana menos de lo que tú pagaste de propina.", "short_hook": "Tu repartidor gana $3 por llevar tu comida.", "short_punchline": "La app se queda con el 30%. El repartidor con las migajas."},
     {"title_es": "Novo Nordisk y Ozempic: La Pastilla de $1.000 que Cuesta $5 Fabricar", "title_en": "Novo Nordisk & Ozempic: The $1,000 Drug That Costs $5 to Make", "entity": "Novo Nordisk / Ozempic", "category": "Guerra Psicológica & Adicción", "pillar": "adiccion", "summary": "Ozempic cuesta $5 producir y se vende por $1.000 en EE.UU. Novo Nordisk se convirtió en la empresa más valiosa de Europa vendiendo inyecciones para bajar de peso.", "hook": "La inyección que cuesta $5 fabricar y te cobran $1.000. Novo Nordisk vale más que toda Dinamarca.", "short_hook": "Ozempic cuesta $5 de fabricar. Te cobran $1.000.", "short_punchline": "Una inyección para bajar de peso vale más que todo un país."},
+
+    # --- MEGA-EXPANSIÓN B2C VIRAL (Marcas Populares y Cotidianas) ---
+    {"title_es": "Netflix: Cómo un Error de $50 Millones de Blockbuster Creó al Rey del Streaming", "title_en": "Netflix: The $50M Mistake That Crowned the King of Streaming", "entity": "Netflix", "category": "Guerras Empresariales", "pillar": "guerras_empresariales", "summary": "Blockbuster se rió de Netflix cuando pidieron 50 millones. Hoy Netflix domina el planeta mientras Blockbuster tiene una sola tienda.", "hook": "En el año 2000, el CEO de Blockbuster se echó a reír en la cara de los fundadores de Netflix. Fue la risa más cara de la historia.", "short_hook": "Blockbuster pudo comprar Netflix por una miseria y se rió.", "short_punchline": "Una risa de $50 millones que terminó en la quiebra absoluta."},
+    {"title_es": "Airbnb: Cómo Dos Chicos Sin Dinero Destruyeron la Industria Hotelera Mundial", "title_en": "Airbnb: How Air Mattresses Crushed the Global Hotel Monopoly", "entity": "Airbnb", "category": "Titanes & Innovación", "pillar": "titanes_innovacion", "summary": "Empezaron alquilando colchones inflables para pagar la renta. Hoy Airbnb tiene más habitaciones que las 5 mayores cadenas hoteleras juntas.", "hook": "Los hoteles gastaron billones en construir rascacielos. Dos desempleados los vencieron alquilando habitaciones ajenas.", "short_hook": "Airbnb no posee ni un solo edificio y vale más que Hilton y Marriott juntos.", "short_punchline": "El monopolio inmobiliario que convirtió cada casa en un hotel."},
+    {"title_es": "Starbucks: La Cafetería que Cobra $7 por Leche con Azúcar y Domina el Mundo", "title_en": "Starbucks: The $7 Sugar Coffee Monopoly Dominating Earth", "entity": "Starbucks", "category": "Monopolios Cotidianos", "pillar": "cotidianos", "summary": "Starbucks no vende café: vende estatus y un tercer espacio. Tienen más de 38.000 tiendas y controlan miles de millones en tarjetas prepago no reclamadas.", "hook": "Starbucks tiene más dinero en depósitos bancarios no regulados que docenas de bancos comerciales.", "short_hook": "Starbucks es secretamente un banco que vende café con azúcar.", "short_punchline": "Más de 1.500 millones de dólares en tarjetas de regalo que la gente nunca gasta."},
+    {"title_es": "PlayStation vs Xbox: La Guerra Secreta de $70 Billones por Tu Tiempo Libre", "title_en": "PlayStation vs Xbox: The $70 Billion War for Your Screen", "entity": "Sony PlayStation vs Microsoft Xbox", "category": "Guerras Empresariales", "pillar": "guerras_empresariales", "summary": "Sony y Microsoft pelean por el control del entretenimiento digital comprando estudios legendarios para obligarte a elegir bando.", "hook": "La guerra de consolas no es sobre gráficos: es una guerra de $70.000 millones por secuestrar tu atención.", "short_hook": "Microsoft gastó $69.000 millones solo para golpear a PlayStation.", "short_punchline": "En la guerra de consolas, el botín es tu cerebro."},
+    {"title_es": "Red Bull: La Empresa de $10.000 Millones que No Fabrica Ni Una Sola Lata", "title_en": "Red Bull: The $10 Billion Empire That Outsourced Everything", "entity": "Red Bull", "category": "Titanes & Innovación", "pillar": "titanes_innovacion", "summary": "Red Bull no embotella su bebida ni posee fábricas. Son una agencia de marketing extremo que subcontrata el líquido y gana billones.", "hook": "Venden 12.000 millones de latas al año, pero no tienen ni una sola fábrica de producción.", "short_hook": "Red Bull gana $10.000 millones sin fabricar absolutamente nada.", "short_punchline": "El mayor imperio de bebidas del mundo es en realidad una agencia de marketing."},
+    {"title_es": "Monster Energy: El Monstruo que Casi Quiebra y Hoy Vence a Coca-Cola", "title_en": "Monster Energy: The Near-Bankrupt Rebel Taking on Giants", "entity": "Monster Beverage", "category": "Guerras Empresariales", "pillar": "guerras_empresariales", "summary": "La acción que más ha subido en la historia de Wall Street en el siglo XXI no es Apple ni Amazon, es Monster Energy.", "hook": "Si hubieras invertido $1.000 en esta bebida energética en el año 2000, hoy tendrías más de 1 millón de dólares.", "short_hook": "La acción más rentable de Wall Street no es tecnológica: es Monster.", "short_punchline": "Un crecimiento de más del 100.000% vendiendo latas negras."},
+    {"title_es": "Disney: El Conglomerado que Compró Tu Infancia y Tu Entretenimiento", "title_en": "Disney: The Conglomerate That Bought Your Entire Childhood", "entity": "The Walt Disney Company", "category": "Monopolios Cotidianos", "pillar": "cotidianos", "summary": "Pixar, Marvel, Star Wars, 20th Century Fox, ESPN y National Geographic. Una sola corporación decide qué historias ve la humanidad.", "hook": "Crees que tienes opciones en el cine, pero casi cada franquicia taquillera le pertenece al mismo ratón.", "short_hook": "¿Sabías que Disney es dueña de casi todo lo que ves?", "short_punchline": "Compraron Marvel, Star Wars y Fox: el monopolio del entretenimiento."},
+    {"title_es": "Warner Bros Discovery: Cómo Borrar Películas de $90M para Ahorrar Impuestos", "title_en": "Warner Bros: Deleting $90M Movies Just to Evade Taxes", "entity": "Warner Bros Discovery", "category": "Ascenso y Caída de Gigantes", "pillar": "ascenso_caida", "summary": "David Zaslav canceló y destruyó películas terminadas como Batgirl y Coyote vs Acme para deducir impuestos corporativos.", "hook": "Gastaron 90 millones de dólares en hacer una película, la terminaron... y la borraron del servidor para siempre.", "short_hook": "La corporación que destruye películas terminadas para no pagar impuestos.", "short_punchline": "Es más rentable borrar el arte que dejar que la gente lo vea."},
+    {"title_es": "Temu y PDD: La Guerra Relámpago que Desafía a Amazon con Precios de Risa", "title_en": "Temu & PDD: The Price War Threatening Amazon's Monopoly", "entity": "Temu / PDD Holdings", "category": "Guerras Empresariales", "pillar": "guerras_empresariales", "summary": "Gastaron cientos de millones en el Super Bowl invitándote a 'comprar como multimillonario'. Fábricas chinas directo a tu puerta.", "hook": "¿Cómo puede una empresa enviarte un producto desde China por $2 con envío gratis y seguir existiendo?", "short_hook": "La trampa detrás de los productos de $1 dólar en Temu.", "short_punchline": "Subsidios masivos y recolección de datos para destruir al comercio local."},
+    {"title_es": "Uber: Cómo una App Rompió Leyes en 60 Países y Creó un Monopolio", "title_en": "Uber: Breaking Laws in 60 Countries to Build a Ride Monopoly", "entity": "Uber Technologies", "category": "Titanes & Innovación", "pillar": "titanes_innovacion", "summary": "Travis Kalanick aplicó el principio de pedir perdón antes que permiso. Invadieron ciudades, espiaron autoridades y conquistaron el planeta.", "hook": "Contrataron espías, usaron algoritmos secretos para burlar a la policía y conquistaron el transporte urbano mundial.", "short_hook": "¿Cómo Uber destruyó a los taxis violando la ley?", "short_punchline": "Demasiado grande para ser prohibido: la victoria de la fuerza bruta tecnológica."},
+    {"title_es": "Zara vs H&M: El Secreto Español de la Moda en 14 Días", "title_en": "Zara vs H&M: The Spanish 14-Day Fast Fashion Weapon", "entity": "Zara / Inditex vs H&M", "category": "Guerras Empresariales", "pillar": "guerras_empresariales", "summary": "Mientras la competencia tarda 6 meses en diseñar y distribuir ropa, Zara lo hace en 14 días desde Arteixo, Galicia.", "hook": "Si una celebridad usa un vestido un lunes, el viernes de la siguiente semana ya está colgado en 2.000 tiendas de Zara en todo el mundo.", "short_hook": "El arma secreta que hizo a Amancio Ortega el rey de la moda.", "short_punchline": "Producción ultra-rápida y escasez artificial: el truco de la adicción a comprar."},
+    {"title_es": "Coca-Cola vs Pepsi: La Guerra Fría de los Refrescos y la Flota Naval Soviética", "title_en": "Coke vs Pepsi: The Soda Cold War and the Soviet Navy Deal", "entity": "Coca-Cola vs Pepsi", "category": "Guerras Empresariales", "pillar": "guerras_empresariales", "summary": "Pepsi llegó a tener la sexta flota militar más grande del mundo tras un trueque de submarinos y buques de guerra con la Unión Soviética.", "hook": "Hubo un momento en la historia donde Pepsi fue dueña de 17 submarinos soviéticos y buques de guerra.", "short_hook": "El día que Pepsi se convirtió en la sexta potencia naval del mundo.", "short_punchline": "Cambiaron jarabe de soda por buques de guerra soviéticos."}
 ]
 
 # Inicializar CATALOG_TOPICS fusionando estáticos + dinámicos al cargar el módulo
@@ -1500,6 +1802,8 @@ def get_all_catalog_topics(category: str = None) -> list[dict]:
         return list(CATALOG_TOPICS)
 
     cn = _norm_str(category)
+    if any(k in cn for k in ("s tier", "s-tier", "boveda", "elite global", "misterio", "forense")):
+        return [t for t in CATALOG_TOPICS if t.get("tier") == "S_TIER_VIRAL"]
     words = set(re.findall(r"[a-z0-9]+", cn))
 
     # Identificar pilar objetivo de manera semántica
@@ -1554,3 +1858,79 @@ def get_categories_list() -> list[str]:
         if c not in cats:
             cats.append(c)
     return cats
+
+
+def search_and_generate_topics(query: str, auto_create_if_missing: bool = True) -> list[dict]:
+    """Buscador inteligente con IA: busca en el catálogo o genera temas nuevos con Gemini en vivo."""
+    q_norm = _norm_str(query)
+    if not q_norm:
+        return list(CATALOG_TOPICS[:15])
+
+    # 1. Búsqueda directa en catálogo existente (por entidad, título, o keywords)
+    matches = []
+    tokens = set(re.findall(r"[a-z0-9]+", q_norm))
+    for t in CATALOG_TOPICS:
+        t_ent = _norm_str(t.get("entity", ""))
+        t_tit = _norm_str(t.get("title_es", ""))
+        t_sum = _norm_str(t.get("summary", ""))
+        score = 0
+        if q_norm in t_ent:
+            score += 10
+        if q_norm in t_tit:
+            score += 8
+        matched_tokens = sum(1 for tok in tokens if tok in t_ent or tok in t_tit or tok in t_sum)
+        score += matched_tokens * 2
+        if score > 0:
+            matches.append((score, t))
+
+    matches.sort(key=lambda x: -x[0])
+    results = [item for _, item in matches[:10]]
+
+    # 2. Si no hay suficientes resultados y auto_create_if_missing=True, pedir a Gemini que investigue el tema
+    if len(results) < 3 and auto_create_if_missing:
+        try:
+            from modules.script import generate_gemini_content, safe_json_loads
+            prompt = f"""You are the editorial director of "Monopolio Cero".
+A creator is searching for corporate monopolies and scandals related to: "{query}".
+
+Generate 3-5 VIRAL documentary/Short topic ideas specifically covering "{query}" or related major brands and scandals.
+Return ONLY a valid JSON array:
+[
+  {{
+    "title_es": "Título viral en español (máx 75 caracteres)",
+    "title_en": "Viral English title",
+    "entity": "Exact company or mogul name",
+    "category": "Titanes & Innovación",
+    "summary": "1-2 lines in Spanish exposing the hidden monopoly or controversy",
+    "hook": "Dramático hook para documental",
+    "short_hook": "Hook impactante de 1 frase para Short",
+    "short_punchline": "Punchline fulminante de cierre"
+  }}
+]"""
+            resp = generate_gemini_content(prompt, json_mode=True, temperature=0.7)
+            raw = resp if isinstance(resp, str) else getattr(resp, "text", "")
+            ai_topics = safe_json_loads(raw)
+            if isinstance(ai_topics, list):
+                dynamic_existing = _load_dynamic_topics()
+                existing_keys = _get_all_entity_keys(list(CATALOG_TOPICS) + dynamic_existing)
+                added_ai = []
+                for at in ai_topics:
+                    if not isinstance(at, dict) or not at.get("entity") or not at.get("title_es"):
+                        continue
+                    at["pillar"] = CATEGORY_TO_PILLAR.get(at.get("category", ""), "titanes_innovacion")
+                    at["source"] = "search_gemini"
+                    at["generated_at"] = datetime.now().isoformat()
+                    ent_k = _norm_str(at.get("entity", ""))
+                    if ent_k not in existing_keys:
+                        dynamic_existing.append(at)
+                        existing_keys.add(ent_k)
+                        added_ai.append(at)
+                if added_ai:
+                    _save_dynamic_topics(dynamic_existing)
+                    _reload_catalog()
+                    results = added_ai + results
+        except Exception as e:
+            print(f"[catalog] ⚠️ Error en búsqueda inteligente con Gemini: {e}")
+
+    return results
+

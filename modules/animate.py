@@ -211,6 +211,9 @@ def _extend_clip_to_duration(short_clip: Path, target_duration: float, output_mp
 def animate_scene_hero_runway(image_path: Path, output_mp4: Path, prompt_text: str = "",
                                duration_sec: float = 5.0, log_callback=None) -> bool:
     """Genera video cinematográfico real mediante Runway Gen-4 Turbo (image-to-video)."""
+    # Runway desactivado por decisión del usuario (sin créditos). Reactivar con USE_RUNWAY=1 en config/.env
+    if os.getenv("USE_RUNWAY", "0").strip() != "1":
+        return False
     api_key = os.getenv("RUNWAY_API_KEY")
     if not api_key:
         return False
@@ -305,7 +308,7 @@ def _clip_duration(p: Path) -> float:
         return 0.0
 
 
-def _fit_duration(src: Path, dst: Path, dur: float) -> bool:
+def _fit_duration(src: Path, dst: Path, dur: float, start_offset: float = None) -> bool:
     """Ajusta un clip a `dur` segundos exactos: recorta o ralentiza cinematográficamente.
     CERO BUCLES REPETIDOS (prohibido -stream_loop que reinicia el video en círculos).
     """
@@ -318,7 +321,10 @@ def _fit_duration(src: Path, dst: Path, dur: float) -> bool:
 
     if src_d >= dur - 0.05:
         # El clip cubre o supera la duración: recortar evitando el primer instante inestable
-        offset = min(1.0, max(0.0, (src_d - dur) * 0.20))
+        if start_offset is not None and start_offset + dur <= src_d:
+            offset = max(0.0, start_offset)
+        else:
+            offset = min(1.0, max(0.0, (src_d - dur) * 0.20))
         cmd = ["ffmpeg", "-y", "-ss", f"{offset:.2f}", "-i", str(src), "-t", f"{dur:.3f}", "-vf", scale] + base + [str(tmp)]
     elif src_d * 1.45 >= dur:
         # Ralentización suave cinematográfica (hasta 1.45x) para sostener planos de 5.0s-6.5s sin congelar imagen
@@ -400,7 +406,7 @@ def animate_all_scenes(scenes: list[dict],
         broll_map = fetch_broll_batch(
             scenes, work_dir,
             duration_per_scene=20.0,
-            max_broll=8,
+            max_broll=5,
             log_callback=log_callback
         )
     except Exception as e:

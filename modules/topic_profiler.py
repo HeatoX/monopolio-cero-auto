@@ -64,15 +64,38 @@ class TopicProfile:
         )
 
 
-def _extract_heuristic_profile(topic_title: str, scenes: List[Dict[str, Any]]) -> TopicProfile:
+def _extract_heuristic_profile(topic_title: str, scenes: List[Dict[str, Any]], style: str = "monopolio") -> TopicProfile:
     """Extractor NLP determinista y local (sin API) de respaldo absoluto."""
     title_clean = topic_title.split(":")[0].strip() if ":" in topic_title else topic_title.strip()
     # Limpiar prefijos comunes como 'El Monopolio de', 'La Caída de', 'El Secreto de'
-    for prefix in ("el monopolio de", "la caída de", "la caida de", "el imperio de", "el cártel de", "el cartel de", "la guerra de", "los dueños de"):
+    for prefix in ("el monopolio de", "la caída de", "la caida de", "el imperio oculto de", "el imperio de", "el cártel de", "el cartel de", "la guerra de", "los dueños de", "el secreto de", "la trampa de"):
         if title_clean.lower().startswith(prefix):
             title_clean = title_clean[len(prefix):].strip()
 
-    entity_cand = title_clean.strip()
+    _svd_brief = {}
+    try:
+        from modules.smart_visual_director import KNOWN_TOPIC_INTELLIGENCE
+        t_low = topic_title.lower()
+        for k, data in KNOWN_TOPIC_INTELLIGENCE.items():
+            if k in t_low or any(kw.lower() in t_low for kw in data.get("keywords", [])):
+                _svd_brief = data
+                break
+    except Exception:
+        _svd_brief = {}
+
+    try:
+        from modules.shorts_pro_engine import _extract_company_from_title
+        extracted_co = _extract_company_from_title(topic_title)
+    except Exception:
+        extracted_co = ""
+
+    _svd_ents = _svd_brief.get("entities") or []
+    if _svd_ents and _svd_ents[0] and str(_svd_ents[0]).lower() not in ("monopolio", "corporate monopoly"):
+        entity_cand = str(_svd_ents[0]).strip()
+    elif extracted_co and extracted_co != "Monopolio":
+        entity_cand = extracted_co
+    else:
+        entity_cand = title_clean.strip()
 
     full_text = " ".join([
         topic_title,
@@ -106,13 +129,13 @@ def _extract_heuristic_profile(topic_title: str, scenes: List[Dict[str, Any]]) -
         if p not in people_found and len(p.split()) >= 2:
             people_found.append(p)
 
-    # 3. Consultas wiki y stock
-    wiki_queries = [
+    # 3. Consultas wiki y stock priorizando páginas y consultas verificadas de Smart Visual Director
+    wiki_queries = list(_svd_brief.get("wikimedia_queries") or []) + [
         f"{entity_cand} headquarters",
-        f"{entity_cand} vintage archive photo",
-        f"{entity_cand} historical corporate",
-        f"{entity_cand} facility operations",
-        f"{entity_cand} documents"
+        f"{entity_cand} logo",
+        f"{entity_cand} archive photo",
+        f"{entity_cand} building",
+        f"{entity_cand} operations",
     ]
     for p in people_found[:3]:
         wiki_queries.append(f"{p} portrait")
@@ -122,29 +145,66 @@ def _extract_heuristic_profile(topic_title: str, scenes: List[Dict[str, Any]]) -
         bqs = sc.get("broll_queries", [])
         if isinstance(bqs, list):
             for q in bqs:
-                if q and q not in stock_queries and len(stock_queries) < 15:
+                if q and q not in stock_queries and len(stock_queries) < 30:
                     stock_queries.append(q)
 
-    if not stock_queries:
-        stock_queries = [
-            f"{entity_cand} corporate operations",
-            "corporate boardroom table luxury",
-            "financial documents confidential",
-            "modern corporate skyscraper night aerial",
-            "press conference camera flash vintage"
+    # Catálogo universal de B-roll físico documental tangible (Ciencia/Espacio vs Corporativo)
+    if str(style).lower() == "sapiens":
+        universal_physical_broll = [
+            f"{entity_cand} science engineering laboratory",
+            "deep space nebula stars galaxy telescope observatory night",
+            "futuristic robotics mechanical arm laboratory precision testing",
+            "microscopic cells atoms quantum physics glowing blue simulation",
+            "rocket launch flame propulsion aerospace pad slow motion",
+            "cleanroom microchip silicon wafer macro robotics fabrication",
+            "particle accelerator tunnel physics laboratory scientific instruments",
+            "deep ocean abyssal underwater volcano bioluminescence expedition",
+            "server rack supercomputer quantum cryostat cooling hardware",
+            "engineer scientist examining microscope optical laser beam dark lab"
         ]
+    else:
+        universal_physical_broll = [
+            f"{entity_cand} corporate operations archive",
+            "heavy steel bank vault door opening dark lighting",
+            "briefcase full of cash money hundred dollar bills opening",
+            "vintage stock exchange trading floor panic crowd shouting",
+            "courtroom judge wooden gavel strike justice law",
+            "police emergency flashing red and blue lights night",
+            "vintage typewriter typing confidential legal document close up",
+            "rotary printing press printing newspaper rolls high speed",
+            "corporate boardroom executive mahogany table meeting silhouettes",
+            "financial balance sheet confidential audit numbers stamp red",
+            "wire transfer electronic banking green terminal screen 1980s",
+            "vintage telephone wiretap audio reel to reel tape spinning",
+            "handcuffs placed on wooden desk interrogation room mood",
+            "microfilm reader looking at classified newspaper archive dark",
+            "armored cash transport truck driving city night",
+            "private executive jet taxiing airport runway night rain",
+            "fountain pen signing confidential legal contract settlement",
+            "modern corporate skyscraper glass elevator ascending night",
+            "press conference camera flashes paparazzi vintage microphones",
+            "wall street ticker tape machine numbers running falling",
+            "industrial manufacturing assembly line machinery sparks",
+            "warehouse rows cardboard boxes logistics distribution center",
+            "scales of justice brass balance dark cinematic lighting",
+            "security surveillance cctv camera rotating corner dark",
+            "vintage radio microphone on desk broadcast studio"
+        ]
+    for pb in universal_physical_broll:
+        if pb not in stock_queries and len(stock_queries) < 40:
+            stock_queries.append(pb)
 
     documentary_queries = [
-        f"{entity_cand} 1990s store customers footage",
-        f"{entity_cand} archival footage",
-        f"{entity_cand} vintage store footage",
-        f"{entity_cand} news broadcast archive",
-        f"{entity_cand} commercial vintage",
-        f"{entity_cand} liquidation bankruptcy closing news"
+        f"{entity_cand} historical archive footage vintage",
+        f"{entity_cand} news broadcast investigative report",
+        f"{entity_cand} press conference announcement vintage",
+        f"{entity_cand} corporate documentary 1980s 1990s",
+        f"{entity_cand} scandal trial courtroom news",
+        f"{entity_cand} commercial broadcast vintage archive"
     ]
     for sc in scenes:
         doc_q = sc.get("documentary_archive_query")
-        if doc_q and str(doc_q).strip() and str(doc_q) not in documentary_queries and len(documentary_queries) < 15:
+        if doc_q and str(doc_q).strip() and str(doc_q) not in documentary_queries and len(documentary_queries) < 25:
             documentary_queries.append(str(doc_q).strip())
 
     network_nodes = [
@@ -177,7 +237,7 @@ def _extract_heuristic_profile(topic_title: str, scenes: List[Dict[str, Any]]) -
     )
 
 
-def _generate_ai_profile(topic_title: str, scenes: List[Dict[str, Any]]) -> Optional[TopicProfile]:
+def _generate_ai_profile(topic_title: str, scenes: List[Dict[str, Any]], style: str = "monopolio") -> Optional[TopicProfile]:
     """Genera la Biblia Visual completa con failover multi-modelo de Gemini."""
     try:
         from modules.script import generate_gemini_content, safe_json_loads
@@ -190,24 +250,39 @@ def _generate_ai_profile(topic_title: str, scenes: List[Dict[str, Any]]) -> Opti
                 sample_narrations.append(f"Escena {idx+1}: {txt[:200]}")
         context_str = "\n".join(sample_narrations)
 
-        system_prompt = (
-            "Eres el Director de Investigación Histórica y Archivo de HBO y Discovery Channel. "
-            "Tu tarea es analizar un documental sobre un monopolio o corporación y generar su "
-            "Perfil Temático Visual y de Archivo en formato JSON estricto.\n\n"
-            "REGLAS CRÍTICAS:\n"
-            "1. 'entity': Nombre limpio de la empresa o protagonista (ej: 'De Beers', 'BlackRock', 'Blockbuster', 'Boeing', 'ASML', 'Nintendo').\n"
-            "2. 'sector': Sector industrial específico (ej: 'Minería y Diamantes', 'Alquiler de Video y Retail', 'Litografía y Microchips', 'Fondos de Inversión').\n"
-            "3. 'key_figures': Nombres completos reales de 3 a 5 fundadores, CEOs o personajes clave históricos (ej: ['Wayne Huizenga', 'John Antioco', 'Reed Hastings']).\n"
-            "4. 'wiki_topics': 4 a 6 páginas de Wikipedia vinculadas para extraer fotos históricas.\n"
-            "5. 'wiki_queries': 8 a 12 términos de búsqueda específicos de Wikimedia Commons (fotos de fachadas, máquinas, fundadores, documentos).\n"
-            "6. 'documentary_queries': 8 a 12 consultas precisas en inglés para buscar metraje real en YouTube/archivos documentales (ej: 'Blockbuster 1990s store customers footage', 'Blockbuster VHS rental archive 1993', 'Blockbuster liquidation store closing news 2010', 'Blockbuster commercial 1990s'). Obligatorio metraje documental real histórico.\n"
-            "7. 'stock_queries': 10 a 15 términos físicos de B-roll de video (ej. si es retail/video: 'rewinding VHS tape', 'cash register retail vintage', 'crt television static', 'empty shopping aisle'; si es diamantes: 'rough diamond sorting'; si es aviones: 'airplane factory assembly'). NUNCA genéricos vacíos.\n"
-            "8. 'allowed_keywords': 10 palabras en minúsculas que validan que una foto descargada pertenece a este tema.\n"
-            "9. 'negative_keywords': 8 a 12 palabras en minúsculas de otros sectores que ESTÁN TOTALMENTE PROHIBIDAS (ej: si no es marítimo, prohibir 'ship', 'cargo', 'container', 'port'; si no es chips, prohibir 'wafer', 'cleanroom').\n"
-            "10. 'timeline_milestones': 4 a 6 objetos {year: '1985', title: 'CIUDAD O EVENTO', desc: 'Descripción del hito'} con fechas históricas reales.\n"
-            "11. 'network_nodes': 3 objetos {title: 'NOMBRE NODO', desc: 'Descripción', stat: 'Cifra destacada'} para el gráfico de árbol de poder.\n"
-            "12. 'quotes': 3 frases lapidarias y contundentes sobre este caso (en español neutro cinematográfico)."
-        )
+        if str(style).lower() == "sapiens":
+            system_prompt = (
+                "Eres el Director de Investigación Científica y Archivo de Veritasium, NASA y Discovery Science. "
+                "Analiza este documental de ciencia extrema, IA, espacio o fenómenos reales y genera su Perfil Temático en JSON estricto.\n\n"
+                "REGLAS CRÍTICAS:\n"
+                "1. 'entity': Nombre limpio del objeto, fenómeno o proyecto científico (ej: 'Voyager 1', 'Noyron AI', 'ITER Fusion', 'Antikythera').\n"
+                "2. 'sector': Rama científica (ej: 'Astrofísica', 'Robótica e IA', 'Física Cuántica', 'Bioingeniería').\n"
+                "3. 'key_figures': 2-4 científicos, ingenieros o instituciones clave.\n"
+                "4. 'wiki_topics': 4-6 páginas de Wikipedia científicas relacionadas.\n"
+                "5. 'wiki_queries': 8-12 términos Wikimedia (telescopios, prototipos, microscopía, mapas reales).\n"
+                "6. 'documentary_queries': 12-16 búsquedas en inglés para metraje real científico (NASA footage, MIT lab demo, BBC Science archive).\n"
+                "7. 'stock_queries': 25-35 términos físicos tangibles de ciencia/espacio/laboratorio/naturaleza extrema (CERO bancos, CERO Wall Street, CERO tribunales).\n"
+                "8. 'allowed_keywords', 'negative_keywords', 'timeline_milestones', 'network_nodes', 'quotes' adaptados al asombro científico."
+            )
+        else:
+            system_prompt = (
+                "Eres el Director de Investigación Histórica y Archivo de HBO y Discovery Channel. "
+                "Tu tarea es analizar un documental sobre un monopolio o corporación y generar su "
+                "Perfil Temático Visual y de Archivo en formato JSON estricto.\n\n"
+                "REGLAS CRÍTICAS:\n"
+                "1. 'entity': Nombre limpio de la empresa o protagonista (ej: 'De Beers', 'BlackRock', 'Blockbuster', 'Boeing', 'ASML', 'Nintendo').\n"
+                "2. 'sector': Sector industrial específico (ej: 'Minería y Diamantes', 'Alquiler de Video y Retail', 'Litografía y Microchips', 'Fondos de Inversión').\n"
+                "3. 'key_figures': Nombres completos reales de 3 a 5 fundadores, CEOs o personajes clave históricos (ej: ['Wayne Huizenga', 'John Antioco', 'Reed Hastings']).\n"
+                "4. 'wiki_topics': 4 a 6 páginas de Wikipedia vinculadas para extraer fotos históricas.\n"
+                "5. 'wiki_queries': 8 a 12 términos de búsqueda específicos de Wikimedia Commons (fotos de fachadas, máquinas, fundadores, documentos).\n"
+                "6. 'documentary_queries': 12 a 18 consultas precisas en inglés para buscar metraje real en YouTube/archivos documentales (ej: 'Blockbuster 1990s store customers footage', 'Blockbuster VHS rental archive 1993', 'Blockbuster liquidation store closing news 2010', 'Blockbuster commercial 1990s'). Obligatorio metraje documental real histórico.\n"
+                "7. 'stock_queries': 25 a 35 términos físicos y tangibles de B-roll de video en inglés repartidos en al menos 6 categorías temáticas distintas (banca/bóvedas/dinero, tribunales/justicia, policía/investigación, bolsa/mercados, prensa/noticias, y sedes/operaciones). MÁXIMO 2 consultas del mismo motivo para garantizar variedad visual absoluta.\n"
+                "8. 'allowed_keywords': 10 palabras en minúsculas que validan que una foto descargada pertenece a este tema.\n"
+                "9. 'negative_keywords': 8 a 12 palabras en minúsculas de otros sectores que ESTÁN TOTALMENTE PROHIBIDAS (ej: si no es marítimo, prohibir 'ship', 'cargo', 'container', 'port'; si no es chips, prohibir 'wafer', 'cleanroom').\n"
+                "10. 'timeline_milestones': 4 a 6 objetos {year: '1985', title: 'CIUDAD O EVENTO', desc: 'Descripción del hito'} con fechas históricas reales.\n"
+                "11. 'network_nodes': 3 objetos {title: 'NOMBRE NODO', desc: 'Descripción', stat: 'Cifra destacada'} para el gráfico de árbol de poder.\n"
+                "12. 'quotes': 3 frases lapidarias y contundentes sobre este caso (en español neutro cinematográfico)."
+            )
 
         user_content = f"TÍTULO DOCUMENTAL: {topic_title}\n\nFRAGMENTO DEL GUION:\n{context_str}"
 
@@ -231,7 +306,8 @@ def _generate_ai_profile(topic_title: str, scenes: List[Dict[str, Any]]) -> Opti
 def get_or_create_topic_profile(topic_title: str,
                                 scenes: List[Dict[str, Any]] = None,
                                 work_dir: Optional[Path] = None,
-                                log_callback=None) -> TopicProfile:
+                                log_callback=None,
+                                style: str = "monopolio") -> TopicProfile:
     """Función maestra de descubrimiento dinámico.
 
     Garantiza que cualquier documental nuevo tenga su perfil visual completo
@@ -255,11 +331,11 @@ def get_or_create_topic_profile(topic_title: str,
         log_callback(f"🧠 [Topic Profiler]: Analizando dinámica visual y archivo histórico para '{topic_title}'...")
 
     # 2. Intentar perfilado avanzado por IA
-    profile = _generate_ai_profile(topic_title, scenes)
+    profile = _generate_ai_profile(topic_title, scenes, style=style)
 
     # 3. Si la IA no está disponible, aplicar extractor heurístico local
     if not profile or not profile.entity or profile.entity == "EMPRESA":
-        profile = _extract_heuristic_profile(topic_title, scenes)
+        profile = _extract_heuristic_profile(topic_title, scenes, style=style)
 
     # 4. Guardar en disco para todas las etapas de la producción
     if work_dir:

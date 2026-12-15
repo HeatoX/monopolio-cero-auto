@@ -1,0 +1,3949 @@
+{
+  "responseContext": {
+    "visitorData": "CgtXbzBjc09rQTJtQSjihsvWBjIKCgJWRRIEGgAgSg%3D%3D",
+    "serviceTrackingParams": [
+      {
+        "service": "GFEEDBACK",
+        "params": [
+          {
+            "key": "browse_id",
+            "value": "UC04eIMYjgqJvW0RASWJJ1sg"
+          },
+          {
+            "key": "browse_id_prefix",
+            "value": ""
+          },
+          {
+            "key": "route",
+            "value": "channel.videos \u0006\u0004"
+          },
+          {
+            "key": "is_owner",
+            "value": "false"
+          },
+          {
+            "key": "is_alc_surface",
+            "value": "false"
+          },
+          {
+            "key": "logged_in",
+            "value": "0"
+          },
+          {
+            "key": "visitor_data",
+            "value": "CgtXbzBjc09rQTJtQSjihsvWBjIKCgJWRRIEGgAgSg%3D%3D"
+          }
+        ]
+      },
+      {
+        "service": "GOOGLE_HELP",
+        "params": [
+          {
+            "key": "browse_id",
+            "value": "UC04eIMYjgqJvW0RASWJJ1sg"
+          },
+          {
+            "key": "browse_id_prefix",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "service": "CSI",
+        "params": [
+          {
+            "key": "c",
+            "value": "WEB"
+          },
+          {
+            "key": "cver",
+            "value": "2.20261016.01.00"
+          },
+          {
+            "key": "yt_li",
+            "value": "0"
+          },
+          {
+            "key": "GetChannelPage_rid",
+            "value": "0xfd5eee2933ebc869"
+          }
+        ]
+      },
+      {
+        "service": "GUIDED_HELP",
+        "params": [
+          {
+            "key": "logged_in",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "service": "ECATCHER",
+        "params": [
+          {
+            "key": "client.version",
+            "value": "2.20261016"
+          },
+          {
+            "key": "client.name",
+            "value": "WEB"
+          }
+        ]
+      }
+    ],
+    "maxAgeSeconds": 300,
+    "mainAppWebResponseContext": {
+      "loggedOut": true,
+      "trackingParam": "k5_fmPxhoXZRqahDeffL2E_PBd33zgL7KYbXsqKLo7B02xmXYVOArDws_wRMkusEmIBwOcCw59TLtslLKPQGSS"
+    },
+    "responseId": "IhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+    "webResponseContextExtensionData": {
+      "webResponseContextPreloadData": {
+        "preloadMessageNames": [
+          "pageHeaderRenderer",
+          "pageHeaderViewModel",
+          "imageBannerViewModel",
+          "dynamicTextViewModel",
+          "decoratedAvatarViewModel",
+          "avatarViewModel",
+          "contentMetadataViewModel",
+          "flexibleActionsViewModel",
+          "buttonViewModel",
+          "modalWithTitleAndButtonRenderer",
+          "buttonRenderer",
+          "descriptionPreviewViewModel",
+          "engagementPanelSectionListRenderer",
+          "engagementPanelTitleHeaderRenderer",
+          "sectionListRenderer",
+          "itemSectionRenderer",
+          "continuationItemRenderer",
+          "channelMetadataRenderer",
+          "twoColumnBrowseResultsRenderer",
+          "tabRenderer",
+          "richGridRenderer",
+          "richItemRenderer",
+          "lockupViewModel",
+          "thumbnailViewModel",
+          "thumbnailBottomOverlayViewModel",
+          "thumbnailBadgeViewModel",
+          "thumbnailHoverOverlayToggleActionsViewModel",
+          "toggleButtonViewModel",
+          "lockupMetadataViewModel",
+          "sheetViewModel",
+          "listViewModel",
+          "listItemViewModel",
+          "unifiedSharePanelRenderer",
+          "expandableTabRenderer",
+          "desktopTopbarRenderer",
+          "topbarLogoRenderer",
+          "fusionSearchboxRenderer",
+          "dialogViewModel",
+          "dialogHeaderViewModel",
+          "panelFooterViewModel",
+          "basicContentViewModel",
+          "topbarMenuButtonRenderer",
+          "multiPageMenuRenderer",
+          "hotkeyDialogRenderer",
+          "hotkeyDialogSectionRenderer",
+          "hotkeyDialogSectionOptionRenderer",
+          "voiceSearchDialogRenderer",
+          "microformatDataRenderer"
+        ]
+      },
+      "hasDecorated": true
+    }
+  },
+  "contents": {
+    "twoColumnBrowseResultsRenderer": {
+      "tabs": [
+        {
+          "tabRenderer": {
+            "endpoint": {
+              "clickTrackingParams": "CB4Q8JMBGAYiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+              "commandMetadata": {
+                "webCommandMetadata": {
+                  "url": "/@MONOPOLIOCERO/videos",
+                  "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                  "rootVe": 3611,
+                  "apiUrl": "/youtubei/v1/browse"
+                }
+              },
+              "browseEndpoint": {
+                "browseId": "UC04eIMYjgqJvW0RASWJJ1sg",
+                "params": "EgZ2aWRlb3PyBgQKAjoA",
+                "canonicalBaseUrl": "/@MONOPOLIOCERO"
+              }
+            },
+            "title": "Vídeos",
+            "selected": true,
+            "content": {
+              "richGridRenderer": {
+                "contents": [
+                  {
+                    "richItemRenderer": {
+                      "content": {
+                        "lockupViewModel": {
+                          "contentImage": {
+                            "thumbnailViewModel": {
+                              "image": {
+                                "sources": [
+                                  {
+                                    "url": "https://i.ytimg.com/vi/ysBtD0d03j0/hq720.jpg?sqp=-oaymwEjCOgCEMoBSFryq4qpAxUIARUAAAAAGAElAADIQj0AgKJDeAE=&rs=AOn4CLD_lJ47tdCf7fIs5zFIf5wFS4bfmA",
+                                    "width": 360,
+                                    "height": 202
+                                  },
+                                  {
+                                    "url": "https://i.ytimg.com/vi/ysBtD0d03j0/hq720.jpg?sqp=-oaymwEXCNAFEJQDSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDq72Ng3v9zaGSvVsN5tx__NIO8qQ",
+                                    "width": 720,
+                                    "height": 404
+                                  }
+                                ]
+                              },
+                              "overlays": [
+                                {
+                                  "thumbnailBottomOverlayViewModel": {
+                                    "badges": [
+                                      {
+                                        "thumbnailBadgeViewModel": {
+                                          "text": "18:08",
+                                          "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+                                          "animationActivationTargetId": "ysBtD0d03j0",
+                                          "animationActivationEntityKey": "Eh8veW91dHViZS9hcHAvd2F0Y2gvcGxheWVyX3N0YXRlIMMCKAE%3D",
+                                          "lottieData": {
+                                            "url": "https://www.gstatic.com/youtube/img/lottie/audio_indicator/audio_indicator_v2.json",
+                                            "settings": {
+                                              "loop": true,
+                                              "autoplay": true
+                                            }
+                                          },
+                                          "animatedText": "Reproduciendo",
+                                          "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE",
+                                          "rendererContext": {
+                                            "accessibilityContext": {
+                                              "label": "18 minutos y 8 segundos"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "thumbnailHoverOverlayToggleActionsViewModel": {
+                                    "buttons": [
+                                      {
+                                        "toggleButtonViewModel": {
+                                          "defaultButtonViewModel": {
+                                            "buttonViewModel": {
+                                              "iconName": "WATCH_LATER",
+                                              "onTap": {
+                                                "innertubeCommand": {
+                                                  "clickTrackingParams": "CDoQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                  "commandMetadata": {
+                                                    "webCommandMetadata": {
+                                                      "sendPost": true,
+                                                      "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                                                    }
+                                                  },
+                                                  "playlistEditEndpoint": {
+                                                    "playlistId": "WL",
+                                                    "actions": [
+                                                      {
+                                                        "addedVideoId": "ysBtD0d03j0",
+                                                        "action": "ACTION_ADD_VIDEO"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              "accessibilityText": "Ver más tarde",
+                                              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+                                              "trackingParams": "CDoQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                                              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+                                              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                            }
+                                          },
+                                          "toggledButtonViewModel": {
+                                            "buttonViewModel": {
+                                              "iconName": "CHECK",
+                                              "onTap": {
+                                                "innertubeCommand": {
+                                                  "clickTrackingParams": "CDkQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                  "commandMetadata": {
+                                                    "webCommandMetadata": {
+                                                      "sendPost": true,
+                                                      "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                                                    }
+                                                  },
+                                                  "playlistEditEndpoint": {
+                                                    "playlistId": "WL",
+                                                    "actions": [
+                                                      {
+                                                        "action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID",
+                                                        "removedVideoId": "ysBtD0d03j0"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              "accessibilityText": "Añadido",
+                                              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+                                              "trackingParams": "CDkQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                                              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+                                              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                            }
+                                          },
+                                          "isToggled": false,
+                                          "trackingParams": "CDMQ1MQMIhMIv4jv7ue_lwMVgYnRBB0vrSRz"
+                                        }
+                                      },
+                                      {
+                                        "toggleButtonViewModel": {
+                                          "defaultButtonViewModel": {
+                                            "buttonViewModel": {
+                                              "iconName": "ADD_TO_QUEUE_TAIL",
+                                              "onTap": {
+                                                "innertubeCommand": {
+                                                  "clickTrackingParams": "CDgQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                  "commandMetadata": {
+                                                    "webCommandMetadata": {
+                                                      "sendPost": true
+                                                    }
+                                                  },
+                                                  "signalServiceEndpoint": {
+                                                    "signal": "CLIENT_SIGNAL",
+                                                    "actions": [
+                                                      {
+                                                        "clickTrackingParams": "CDgQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                        "addToPlaylistCommand": {
+                                                          "openMiniplayer": true,
+                                                          "videoId": "ysBtD0d03j0",
+                                                          "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                                          "onCreateListCommand": {
+                                                            "clickTrackingParams": "CDgQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                            "commandMetadata": {
+                                                              "webCommandMetadata": {
+                                                                "sendPost": true,
+                                                                "apiUrl": "/youtubei/v1/playlist/create"
+                                                              }
+                                                            },
+                                                            "createPlaylistServiceEndpoint": {
+                                                              "videoIds": [
+                                                                "ysBtD0d03j0"
+                                                              ],
+                                                              "params": "CAQ%3D"
+                                                            }
+                                                          },
+                                                          "videoIds": [
+                                                            "ysBtD0d03j0"
+                                                          ],
+                                                          "videoCommand": {
+                                                            "clickTrackingParams": "CDgQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                            "commandMetadata": {
+                                                              "webCommandMetadata": {
+                                                                "url": "/watch?v=ysBtD0d03j0",
+                                                                "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                                                "rootVe": 3832
+                                                              }
+                                                            },
+                                                            "watchEndpoint": {
+                                                              "videoId": "ysBtD0d03j0",
+                                                              "watchEndpointSupportedOnesieConfig": {
+                                                                "html5PlaybackOnesieConfig": {
+                                                                  "commonConfig": {
+                                                                    "url": "https://rr4---sn-5uaezn6l.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&msp=1&odepv=1&id=cac06d0f4774de3d&ip=38.51.120.59&initcwndbps=968750&mt=1792197185&oweuc="
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              "accessibilityText": "Añadir a la cola",
+                                              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+                                              "trackingParams": "CDgQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                                              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+                                              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                            }
+                                          },
+                                          "toggledButtonViewModel": {
+                                            "buttonViewModel": {
+                                              "iconName": "CHECK",
+                                              "accessibilityText": "Añadido",
+                                              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+                                              "trackingParams": "CDcQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                                              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+                                              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                            }
+                                          },
+                                          "isToggled": false,
+                                          "trackingParams": "CDMQ1MQMIhMIv4jv7ue_lwMVgYnRBB0vrSRz"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "metadata": {
+                            "lockupMetadataViewModel": {
+                              "title": {
+                                "content": "Nintendo: El Oscuro Secreto de 1889 🤯"
+                              },
+                              "metadata": {
+                                "contentMetadataViewModel": {
+                                  "metadataRows": [
+                                    {
+                                      "metadataParts": [
+                                        {
+                                          "text": {
+                                            "content": "19 visualizaciones"
+                                          }
+                                        },
+                                        {
+                                          "text": {
+                                            "content": "hace 1 día"
+                                          },
+                                          "accessibilityLabel": "hace 1 día"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "delimiter": " • "
+                                }
+                              },
+                              "menuButton": {
+                                "buttonViewModel": {
+                                  "iconName": "MORE_VERT",
+                                  "onTap": {
+                                    "innertubeCommand": {
+                                      "clickTrackingParams": "CDQQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                      "showSheetCommand": {
+                                        "panelLoadingStrategy": {
+                                          "inlineContent": {
+                                            "sheetViewModel": {
+                                              "content": {
+                                                "listViewModel": {
+                                                  "listItems": [
+                                                    {
+                                                      "listItemViewModel": {
+                                                        "title": {
+                                                          "content": "Añadir a la cola"
+                                                        },
+                                                        "leadingImage": {
+                                                          "sources": [
+                                                            {
+                                                              "clientResource": {
+                                                                "imageName": "ADD_TO_QUEUE_TAIL"
+                                                              }
+                                                            }
+                                                          ]
+                                                        },
+                                                        "rendererContext": {
+                                                          "loggingContext": {
+                                                            "loggingDirectives": {
+                                                              "trackingParams": "CDYQ_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                                              "visibility": {
+                                                                "types": "12"
+                                                              }
+                                                            }
+                                                          },
+                                                          "commandContext": {
+                                                            "onTap": {
+                                                              "innertubeCommand": {
+                                                                "clickTrackingParams": "CDYQ_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                "commandMetadata": {
+                                                                  "webCommandMetadata": {
+                                                                    "sendPost": true
+                                                                  }
+                                                                },
+                                                                "signalServiceEndpoint": {
+                                                                  "signal": "CLIENT_SIGNAL",
+                                                                  "actions": [
+                                                                    {
+                                                                      "clickTrackingParams": "CDYQ_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                      "addToPlaylistCommand": {
+                                                                        "openMiniplayer": true,
+                                                                        "videoId": "ysBtD0d03j0",
+                                                                        "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                                                        "onCreateListCommand": {
+                                                                          "clickTrackingParams": "CDYQ_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                          "commandMetadata": {
+                                                                            "webCommandMetadata": {
+                                                                              "sendPost": true,
+                                                                              "apiUrl": "/youtubei/v1/playlist/create"
+                                                                            }
+                                                                          },
+                                                                          "createPlaylistServiceEndpoint": {
+                                                                            "videoIds": [
+                                                                              "ysBtD0d03j0"
+                                                                            ],
+                                                                            "params": "CAQ%3D"
+                                                                          }
+                                                                        },
+                                                                        "videoIds": [
+                                                                          "ysBtD0d03j0"
+                                                                        ],
+                                                                        "videoCommand": {
+                                                                          "clickTrackingParams": "CDYQ_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                          "commandMetadata": {
+                                                                            "webCommandMetadata": {
+                                                                              "url": "/watch?v=ysBtD0d03j0",
+                                                                              "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                                                              "rootVe": 3832
+                                                                            }
+                                                                          },
+                                                                          "watchEndpoint": {
+                                                                            "videoId": "ysBtD0d03j0",
+                                                                            "watchEndpointSupportedOnesieConfig": {
+                                                                              "html5PlaybackOnesieConfig": {
+                                                                                "commonConfig": {
+                                                                                  "url": "https://rr4---sn-5uaezn6l.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&msp=1&odepv=1&id=cac06d0f4774de3d&ip=38.51.120.59&initcwndbps=968750&mt=1792197185&oweuc="
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    {
+                                                      "listItemViewModel": {
+                                                        "title": {
+                                                          "content": "Compartir"
+                                                        },
+                                                        "leadingImage": {
+                                                          "sources": [
+                                                            {
+                                                              "clientResource": {
+                                                                "imageName": "SHARE"
+                                                              }
+                                                            }
+                                                          ]
+                                                        },
+                                                        "rendererContext": {
+                                                          "commandContext": {
+                                                            "onTap": {
+                                                              "innertubeCommand": {
+                                                                "clickTrackingParams": "CDQQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                "commandMetadata": {
+                                                                  "webCommandMetadata": {
+                                                                    "sendPost": true,
+                                                                    "apiUrl": "/youtubei/v1/share/get_share_panel"
+                                                                  }
+                                                                },
+                                                                "shareEntityServiceEndpoint": {
+                                                                  "serializedShareEntity": "Cgt5c0J0RDBkMDNqMA%3D%3D",
+                                                                  "commands": [
+                                                                    {
+                                                                      "clickTrackingParams": "CDQQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                      "openPopupAction": {
+                                                                        "popup": {
+                                                                          "unifiedSharePanelRenderer": {
+                                                                            "trackingParams": "CDUQjmIiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                                                            "showLoadingSpinner": true
+                                                                          }
+                                                                        },
+                                                                        "popupType": "DIALOG",
+                                                                        "beReused": true
+                                                                      }
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "accessibilityText": "Más acciones",
+                                  "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+                                  "trackingParams": "CDQQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                  "type": "BUTTON_VIEW_MODEL_TYPE_TEXT",
+                                  "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+                                  "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                }
+                              }
+                            }
+                          },
+                          "contentId": "ysBtD0d03j0",
+                          "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                          "themedPalette": {
+                            "lightThemePalette": {
+                              "baseBackground": 4293982975,
+                              "raisedBackground": 4293982975,
+                              "additiveBackground": 558276041,
+                              "textPrimary": 4278659128,
+                              "textSecondary": 4281033342,
+                              "outline": 856701777,
+                              "keyLight": 4288925926,
+                              "collectionStack": 4286297297,
+                              "invertedBackground": 4279855248,
+                              "textPrimaryInverse": 4293982975,
+                              "textDisabled": 2131770193,
+                              "dropShadow": 424058313,
+                              "cardOutline": 172400073,
+                              "overlayBackground": 3423021112,
+                              "overlayTextPrimary": 4293982975,
+                              "solidWash": 4279253841,
+                              "solidRim": 4278659128,
+                              "overlaySolidWash": 4292866811,
+                              "overlaySolidRim": 4293982975,
+                              "tonalWash": 2582706943,
+                              "tonalRim": 201329167,
+                              "overlayTonalWash": 435223295,
+                              "overlayTonalRim": 435223295,
+                              "outlineRim": 1276132177,
+                              "overlayOutlineRim": 868673269,
+                              "solidWashInverse": 4291225333,
+                              "solidRimInverse": 2145383163,
+                              "tonalWashInverse": 653327103,
+                              "tonalRimInverse": 652210939,
+                              "outlineRimInverse": 653327103,
+                              "solidBackground": 4279253841,
+                              "solidBackgroundInverse": 4286297297,
+                              "tonalBackground": 863745233,
+                              "tonalBackgroundInverse": 432465653,
+                              "outlineInverse": 870314747,
+                              "directionalLightStopPrimary": 4292866811,
+                              "directionalLightStopSecondary": 4293982975,
+                              "primary": 4278192655,
+                              "filledStateLayer": 4278659128,
+                              "tonalTouchLight": 4293982975,
+                              "tonalHoverLight": 3437228795,
+                              "tonalStateLayer": 419432975,
+                              "overlayDisabledContainer": 868673269,
+                              "overlayTonalTouchLight": 1289745147,
+                              "overlayTonalHoverLight": 1289745147,
+                              "overlayTonalStateLayer": 435223295,
+                              "disabledContainer": 419432975,
+                              "filledTouchLight": 4281033342,
+                              "filledHoverLight": 4280110951,
+                              "onOverlayDisabledContainer": 2582706943,
+                              "overlayTonalContainer": 2581590779,
+                              "overlayOutline": 871430911,
+                              "onFilledContainer": 4293982975,
+                              "filledContainer": 4278326301,
+                              "tonalContainer": 638003256,
+                              "overlayPrimary": 4293982975,
+                              "onOverlayFilledContainer": 4278192655,
+                              "overlayFilledTouchLight": 4293982975,
+                              "overlayFilledHoverLight": 4292866811,
+                              "overlayFilledStateLayer": 4288925926,
+                              "overlayFilledContainer": 4291225333,
+                              "onDisabledContainer": 1711278607,
+                              "temporaryOutline": 856701777
+                            },
+                            "darkThemePalette": {
+                              "baseBackground": 4278326301,
+                              "raisedBackground": 4278659128,
+                              "additiveBackground": 726048201,
+                              "textPrimary": 4292866811,
+                              "textSecondary": 4288925926,
+                              "outline": 1069999861,
+                              "keyLight": 4280110951,
+                              "collectionStack": 4281033342,
+                              "invertedBackground": 4286431715,
+                              "textPrimaryInverse": 4278326301,
+                              "textDisabled": 2143741685,
+                              "dropShadow": 424058313,
+                              "cardOutline": 172400073,
+                              "overlayBackground": 3423021112,
+                              "overlayTextPrimary": 4293982975,
+                              "solidWash": 4292866811,
+                              "solidRim": 4293982975,
+                              "overlaySolidWash": 4292866811,
+                              "overlaySolidRim": 4293982975,
+                              "tonalWash": 214361845,
+                              "tonalRim": 217119487,
+                              "overlayTonalWash": 435223295,
+                              "overlayTonalRim": 435223295,
+                              "outlineRim": 868673269,
+                              "overlayOutlineRim": 868673269,
+                              "solidWashInverse": 4281033342,
+                              "solidRimInverse": 868673269,
+                              "tonalWashInverse": 871430911,
+                              "tonalRimInverse": 866373862,
+                              "outlineRimInverse": 1290861311,
+                              "solidBackground": 4286297297,
+                              "solidBackgroundInverse": 4279253841,
+                              "tonalBackground": 432465653,
+                              "tonalBackgroundInverse": 863745233,
+                              "outlineInverse": 856701777,
+                              "directionalLightStopPrimary": 4278659128,
+                              "directionalLightStopSecondary": 4278326301,
+                              "primary": 4293982975,
+                              "filledStateLayer": 4288925926,
+                              "tonalTouchLight": 1071641339,
+                              "tonalHoverLight": 652210939,
+                              "tonalStateLayer": 435223295,
+                              "overlayDisabledContainer": 868673269,
+                              "overlayTonalTouchLight": 1289745147,
+                              "overlayTonalHoverLight": 1289745147,
+                              "overlayTonalStateLayer": 435223295,
+                              "disabledContainer": 435223295,
+                              "filledTouchLight": 4293982975,
+                              "filledHoverLight": 4292866811,
+                              "onOverlayDisabledContainer": 2582706943,
+                              "overlayTonalContainer": 2581590779,
+                              "overlayOutline": 871430911,
+                              "onFilledContainer": 4278192655,
+                              "filledContainer": 4291225333,
+                              "tonalContainer": 432465653,
+                              "overlayPrimary": 4293982975,
+                              "onOverlayFilledContainer": 4278192655,
+                              "overlayFilledTouchLight": 4293982975,
+                              "overlayFilledHoverLight": 4292866811,
+                              "overlayFilledStateLayer": 4288925926,
+                              "overlayFilledContainer": 4291225333,
+                              "onDisabledContainer": 1727068927,
+                              "temporaryOutline": 868673269
+                            }
+                          },
+                          "rendererContext": {
+                            "loggingContext": {
+                              "loggingDirectives": {
+                                "trackingParams": "CDMQ1MQMIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                                "visibility": {
+                                  "types": "12"
+                                }
+                              }
+                            },
+                            "accessibilityContext": {
+                              "label": "Nintendo: El Oscuro Secreto de 1889 🤯 18 minutos"
+                            },
+                            "commandContext": {
+                              "onTap": {
+                                "innertubeCommand": {
+                                  "clickTrackingParams": "CDMQ1MQMIhMIv4jv7ue_lwMVgYnRBB0vrSRzWhhVQzA0ZUlNWWpncUp2VzBSQVNXSkoxc2eaAQMQ8jjKAQTy6d3a",
+                                  "commandMetadata": {
+                                    "webCommandMetadata": {
+                                      "url": "/watch?v=ysBtD0d03j0",
+                                      "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                      "rootVe": 3832
+                                    }
+                                  },
+                                  "watchEndpoint": {
+                                    "videoId": "ysBtD0d03j0",
+                                    "watchEndpointSupportedOnesieConfig": {
+                                      "html5PlaybackOnesieConfig": {
+                                        "commonConfig": {
+                                          "url": "https://rr4---sn-5uaezn6l.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&msp=1&odepv=1&id=cac06d0f4774de3d&ip=38.51.120.59&initcwndbps=968750&mt=1792197185&oweuc="
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "trackingParams": "CDIQmY0FGAAiEwi_iO_u57-XAxWBidEEHS-tJHM="
+                    }
+                  },
+                  {
+                    "richItemRenderer": {
+                      "content": {
+                        "lockupViewModel": {
+                          "contentImage": {
+                            "thumbnailViewModel": {
+                              "image": {
+                                "sources": [
+                                  {
+                                    "url": "https://i.ytimg.com/vi/92oQTxxuseo/hq720.jpg?sqp=-oaymwEjCOgCEMoBSFryq4qpAxUIARUAAAAAGAElAADIQj0AgKJDeAE=&rs=AOn4CLDwPmGkwF_obFWqQZNlHzrapFolow",
+                                    "width": 360,
+                                    "height": 202
+                                  },
+                                  {
+                                    "url": "https://i.ytimg.com/vi/92oQTxxuseo/hq720.jpg?sqp=-oaymwEXCNAFEJQDSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLChg9nT_eYXEyBkzMUuz1hHTdrL7g",
+                                    "width": 720,
+                                    "height": 404
+                                  }
+                                ]
+                              },
+                              "overlays": [
+                                {
+                                  "thumbnailBottomOverlayViewModel": {
+                                    "badges": [
+                                      {
+                                        "thumbnailBadgeViewModel": {
+                                          "text": "10:34",
+                                          "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+                                          "animationActivationTargetId": "92oQTxxuseo",
+                                          "animationActivationEntityKey": "Eh8veW91dHViZS9hcHAvd2F0Y2gvcGxheWVyX3N0YXRlIMMCKAE%3D",
+                                          "lottieData": {
+                                            "url": "https://www.gstatic.com/youtube/img/lottie/audio_indicator/audio_indicator_v2.json",
+                                            "settings": {
+                                              "loop": true,
+                                              "autoplay": true
+                                            }
+                                          },
+                                          "animatedText": "Reproduciendo",
+                                          "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE",
+                                          "rendererContext": {
+                                            "accessibilityContext": {
+                                              "label": "10 minutos y 34 segundos"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "thumbnailHoverOverlayToggleActionsViewModel": {
+                                    "buttons": [
+                                      {
+                                        "toggleButtonViewModel": {
+                                          "defaultButtonViewModel": {
+                                            "buttonViewModel": {
+                                              "iconName": "WATCH_LATER",
+                                              "onTap": {
+                                                "innertubeCommand": {
+                                                  "clickTrackingParams": "CDEQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                  "commandMetadata": {
+                                                    "webCommandMetadata": {
+                                                      "sendPost": true,
+                                                      "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                                                    }
+                                                  },
+                                                  "playlistEditEndpoint": {
+                                                    "playlistId": "WL",
+                                                    "actions": [
+                                                      {
+                                                        "addedVideoId": "92oQTxxuseo",
+                                                        "action": "ACTION_ADD_VIDEO"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              "accessibilityText": "Ver más tarde",
+                                              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+                                              "trackingParams": "CDEQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                                              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+                                              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                            }
+                                          },
+                                          "toggledButtonViewModel": {
+                                            "buttonViewModel": {
+                                              "iconName": "CHECK",
+                                              "onTap": {
+                                                "innertubeCommand": {
+                                                  "clickTrackingParams": "CDAQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                  "commandMetadata": {
+                                                    "webCommandMetadata": {
+                                                      "sendPost": true,
+                                                      "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                                                    }
+                                                  },
+                                                  "playlistEditEndpoint": {
+                                                    "playlistId": "WL",
+                                                    "actions": [
+                                                      {
+                                                        "action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID",
+                                                        "removedVideoId": "92oQTxxuseo"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              "accessibilityText": "Añadido",
+                                              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+                                              "trackingParams": "CDAQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                                              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+                                              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                            }
+                                          },
+                                          "isToggled": false,
+                                          "trackingParams": "CCoQ1MQMIhMIv4jv7ue_lwMVgYnRBB0vrSRz"
+                                        }
+                                      },
+                                      {
+                                        "toggleButtonViewModel": {
+                                          "defaultButtonViewModel": {
+                                            "buttonViewModel": {
+                                              "iconName": "ADD_TO_QUEUE_TAIL",
+                                              "onTap": {
+                                                "innertubeCommand": {
+                                                  "clickTrackingParams": "CC8Q8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                  "commandMetadata": {
+                                                    "webCommandMetadata": {
+                                                      "sendPost": true
+                                                    }
+                                                  },
+                                                  "signalServiceEndpoint": {
+                                                    "signal": "CLIENT_SIGNAL",
+                                                    "actions": [
+                                                      {
+                                                        "clickTrackingParams": "CC8Q8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                        "addToPlaylistCommand": {
+                                                          "openMiniplayer": true,
+                                                          "videoId": "92oQTxxuseo",
+                                                          "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                                          "onCreateListCommand": {
+                                                            "clickTrackingParams": "CC8Q8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                            "commandMetadata": {
+                                                              "webCommandMetadata": {
+                                                                "sendPost": true,
+                                                                "apiUrl": "/youtubei/v1/playlist/create"
+                                                              }
+                                                            },
+                                                            "createPlaylistServiceEndpoint": {
+                                                              "videoIds": [
+                                                                "92oQTxxuseo"
+                                                              ],
+                                                              "params": "CAQ%3D"
+                                                            }
+                                                          },
+                                                          "videoIds": [
+                                                            "92oQTxxuseo"
+                                                          ],
+                                                          "videoCommand": {
+                                                            "clickTrackingParams": "CC8Q8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                            "commandMetadata": {
+                                                              "webCommandMetadata": {
+                                                                "url": "/watch?v=92oQTxxuseo",
+                                                                "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                                                "rootVe": 3832
+                                                              }
+                                                            },
+                                                            "watchEndpoint": {
+                                                              "videoId": "92oQTxxuseo",
+                                                              "watchEndpointSupportedOnesieConfig": {
+                                                                "html5PlaybackOnesieConfig": {
+                                                                  "commonConfig": {
+                                                                    "url": "https://rr3---sn-aj5ua5-5o.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&msp=1&odepv=1&id=f76a104f1c6eb1ea&ip=38.51.120.59&initcwndbps=1019750&mt=1792197185&oweuc="
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              "accessibilityText": "Añadir a la cola",
+                                              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+                                              "trackingParams": "CC8Q8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                                              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+                                              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                            }
+                                          },
+                                          "toggledButtonViewModel": {
+                                            "buttonViewModel": {
+                                              "iconName": "CHECK",
+                                              "accessibilityText": "Añadido",
+                                              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+                                              "trackingParams": "CC4Q8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                                              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+                                              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                            }
+                                          },
+                                          "isToggled": false,
+                                          "trackingParams": "CCoQ1MQMIhMIv4jv7ue_lwMVgYnRBB0vrSRz"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "metadata": {
+                            "lockupMetadataViewModel": {
+                              "title": {
+                                "content": "La Rivalidad que Cambió la Historia de los Superdeportivos - Ferrari vs Lamborghini"
+                              },
+                              "metadata": {
+                                "contentMetadataViewModel": {
+                                  "metadataRows": [
+                                    {
+                                      "metadataParts": [
+                                        {
+                                          "text": {
+                                            "content": "137 visualizaciones"
+                                          }
+                                        },
+                                        {
+                                          "text": {
+                                            "content": "hace 5 días"
+                                          },
+                                          "accessibilityLabel": "hace 5 días"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "delimiter": " • "
+                                }
+                              },
+                              "menuButton": {
+                                "buttonViewModel": {
+                                  "iconName": "MORE_VERT",
+                                  "onTap": {
+                                    "innertubeCommand": {
+                                      "clickTrackingParams": "CCsQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                      "showSheetCommand": {
+                                        "panelLoadingStrategy": {
+                                          "inlineContent": {
+                                            "sheetViewModel": {
+                                              "content": {
+                                                "listViewModel": {
+                                                  "listItems": [
+                                                    {
+                                                      "listItemViewModel": {
+                                                        "title": {
+                                                          "content": "Añadir a la cola"
+                                                        },
+                                                        "leadingImage": {
+                                                          "sources": [
+                                                            {
+                                                              "clientResource": {
+                                                                "imageName": "ADD_TO_QUEUE_TAIL"
+                                                              }
+                                                            }
+                                                          ]
+                                                        },
+                                                        "rendererContext": {
+                                                          "loggingContext": {
+                                                            "loggingDirectives": {
+                                                              "trackingParams": "CC0Q_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                                              "visibility": {
+                                                                "types": "12"
+                                                              }
+                                                            }
+                                                          },
+                                                          "commandContext": {
+                                                            "onTap": {
+                                                              "innertubeCommand": {
+                                                                "clickTrackingParams": "CC0Q_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                "commandMetadata": {
+                                                                  "webCommandMetadata": {
+                                                                    "sendPost": true
+                                                                  }
+                                                                },
+                                                                "signalServiceEndpoint": {
+                                                                  "signal": "CLIENT_SIGNAL",
+                                                                  "actions": [
+                                                                    {
+                                                                      "clickTrackingParams": "CC0Q_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                      "addToPlaylistCommand": {
+                                                                        "openMiniplayer": true,
+                                                                        "videoId": "92oQTxxuseo",
+                                                                        "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                                                        "onCreateListCommand": {
+                                                                          "clickTrackingParams": "CC0Q_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                          "commandMetadata": {
+                                                                            "webCommandMetadata": {
+                                                                              "sendPost": true,
+                                                                              "apiUrl": "/youtubei/v1/playlist/create"
+                                                                            }
+                                                                          },
+                                                                          "createPlaylistServiceEndpoint": {
+                                                                            "videoIds": [
+                                                                              "92oQTxxuseo"
+                                                                            ],
+                                                                            "params": "CAQ%3D"
+                                                                          }
+                                                                        },
+                                                                        "videoIds": [
+                                                                          "92oQTxxuseo"
+                                                                        ],
+                                                                        "videoCommand": {
+                                                                          "clickTrackingParams": "CC0Q_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                          "commandMetadata": {
+                                                                            "webCommandMetadata": {
+                                                                              "url": "/watch?v=92oQTxxuseo",
+                                                                              "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                                                              "rootVe": 3832
+                                                                            }
+                                                                          },
+                                                                          "watchEndpoint": {
+                                                                            "videoId": "92oQTxxuseo",
+                                                                            "watchEndpointSupportedOnesieConfig": {
+                                                                              "html5PlaybackOnesieConfig": {
+                                                                                "commonConfig": {
+                                                                                  "url": "https://rr3---sn-aj5ua5-5o.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&msp=1&odepv=1&id=f76a104f1c6eb1ea&ip=38.51.120.59&initcwndbps=1019750&mt=1792197185&oweuc="
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    {
+                                                      "listItemViewModel": {
+                                                        "title": {
+                                                          "content": "Compartir"
+                                                        },
+                                                        "leadingImage": {
+                                                          "sources": [
+                                                            {
+                                                              "clientResource": {
+                                                                "imageName": "SHARE"
+                                                              }
+                                                            }
+                                                          ]
+                                                        },
+                                                        "rendererContext": {
+                                                          "commandContext": {
+                                                            "onTap": {
+                                                              "innertubeCommand": {
+                                                                "clickTrackingParams": "CCsQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                "commandMetadata": {
+                                                                  "webCommandMetadata": {
+                                                                    "sendPost": true,
+                                                                    "apiUrl": "/youtubei/v1/share/get_share_panel"
+                                                                  }
+                                                                },
+                                                                "shareEntityServiceEndpoint": {
+                                                                  "serializedShareEntity": "Cgs5Mm9RVHh4dXNlbw%3D%3D",
+                                                                  "commands": [
+                                                                    {
+                                                                      "clickTrackingParams": "CCsQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                      "openPopupAction": {
+                                                                        "popup": {
+                                                                          "unifiedSharePanelRenderer": {
+                                                                            "trackingParams": "CCwQjmIiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                                                            "showLoadingSpinner": true
+                                                                          }
+                                                                        },
+                                                                        "popupType": "DIALOG",
+                                                                        "beReused": true
+                                                                      }
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "accessibilityText": "Más acciones",
+                                  "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+                                  "trackingParams": "CCsQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                  "type": "BUTTON_VIEW_MODEL_TYPE_TEXT",
+                                  "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+                                  "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                }
+                              }
+                            }
+                          },
+                          "contentId": "92oQTxxuseo",
+                          "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                          "themedPalette": {
+                            "lightThemePalette": {
+                              "baseBackground": 4294963696,
+                              "raisedBackground": 4294963696,
+                              "additiveBackground": 568409646,
+                              "textPrimary": 4282190083,
+                              "textSecondary": 4288028434,
+                              "outline": 861540103,
+                              "keyLight": 4294221205,
+                              "collectionStack": 4293619040,
+                              "invertedBackground": 4288028434,
+                              "textPrimaryInverse": 4294963696,
+                              "textDisabled": 2136608519,
+                              "dropShadow": 434191918,
+                              "cardOutline": 182533678,
+                              "overlayBackground": 3426552067,
+                              "overlayTextPrimary": 4294963696,
+                              "solidWash": 4284092167,
+                              "solidRim": 4282190083,
+                              "overlaySolidWash": 4294828253,
+                              "overlaySolidRim": 4294963696,
+                              "tonalWash": 2583687664,
+                              "tonalRim": 202309888,
+                              "overlayTonalWash": 436204016,
+                              "overlayTonalRim": 436204016,
+                              "outlineRim": 1280970503,
+                              "overlayOutlineRim": 872138433,
+                              "solidWashInverse": 4294690497,
+                              "solidRimInverse": 2147344605,
+                              "tonalWashInverse": 654307824,
+                              "tonalRimInverse": 654172381,
+                              "outlineRimInverse": 654307824,
+                              "solidBackground": 4284092167,
+                              "solidBackgroundInverse": 4293619040,
+                              "tonalBackground": 871066976,
+                              "tonalBackgroundInverse": 435930817,
+                              "outlineInverse": 872276189,
+                              "directionalLightStopPrimary": 4294828253,
+                              "directionalLightStopSecondary": 4294963696,
+                              "primary": 4279173376,
+                              "filledStateLayer": 4282190083,
+                              "tonalTouchLight": 4294963696,
+                              "tonalHoverLight": 3439190237,
+                              "tonalStateLayer": 420413696,
+                              "overlayDisabledContainer": 872138433,
+                              "overlayTonalTouchLight": 1291706589,
+                              "overlayTonalHoverLight": 1291706589,
+                              "overlayTonalStateLayer": 436204016,
+                              "disabledContainer": 420413696,
+                              "filledTouchLight": 4288028434,
+                              "filledHoverLight": 4286060301,
+                              "onOverlayDisabledContainer": 2583687664,
+                              "overlayTonalContainer": 2583552221,
+                              "overlayOutline": 872411632,
+                              "onFilledContainer": 4294963696,
+                              "filledContainer": 4280156929,
+                              "tonalContainer": 641534211,
+                              "overlayPrimary": 4294963696,
+                              "onOverlayFilledContainer": 4279173376,
+                              "overlayFilledTouchLight": 4294963696,
+                              "overlayFilledHoverLight": 4294828253,
+                              "overlayFilledStateLayer": 4294221205,
+                              "overlayFilledContainer": 4294690497,
+                              "onDisabledContainer": 1712259328,
+                              "temporaryOutline": 861540103
+                            },
+                            "darkThemePalette": {
+                              "baseBackground": 4280156929,
+                              "raisedBackground": 4282190083,
+                              "additiveBackground": 736181806,
+                              "textPrimary": 4294828253,
+                              "textSecondary": 4294221205,
+                              "outline": 1073465025,
+                              "keyLight": 4286060301,
+                              "collectionStack": 4288028434,
+                              "invertedBackground": 4293754482,
+                              "textPrimaryInverse": 4280156929,
+                              "textDisabled": 2147206849,
+                              "dropShadow": 434191918,
+                              "cardOutline": 182533678,
+                              "overlayBackground": 3426552067,
+                              "overlayTextPrimary": 4294963696,
+                              "solidWash": 4294828253,
+                              "solidRim": 4294963696,
+                              "overlaySolidWash": 4294828253,
+                              "overlaySolidRim": 4294963696,
+                              "tonalWash": 217827009,
+                              "tonalRim": 218100208,
+                              "overlayTonalWash": 436204016,
+                              "overlayTonalRim": 436204016,
+                              "outlineRim": 872138433,
+                              "overlayOutlineRim": 872138433,
+                              "solidWashInverse": 4288028434,
+                              "solidRimInverse": 872138433,
+                              "tonalWashInverse": 872411632,
+                              "tonalRimInverse": 871669141,
+                              "outlineRimInverse": 1291842032,
+                              "solidBackground": 4293619040,
+                              "solidBackgroundInverse": 4284092167,
+                              "tonalBackground": 435930817,
+                              "tonalBackgroundInverse": 871066976,
+                              "outlineInverse": 861540103,
+                              "directionalLightStopPrimary": 4282190083,
+                              "directionalLightStopSecondary": 4280156929,
+                              "primary": 4294963696,
+                              "filledStateLayer": 4294221205,
+                              "tonalTouchLight": 1073602781,
+                              "tonalHoverLight": 654172381,
+                              "tonalStateLayer": 436204016,
+                              "overlayDisabledContainer": 872138433,
+                              "overlayTonalTouchLight": 1291706589,
+                              "overlayTonalHoverLight": 1291706589,
+                              "overlayTonalStateLayer": 436204016,
+                              "disabledContainer": 436204016,
+                              "filledTouchLight": 4294963696,
+                              "filledHoverLight": 4294828253,
+                              "onOverlayDisabledContainer": 2583687664,
+                              "overlayTonalContainer": 2583552221,
+                              "overlayOutline": 872411632,
+                              "onFilledContainer": 4279173376,
+                              "filledContainer": 4294690497,
+                              "tonalContainer": 435930817,
+                              "overlayPrimary": 4294963696,
+                              "onOverlayFilledContainer": 4279173376,
+                              "overlayFilledTouchLight": 4294963696,
+                              "overlayFilledHoverLight": 4294828253,
+                              "overlayFilledStateLayer": 4294221205,
+                              "overlayFilledContainer": 4294690497,
+                              "onDisabledContainer": 1728049648,
+                              "temporaryOutline": 872138433
+                            }
+                          },
+                          "rendererContext": {
+                            "loggingContext": {
+                              "loggingDirectives": {
+                                "trackingParams": "CCoQ1MQMIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                                "visibility": {
+                                  "types": "12"
+                                }
+                              }
+                            },
+                            "accessibilityContext": {
+                              "label": "La Rivalidad que Cambió la Historia de los Superdeportivos - Ferrari vs Lamborghini 10 minutos y 34 segundos"
+                            },
+                            "commandContext": {
+                              "onTap": {
+                                "innertubeCommand": {
+                                  "clickTrackingParams": "CCoQ1MQMIhMIv4jv7ue_lwMVgYnRBB0vrSRzWhhVQzA0ZUlNWWpncUp2VzBSQVNXSkoxc2eaAQMQ8jjKAQTy6d3a",
+                                  "commandMetadata": {
+                                    "webCommandMetadata": {
+                                      "url": "/watch?v=92oQTxxuseo&pp=0gcJCTsMAYcqIYzv",
+                                      "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                      "rootVe": 3832
+                                    }
+                                  },
+                                  "watchEndpoint": {
+                                    "videoId": "92oQTxxuseo",
+                                    "playerParams": "0gcJCTsMAYcqIYzv",
+                                    "watchEndpointSupportedOnesieConfig": {
+                                      "html5PlaybackOnesieConfig": {
+                                        "commonConfig": {
+                                          "url": "https://rr3---sn-aj5ua5-5o.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&msp=1&odepv=1&id=f76a104f1c6eb1ea&ip=38.51.120.59&initcwndbps=1019750&mt=1792197185&oweuc="
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "trackingParams": "CCkQmY0FGAEiEwi_iO_u57-XAxWBidEEHS-tJHM="
+                    }
+                  },
+                  {
+                    "richItemRenderer": {
+                      "content": {
+                        "lockupViewModel": {
+                          "contentImage": {
+                            "thumbnailViewModel": {
+                              "image": {
+                                "sources": [
+                                  {
+                                    "url": "https://i.ytimg.com/vi/v_G63C43qwg/hq720.jpg?sqp=-oaymwEjCOgCEMoBSFryq4qpAxUIARUAAAAAGAElAADIQj0AgKJDeAE=&rs=AOn4CLARVQjowzw70AVtQuQaFKuDD-61Xg",
+                                    "width": 360,
+                                    "height": 202
+                                  },
+                                  {
+                                    "url": "https://i.ytimg.com/vi/v_G63C43qwg/hq720.jpg?sqp=-oaymwEXCNAFEJQDSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBp7ohEJAxNYMMeMJ2vhXjRyN50UQ",
+                                    "width": 720,
+                                    "height": 404
+                                  }
+                                ]
+                              },
+                              "overlays": [
+                                {
+                                  "thumbnailBottomOverlayViewModel": {
+                                    "badges": [
+                                      {
+                                        "thumbnailBadgeViewModel": {
+                                          "text": "13:23",
+                                          "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+                                          "animationActivationTargetId": "v_G63C43qwg",
+                                          "animationActivationEntityKey": "Eh8veW91dHViZS9hcHAvd2F0Y2gvcGxheWVyX3N0YXRlIMMCKAE%3D",
+                                          "lottieData": {
+                                            "url": "https://www.gstatic.com/youtube/img/lottie/audio_indicator/audio_indicator_v2.json",
+                                            "settings": {
+                                              "loop": true,
+                                              "autoplay": true
+                                            }
+                                          },
+                                          "animatedText": "Reproduciendo",
+                                          "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE",
+                                          "rendererContext": {
+                                            "accessibilityContext": {
+                                              "label": "13 minutos y 23 segundos"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "thumbnailHoverOverlayToggleActionsViewModel": {
+                                    "buttons": [
+                                      {
+                                        "toggleButtonViewModel": {
+                                          "defaultButtonViewModel": {
+                                            "buttonViewModel": {
+                                              "iconName": "WATCH_LATER",
+                                              "onTap": {
+                                                "innertubeCommand": {
+                                                  "clickTrackingParams": "CCgQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                  "commandMetadata": {
+                                                    "webCommandMetadata": {
+                                                      "sendPost": true,
+                                                      "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                                                    }
+                                                  },
+                                                  "playlistEditEndpoint": {
+                                                    "playlistId": "WL",
+                                                    "actions": [
+                                                      {
+                                                        "addedVideoId": "v_G63C43qwg",
+                                                        "action": "ACTION_ADD_VIDEO"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              "accessibilityText": "Ver más tarde",
+                                              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+                                              "trackingParams": "CCgQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                                              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+                                              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                            }
+                                          },
+                                          "toggledButtonViewModel": {
+                                            "buttonViewModel": {
+                                              "iconName": "CHECK",
+                                              "onTap": {
+                                                "innertubeCommand": {
+                                                  "clickTrackingParams": "CCcQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                  "commandMetadata": {
+                                                    "webCommandMetadata": {
+                                                      "sendPost": true,
+                                                      "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                                                    }
+                                                  },
+                                                  "playlistEditEndpoint": {
+                                                    "playlistId": "WL",
+                                                    "actions": [
+                                                      {
+                                                        "action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID",
+                                                        "removedVideoId": "v_G63C43qwg"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              "accessibilityText": "Añadido",
+                                              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+                                              "trackingParams": "CCcQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                                              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+                                              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                            }
+                                          },
+                                          "isToggled": false,
+                                          "trackingParams": "CCEQ1MQMIhMIv4jv7ue_lwMVgYnRBB0vrSRz"
+                                        }
+                                      },
+                                      {
+                                        "toggleButtonViewModel": {
+                                          "defaultButtonViewModel": {
+                                            "buttonViewModel": {
+                                              "iconName": "ADD_TO_QUEUE_TAIL",
+                                              "onTap": {
+                                                "innertubeCommand": {
+                                                  "clickTrackingParams": "CCYQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                  "commandMetadata": {
+                                                    "webCommandMetadata": {
+                                                      "sendPost": true
+                                                    }
+                                                  },
+                                                  "signalServiceEndpoint": {
+                                                    "signal": "CLIENT_SIGNAL",
+                                                    "actions": [
+                                                      {
+                                                        "clickTrackingParams": "CCYQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                        "addToPlaylistCommand": {
+                                                          "openMiniplayer": true,
+                                                          "videoId": "v_G63C43qwg",
+                                                          "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                                          "onCreateListCommand": {
+                                                            "clickTrackingParams": "CCYQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                            "commandMetadata": {
+                                                              "webCommandMetadata": {
+                                                                "sendPost": true,
+                                                                "apiUrl": "/youtubei/v1/playlist/create"
+                                                              }
+                                                            },
+                                                            "createPlaylistServiceEndpoint": {
+                                                              "videoIds": [
+                                                                "v_G63C43qwg"
+                                                              ],
+                                                              "params": "CAQ%3D"
+                                                            }
+                                                          },
+                                                          "videoIds": [
+                                                            "v_G63C43qwg"
+                                                          ],
+                                                          "videoCommand": {
+                                                            "clickTrackingParams": "CCYQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                            "commandMetadata": {
+                                                              "webCommandMetadata": {
+                                                                "url": "/watch?v=v_G63C43qwg",
+                                                                "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                                                "rootVe": 3832
+                                                              }
+                                                            },
+                                                            "watchEndpoint": {
+                                                              "videoId": "v_G63C43qwg",
+                                                              "watchEndpointSupportedOnesieConfig": {
+                                                                "html5PlaybackOnesieConfig": {
+                                                                  "commonConfig": {
+                                                                    "url": "https://rr2---sn-5ualdnzs.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&msp=1&odepv=1&id=bff1badc2e37ab08&ip=38.51.120.59&initcwndbps=1019750&mt=1792197185&oweuc="
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              "accessibilityText": "Añadir a la cola",
+                                              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+                                              "trackingParams": "CCYQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                                              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+                                              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                            }
+                                          },
+                                          "toggledButtonViewModel": {
+                                            "buttonViewModel": {
+                                              "iconName": "CHECK",
+                                              "accessibilityText": "Añadido",
+                                              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+                                              "trackingParams": "CCUQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                                              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+                                              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                            }
+                                          },
+                                          "isToggled": false,
+                                          "trackingParams": "CCEQ1MQMIhMIv4jv7ue_lwMVgYnRBB0vrSRz"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "metadata": {
+                            "lockupMetadataViewModel": {
+                              "title": {
+                                "content": "El Crimen del Fentanilo: La Verdad sobre Insys"
+                              },
+                              "metadata": {
+                                "contentMetadataViewModel": {
+                                  "metadataRows": [
+                                    {
+                                      "metadataParts": [
+                                        {
+                                          "text": {
+                                            "content": "243 visualizaciones"
+                                          }
+                                        },
+                                        {
+                                          "text": {
+                                            "content": "hace 8 días"
+                                          },
+                                          "accessibilityLabel": "hace 8 días"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "delimiter": " • "
+                                }
+                              },
+                              "menuButton": {
+                                "buttonViewModel": {
+                                  "iconName": "MORE_VERT",
+                                  "onTap": {
+                                    "innertubeCommand": {
+                                      "clickTrackingParams": "CCIQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                      "showSheetCommand": {
+                                        "panelLoadingStrategy": {
+                                          "inlineContent": {
+                                            "sheetViewModel": {
+                                              "content": {
+                                                "listViewModel": {
+                                                  "listItems": [
+                                                    {
+                                                      "listItemViewModel": {
+                                                        "title": {
+                                                          "content": "Añadir a la cola"
+                                                        },
+                                                        "leadingImage": {
+                                                          "sources": [
+                                                            {
+                                                              "clientResource": {
+                                                                "imageName": "ADD_TO_QUEUE_TAIL"
+                                                              }
+                                                            }
+                                                          ]
+                                                        },
+                                                        "rendererContext": {
+                                                          "loggingContext": {
+                                                            "loggingDirectives": {
+                                                              "trackingParams": "CCQQ_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                                              "visibility": {
+                                                                "types": "12"
+                                                              }
+                                                            }
+                                                          },
+                                                          "commandContext": {
+                                                            "onTap": {
+                                                              "innertubeCommand": {
+                                                                "clickTrackingParams": "CCQQ_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                "commandMetadata": {
+                                                                  "webCommandMetadata": {
+                                                                    "sendPost": true
+                                                                  }
+                                                                },
+                                                                "signalServiceEndpoint": {
+                                                                  "signal": "CLIENT_SIGNAL",
+                                                                  "actions": [
+                                                                    {
+                                                                      "clickTrackingParams": "CCQQ_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                      "addToPlaylistCommand": {
+                                                                        "openMiniplayer": true,
+                                                                        "videoId": "v_G63C43qwg",
+                                                                        "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                                                        "onCreateListCommand": {
+                                                                          "clickTrackingParams": "CCQQ_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                          "commandMetadata": {
+                                                                            "webCommandMetadata": {
+                                                                              "sendPost": true,
+                                                                              "apiUrl": "/youtubei/v1/playlist/create"
+                                                                            }
+                                                                          },
+                                                                          "createPlaylistServiceEndpoint": {
+                                                                            "videoIds": [
+                                                                              "v_G63C43qwg"
+                                                                            ],
+                                                                            "params": "CAQ%3D"
+                                                                          }
+                                                                        },
+                                                                        "videoIds": [
+                                                                          "v_G63C43qwg"
+                                                                        ],
+                                                                        "videoCommand": {
+                                                                          "clickTrackingParams": "CCQQ_pgEGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                          "commandMetadata": {
+                                                                            "webCommandMetadata": {
+                                                                              "url": "/watch?v=v_G63C43qwg",
+                                                                              "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                                                              "rootVe": 3832
+                                                                            }
+                                                                          },
+                                                                          "watchEndpoint": {
+                                                                            "videoId": "v_G63C43qwg",
+                                                                            "watchEndpointSupportedOnesieConfig": {
+                                                                              "html5PlaybackOnesieConfig": {
+                                                                                "commonConfig": {
+                                                                                  "url": "https://rr2---sn-5ualdnzs.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&msp=1&odepv=1&id=bff1badc2e37ab08&ip=38.51.120.59&initcwndbps=1019750&mt=1792197185&oweuc="
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    {
+                                                      "listItemViewModel": {
+                                                        "title": {
+                                                          "content": "Compartir"
+                                                        },
+                                                        "leadingImage": {
+                                                          "sources": [
+                                                            {
+                                                              "clientResource": {
+                                                                "imageName": "SHARE"
+                                                              }
+                                                            }
+                                                          ]
+                                                        },
+                                                        "rendererContext": {
+                                                          "commandContext": {
+                                                            "onTap": {
+                                                              "innertubeCommand": {
+                                                                "clickTrackingParams": "CCIQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                "commandMetadata": {
+                                                                  "webCommandMetadata": {
+                                                                    "sendPost": true,
+                                                                    "apiUrl": "/youtubei/v1/share/get_share_panel"
+                                                                  }
+                                                                },
+                                                                "shareEntityServiceEndpoint": {
+                                                                  "serializedShareEntity": "Cgt2X0c2M0M0M3F3Zw%3D%3D",
+                                                                  "commands": [
+                                                                    {
+                                                                      "clickTrackingParams": "CCIQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                                                      "openPopupAction": {
+                                                                        "popup": {
+                                                                          "unifiedSharePanelRenderer": {
+                                                                            "trackingParams": "CCMQjmIiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                                                            "showLoadingSpinner": true
+                                                                          }
+                                                                        },
+                                                                        "popupType": "DIALOG",
+                                                                        "beReused": true
+                                                                      }
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "accessibilityText": "Más acciones",
+                                  "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+                                  "trackingParams": "CCIQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                  "type": "BUTTON_VIEW_MODEL_TYPE_TEXT",
+                                  "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+                                  "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                                }
+                              }
+                            }
+                          },
+                          "contentId": "v_G63C43qwg",
+                          "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                          "themedPalette": {
+                            "lightThemePalette": {
+                              "baseBackground": 4293984253,
+                              "raisedBackground": 4293984253,
+                              "additiveBackground": 558221756,
+                              "textPrimary": 4278663476,
+                              "textSecondary": 4280714106,
+                              "outline": 856576844,
+                              "keyLight": 4288735714,
+                              "collectionStack": 4285978317,
+                              "invertedBackground": 4279664244,
+                              "textPrimaryInverse": 4293984253,
+                              "textDisabled": 2131645260,
+                              "dropShadow": 424004028,
+                              "cardOutline": 172345788,
+                              "overlayBackground": 3423025460,
+                              "overlayTextPrimary": 4293984253,
+                              "solidWash": 4279128908,
+                              "solidRim": 4278663476,
+                              "overlaySolidWash": 4292803833,
+                              "overlaySolidRim": 4293984253,
+                              "tonalWash": 2582708221,
+                              "tonalRim": 201330446,
+                              "overlayTonalWash": 435224573,
+                              "overlayTonalRim": 435224573,
+                              "outlineRim": 1276007244,
+                              "overlayOutlineRim": 868611826,
+                              "solidWashInverse": 4291163890,
+                              "solidRimInverse": 2145320185,
+                              "tonalWashInverse": 653328381,
+                              "tonalRimInverse": 652147961,
+                              "outlineRimInverse": 653328381,
+                              "solidBackground": 4279128908,
+                              "solidBackgroundInverse": 4285978317,
+                              "tonalBackground": 863426253,
+                              "tonalBackgroundInverse": 432404210,
+                              "outlineInverse": 870251769,
+                              "directionalLightStopPrimary": 4292803833,
+                              "directionalLightStopSecondary": 4293984253,
+                              "primary": 4278193934,
+                              "filledStateLayer": 4278663476,
+                              "tonalTouchLight": 4293984253,
+                              "tonalHoverLight": 3437165817,
+                              "tonalStateLayer": 419434254,
+                              "overlayDisabledContainer": 868611826,
+                              "overlayTonalTouchLight": 1289682169,
+                              "overlayTonalHoverLight": 1289682169,
+                              "overlayTonalStateLayer": 435224573,
+                              "disabledContainer": 419434254,
+                              "filledTouchLight": 4280714106,
+                              "filledHoverLight": 4279921507,
+                              "onOverlayDisabledContainer": 2582708221,
+                              "overlayTonalContainer": 2581527801,
+                              "overlayOutline": 871432189,
+                              "onFilledContainer": 4293984253,
+                              "filledContainer": 4278328602,
+                              "tonalContainer": 638007604,
+                              "overlayPrimary": 4293984253,
+                              "onOverlayFilledContainer": 4278193934,
+                              "overlayFilledTouchLight": 4293984253,
+                              "overlayFilledHoverLight": 4292803833,
+                              "overlayFilledStateLayer": 4288735714,
+                              "overlayFilledContainer": 4291163890,
+                              "onDisabledContainer": 1711279886,
+                              "temporaryOutline": 856576844
+                            },
+                            "darkThemePalette": {
+                              "baseBackground": 4278328602,
+                              "raisedBackground": 4278663476,
+                              "additiveBackground": 725993916,
+                              "textPrimary": 4292803833,
+                              "textSecondary": 4288735714,
+                              "outline": 1069938418,
+                              "keyLight": 4279921507,
+                              "collectionStack": 4280714106,
+                              "invertedBackground": 4286440410,
+                              "textPrimaryInverse": 4278328602,
+                              "textDisabled": 2143680242,
+                              "dropShadow": 424004028,
+                              "cardOutline": 172345788,
+                              "overlayBackground": 3423025460,
+                              "overlayTextPrimary": 4293984253,
+                              "solidWash": 4292803833,
+                              "solidRim": 4293984253,
+                              "overlaySolidWash": 4292803833,
+                              "overlaySolidRim": 4293984253,
+                              "tonalWash": 214300402,
+                              "tonalRim": 217120765,
+                              "overlayTonalWash": 435224573,
+                              "overlayTonalRim": 435224573,
+                              "outlineRim": 868611826,
+                              "overlayOutlineRim": 868611826,
+                              "solidWashInverse": 4280714106,
+                              "solidRimInverse": 868611826,
+                              "tonalWashInverse": 871432189,
+                              "tonalRimInverse": 866183650,
+                              "outlineRimInverse": 1290862589,
+                              "solidBackground": 4285978317,
+                              "solidBackgroundInverse": 4279128908,
+                              "tonalBackground": 432404210,
+                              "tonalBackgroundInverse": 863426253,
+                              "outlineInverse": 856576844,
+                              "directionalLightStopPrimary": 4278663476,
+                              "directionalLightStopSecondary": 4278328602,
+                              "primary": 4293984253,
+                              "filledStateLayer": 4288735714,
+                              "tonalTouchLight": 1071578361,
+                              "tonalHoverLight": 652147961,
+                              "tonalStateLayer": 435224573,
+                              "overlayDisabledContainer": 868611826,
+                              "overlayTonalTouchLight": 1289682169,
+                              "overlayTonalHoverLight": 1289682169,
+                              "overlayTonalStateLayer": 435224573,
+                              "disabledContainer": 435224573,
+                              "filledTouchLight": 4293984253,
+                              "filledHoverLight": 4292803833,
+                              "onOverlayDisabledContainer": 2582708221,
+                              "overlayTonalContainer": 2581527801,
+                              "overlayOutline": 871432189,
+                              "onFilledContainer": 4278193934,
+                              "filledContainer": 4291163890,
+                              "tonalContainer": 432404210,
+                              "overlayPrimary": 4293984253,
+                              "onOverlayFilledContainer": 4278193934,
+                              "overlayFilledTouchLight": 4293984253,
+                              "overlayFilledHoverLight": 4292803833,
+                              "overlayFilledStateLayer": 4288735714,
+                              "overlayFilledContainer": 4291163890,
+                              "onDisabledContainer": 1727070205,
+                              "temporaryOutline": 868611826
+                            }
+                          },
+                          "rendererContext": {
+                            "loggingContext": {
+                              "loggingDirectives": {
+                                "trackingParams": "CCEQ1MQMIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                                "visibility": {
+                                  "types": "12"
+                                }
+                              }
+                            },
+                            "accessibilityContext": {
+                              "label": "El Crimen del Fentanilo: La Verdad sobre Insys 13 minutos y 23 segundos"
+                            },
+                            "commandContext": {
+                              "onTap": {
+                                "innertubeCommand": {
+                                  "clickTrackingParams": "CCEQ1MQMIhMIv4jv7ue_lwMVgYnRBB0vrSRzWhhVQzA0ZUlNWWpncUp2VzBSQVNXSkoxc2eaAQMQ8jjKAQTy6d3a",
+                                  "commandMetadata": {
+                                    "webCommandMetadata": {
+                                      "url": "/watch?v=v_G63C43qwg",
+                                      "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                      "rootVe": 3832
+                                    }
+                                  },
+                                  "watchEndpoint": {
+                                    "videoId": "v_G63C43qwg",
+                                    "watchEndpointSupportedOnesieConfig": {
+                                      "html5PlaybackOnesieConfig": {
+                                        "commonConfig": {
+                                          "url": "https://rr2---sn-5ualdnzs.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&msp=1&odepv=1&id=bff1badc2e37ab08&ip=38.51.120.59&initcwndbps=1019750&mt=1792197185&oweuc="
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "trackingParams": "CCAQmY0FGAIiEwi_iO_u57-XAxWBidEEHS-tJHM="
+                    }
+                  }
+                ],
+                "trackingParams": "CB8Q8eIEIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                "targetId": "6ca8cddf-0000-2d2f-aba7-d4f547fd5250",
+                "style": "RICH_GRID_STYLE_SLIM"
+              }
+            },
+            "trackingParams": "CB4Q8JMBGAYiEwi_iO_u57-XAxWBidEEHS-tJHM="
+          }
+        },
+        {
+          "tabRenderer": {
+            "endpoint": {
+              "clickTrackingParams": "CB0Q8JMBGAciEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+              "commandMetadata": {
+                "webCommandMetadata": {
+                  "url": "/@MONOPOLIOCERO/shorts",
+                  "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                  "rootVe": 3611,
+                  "apiUrl": "/youtubei/v1/browse"
+                }
+              },
+              "browseEndpoint": {
+                "browseId": "UC04eIMYjgqJvW0RASWJJ1sg",
+                "params": "EgZzaG9ydHPyBgUKA5oBAA%3D%3D",
+                "canonicalBaseUrl": "/@MONOPOLIOCERO"
+              }
+            },
+            "title": "Shorts",
+            "trackingParams": "CB0Q8JMBGAciEwi_iO_u57-XAxWBidEEHS-tJHM="
+          }
+        },
+        {
+          "expandableTabRenderer": {
+            "endpoint": {
+              "clickTrackingParams": "CAAQhGciEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+              "commandMetadata": {
+                "webCommandMetadata": {
+                  "url": "/@MONOPOLIOCERO/search",
+                  "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                  "rootVe": 3611,
+                  "apiUrl": "/youtubei/v1/browse"
+                }
+              },
+              "browseEndpoint": {
+                "browseId": "UC04eIMYjgqJvW0RASWJJ1sg",
+                "params": "EgZzZWFyY2jyBgQKAloA",
+                "canonicalBaseUrl": "/@MONOPOLIOCERO"
+              }
+            },
+            "title": "Buscar",
+            "selected": false,
+            "trackingParams": "CAAQhGciEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a"
+          }
+        }
+      ]
+    }
+  },
+  "header": {
+    "pageHeaderRenderer": {
+      "pageTitle": "MONOPOLIO CERO ",
+      "content": {
+        "pageHeaderViewModel": {
+          "title": {
+            "dynamicTextViewModel": {
+              "text": {
+                "content": "MONOPOLIO CERO "
+              },
+              "maxLines": 2,
+              "rendererContext": {
+                "loggingContext": {
+                  "loggingDirectives": {
+                    "trackingParams": "CBwQj-QKIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                    "visibility": {
+                      "types": "12"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "image": {
+            "decoratedAvatarViewModel": {
+              "avatar": {
+                "avatarViewModel": {
+                  "image": {
+                    "sources": [
+                      {
+                        "url": "https://yt3.googleusercontent.com/4nHt5fhfCswFp5uZxh1UsZ5mSMPnCPVo904itpeU5CqunfSMBqG0Gpe4AswWeym-tC_a6H_93fo=s72-c-k-c0x00ffffff-no-rj",
+                        "width": 72,
+                        "height": 72
+                      },
+                      {
+                        "url": "https://yt3.googleusercontent.com/4nHt5fhfCswFp5uZxh1UsZ5mSMPnCPVo904itpeU5CqunfSMBqG0Gpe4AswWeym-tC_a6H_93fo=s120-c-k-c0x00ffffff-no-rj",
+                        "width": 120,
+                        "height": 120
+                      },
+                      {
+                        "url": "https://yt3.googleusercontent.com/4nHt5fhfCswFp5uZxh1UsZ5mSMPnCPVo904itpeU5CqunfSMBqG0Gpe4AswWeym-tC_a6H_93fo=s160-c-k-c0x00ffffff-no-rj",
+                        "width": 160,
+                        "height": 160
+                      }
+                    ],
+                    "processor": {
+                      "borderImageProcessor": {
+                        "circular": true
+                      }
+                    }
+                  },
+                  "avatarImageSize": "AVATAR_SIZE_XL",
+                  "loggingDirectives": {
+                    "trackingParams": "CBsQ6OENIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                    "visibility": {
+                      "types": "12"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "metadata": {
+            "contentMetadataViewModel": {
+              "metadataRows": [
+                {
+                  "metadataParts": [
+                    {
+                      "text": {
+                        "content": "@MONOPOLIOCERO",
+                        "styleRuns": [
+                          {
+                            "weightLabel": "FONT_WEIGHT_MEDIUM",
+                            "styleRunExtensions": {
+                              "styleRunColorMapExtension": {
+                                "colorMap": [
+                                  {
+                                    "key": "USER_INTERFACE_THEME_LIGHT",
+                                    "value": 4279440147
+                                  },
+                                  {
+                                    "key": "USER_INTERFACE_THEME_DARK",
+                                    "value": 4294967295
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "enableTruncation": true
+                    }
+                  ]
+                },
+                {
+                  "metadataParts": [
+                    {
+                      "text": {
+                        "content": "34 suscriptores"
+                      },
+                      "accessibilityLabel": "34 suscriptores"
+                    },
+                    {
+                      "text": {
+                        "content": "25 vídeos",
+                        "styleRuns": [
+                          {
+                            "startIndex": 0,
+                            "length": 9
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "delimiter": "•",
+              "rendererContext": {
+                "loggingContext": {
+                  "loggingDirectives": {
+                    "trackingParams": "CBoQ9eQKIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                    "visibility": {
+                      "types": "12"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "actions": {
+            "flexibleActionsViewModel": {
+              "actionsRows": [
+                {
+                  "actions": [
+                    {
+                      "buttonViewModel": {
+                        "title": "Suscribirse",
+                        "onTap": {
+                          "innertubeCommand": {
+                            "clickTrackingParams": "CBIQot8KIhMIv4jv7ue_lwMVgYnRBB0vrSRzygEE8und2g==",
+                            "commandMetadata": {
+                              "webCommandMetadata": {
+                                "ignoreNavigation": true
+                              }
+                            },
+                            "modalEndpoint": {
+                              "modal": {
+                                "modalWithTitleAndButtonRenderer": {
+                                  "title": {
+                                    "simpleText": "¿Quieres suscribirte a este canal?"
+                                  },
+                                  "content": {
+                                    "simpleText": "Inicia sesión para suscribirte a este canal."
+                                  },
+                                  "button": {
+                                    "buttonRenderer": {
+                                      "style": "STYLE_MONO_FILLED",
+                                      "size": "SIZE_DEFAULT",
+                                      "isDisabled": false,
+                                      "text": {
+                                        "simpleText": "Iniciar sesión"
+                                      },
+                                      "navigationEndpoint": {
+                                        "clickTrackingParams": "CBkQ_YYEIhMIv4jv7ue_lwMVgYnRBB0vrSRzMglzdWJzY3JpYmXKAQTy6d3a",
+                                        "commandMetadata": {
+                                          "webCommandMetadata": {
+                                            "url": "https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Ddesktop%26hl%3Des%26next%3D%252F%2540MONOPOLIOCERO%252Fvideos%2525F2%252506%252504%26continue_action%3DQUZZTVljR2VDQkRuTGFzLXlfblltcmJxcXh2LXxBSTVJdTV0WHhrS2NiN3VqeHVaa2JzN2dVY2tES0tfeDdxWXBpaWVaWHhSY1pRMUVpWFZ3NlExeGdjTHRJNVJGS3I4MHFteFZNMmY0THFMeERyb0cwRnk1djJmcWFnZHUtN09HWmNnc3hMcE1vMUEtcDRRUzRjTlJaR20wVUxOMkY5RWZuaV9Edk5IYkduSU9MckM0MEktYndyRXlwSUxtclRMYmtWT2tvZkIzajdvSjR0anpKaVJ6dWx3&hl=es&ec=66429",
+                                            "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                                            "rootVe": 83769
+                                          }
+                                        },
+                                        "signInEndpoint": {
+                                          "nextEndpoint": {
+                                            "clickTrackingParams": "CBkQ_YYEIhMIv4jv7ue_lwMVgYnRBB0vrSRzygEE8und2g==",
+                                            "commandMetadata": {
+                                              "webCommandMetadata": {
+                                                "url": "/@MONOPOLIOCERO/videos%F2%06%04",
+                                                "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                                                "rootVe": 3611,
+                                                "apiUrl": "/youtubei/v1/browse"
+                                              }
+                                            },
+                                            "browseEndpoint": {
+                                              "browseId": "UC04eIMYjgqJvW0RASWJJ1sg",
+                                              "params": "Egl2aWRlb3PyBgQ%3D",
+                                              "canonicalBaseUrl": "/@MONOPOLIOCERO"
+                                            }
+                                          },
+                                          "continueAction": "QUZZTVljR2VDQkRuTGFzLXlfblltcmJxcXh2LXxBSTVJdTV0WHhrS2NiN3VqeHVaa2JzN2dVY2tES0tfeDdxWXBpaWVaWHhSY1pRMUVpWFZ3NlExeGdjTHRJNVJGS3I4MHFteFZNMmY0THFMeERyb0cwRnk1djJmcWFnZHUtN09HWmNnc3hMcE1vMUEtcDRRUzRjTlJaR20wVUxOMkY5RWZuaV9Edk5IYkduSU9MckM0MEktYndyRXlwSUxtclRMYmtWT2tvZkIzajdvSjR0anpKaVJ6dWx3",
+                                          "idamTag": "66429"
+                                        }
+                                      },
+                                      "trackingParams": "CBkQ_YYEIhMIv4jv7ue_lwMVgYnRBB0vrSRz"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "accessibilityText": "Suscribirse",
+                        "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+                        "trackingParams": "CBIQot8KIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                        "isFullWidth": false,
+                        "type": "BUTTON_VIEW_MODEL_TYPE_FILLED",
+                        "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+                        "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "justifyContent": "FLEXIBLE_ACTIONS_JUSTIFY_CONTENT_START",
+              "minimumRowHeight": 44,
+              "rendererContext": {
+                "loggingContext": {
+                  "loggingDirectives": {
+                    "trackingParams": "CBIQot8KIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                    "visibility": {
+                      "types": "12"
+                    },
+                    "clientVeSpec": {
+                      "uiType": 184974,
+                      "veCounter": 223708797
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "description": {
+            "descriptionPreviewViewModel": {
+              "description": {
+                "content": "El verdadero poder nunca sale en las noticias. Opera en las sombras. "
+              },
+              "maxLines": 2,
+              "truncationText": {
+                "content": "...más",
+                "styleRuns": [
+                  {
+                    "startIndex": 0,
+                    "length": 6,
+                    "weight": 500
+                  }
+                ]
+              },
+              "alwaysShowTruncationText": true,
+              "rendererContext": {
+                "loggingContext": {
+                  "loggingDirectives": {
+                    "trackingParams": "CBQQr_4KIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                    "visibility": {
+                      "types": "12"
+                    }
+                  }
+                },
+                "accessibilityContext": {
+                  "label": "Descripción. El verdadero poder nunca sale en las noticias. Opera en las ...Toca para ver más."
+                },
+                "commandContext": {
+                  "onTap": {
+                    "innertubeCommand": {
+                      "clickTrackingParams": "CBQQr_4KIhMIv4jv7ue_lwMVgYnRBB0vrSRzygEE8und2g==",
+                      "showEngagementPanelEndpoint": {
+                        "engagementPanel": {
+                          "engagementPanelSectionListRenderer": {
+                            "header": {
+                              "engagementPanelTitleHeaderRenderer": {
+                                "title": {
+                                  "simpleText": "MONOPOLIO CERO "
+                                },
+                                "visibilityButton": {
+                                  "buttonRenderer": {
+                                    "style": "STYLE_DEFAULT",
+                                    "size": "SIZE_DEFAULT",
+                                    "isDisabled": false,
+                                    "icon": {
+                                      "iconType": "CLOSE"
+                                    },
+                                    "accessibility": {
+                                      "label": "Cerrar"
+                                    },
+                                    "trackingParams": "CBgQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                    "accessibilityData": {
+                                      "accessibilityData": {
+                                        "label": "Cerrar"
+                                      }
+                                    },
+                                    "command": {
+                                      "clickTrackingParams": "CBgQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                                      "changeEngagementPanelVisibilityAction": {
+                                        "targetId": "6ca8cddc-0000-2d2f-aba7-d4f547fd5250",
+                                        "visibility": "ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"
+                                      }
+                                    }
+                                  }
+                                },
+                                "trackingParams": "CBUQ040EIhMIv4jv7ue_lwMVgYnRBB0vrSRz"
+                              }
+                            },
+                            "content": {
+                              "sectionListRenderer": {
+                                "contents": [
+                                  {
+                                    "itemSectionRenderer": {
+                                      "contents": [
+                                        {
+                                          "continuationItemRenderer": {
+                                            "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+                                            "continuationEndpoint": {
+                                              "clickTrackingParams": "CBcQuy8YACITCL-I7-7nv5cDFYGJ0QQdL60kc8oBBPLp3do=",
+                                              "commandMetadata": {
+                                                "webCommandMetadata": {
+                                                  "sendPost": true,
+                                                  "apiUrl": "/youtubei/v1/browse"
+                                                }
+                                              },
+                                              "continuationCommand": {
+                                                "token": "4qmFsgJgEhhVQzA0ZUlNWWpncUp2VzBSQVNXSkoxc2caRDhnWXJHaW1hQVNZS0pEWmpZVGhqWkdSa0xUQXdNREF0TW1ReVppMWhZbUUzTFdRMFpqVTBOMlprTlRJMU1BJTNEJTNE",
+                                                "request": "CONTINUATION_REQUEST_TYPE_BROWSE"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "trackingParams": "CBcQuy8YACITCL-I7-7nv5cDFYGJ0QQdL60kcw==",
+                                      "sectionIdentifier": "6ca8cddd-0000-2d2f-aba7-d4f547fd5250",
+                                      "targetId": "6ca8cddd-0000-2d2f-aba7-d4f547fd5250"
+                                    }
+                                  }
+                                ],
+                                "trackingParams": "CBYQui8iEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                                "scrollPaneStyle": {
+                                  "scrollable": true
+                                }
+                              }
+                            },
+                            "targetId": "6ca8cddc-0000-2d2f-aba7-d4f547fd5250",
+                            "identifier": {
+                              "surface": "ENGAGEMENT_PANEL_SURFACE_BROWSE",
+                              "tag": "6ca8cddc-0000-2d2f-aba7-d4f547fd5250"
+                            }
+                          }
+                        },
+                        "identifier": {
+                          "surface": "ENGAGEMENT_PANEL_SURFACE_BROWSE",
+                          "tag": "6ca8cddc-0000-2d2f-aba7-d4f547fd5250"
+                        },
+                        "engagementPanelPresentationConfigs": {
+                          "engagementPanelPopupPresentationConfig": {
+                            "popupType": "PANEL_POPUP_TYPE_DIALOG"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "banner": {
+            "imageBannerViewModel": {
+              "image": {
+                "sources": [
+                  {
+                    "url": "https://yt3.googleusercontent.com/Tr9Oc8hopt3txtO4hIsVd7EksEIY8HLqf34JdobgASltUAiVf5I3xvTInPPg9z1ytEDDtL8_Bg=w1060-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                    "width": 1060,
+                    "height": 175
+                  },
+                  {
+                    "url": "https://yt3.googleusercontent.com/Tr9Oc8hopt3txtO4hIsVd7EksEIY8HLqf34JdobgASltUAiVf5I3xvTInPPg9z1ytEDDtL8_Bg=w1138-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                    "width": 1138,
+                    "height": 188
+                  },
+                  {
+                    "url": "https://yt3.googleusercontent.com/Tr9Oc8hopt3txtO4hIsVd7EksEIY8HLqf34JdobgASltUAiVf5I3xvTInPPg9z1ytEDDtL8_Bg=w1707-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                    "width": 1707,
+                    "height": 283
+                  },
+                  {
+                    "url": "https://yt3.googleusercontent.com/Tr9Oc8hopt3txtO4hIsVd7EksEIY8HLqf34JdobgASltUAiVf5I3xvTInPPg9z1ytEDDtL8_Bg=w2120-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                    "width": 2120,
+                    "height": 351
+                  },
+                  {
+                    "url": "https://yt3.googleusercontent.com/Tr9Oc8hopt3txtO4hIsVd7EksEIY8HLqf34JdobgASltUAiVf5I3xvTInPPg9z1ytEDDtL8_Bg=w2276-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                    "width": 2276,
+                    "height": 377
+                  },
+                  {
+                    "url": "https://yt3.googleusercontent.com/Tr9Oc8hopt3txtO4hIsVd7EksEIY8HLqf34JdobgASltUAiVf5I3xvTInPPg9z1ytEDDtL8_Bg=w2560-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                    "width": 2560,
+                    "height": 424
+                  }
+                ]
+              },
+              "style": "IMAGE_BANNER_STYLE_INSET",
+              "rendererContext": {
+                "loggingContext": {
+                  "loggingDirectives": {
+                    "trackingParams": "CBMQnfILIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                    "visibility": {
+                      "types": "12"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "rendererContext": {
+            "loggingContext": {
+              "loggingDirectives": {
+                "trackingParams": "CBIQot8KIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                "visibility": {
+                  "types": "12"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "channelMetadataRenderer": {
+      "title": "MONOPOLIO CERO ",
+      "description": "El verdadero poder nunca sale en las noticias. Opera en las sombras.\nBienvenido a MONOPOLIO CERO.\nDetrás de las marcas que usas a diario y los titulares de prensa, existe una red de imperios invisibles, guerras tecnológicas despiadadas y pactos a puerta cerrada que moldean el destino del mundo.\nNo hacemos resúmenes superficiales. Producimos mini-documentales cinemáticos de estilo crimen real corporativo para desmantelar la anatomía del dinero, la tecnología y el poder global.\n👁️ INVESTIGACIONES DEL CANAL:\n• Imperios Invisibles: Las empresas y familias desconocidas que controlan industrias enteras.\n• Guerra de Titanes: Batallas encarnizadas por el monopolio de la IA, los microchips y recursos estratégicos.\n• Fraudes y Escándalos: La anatomía de caídas multimillonarias y traiciones corporativas.\n• Geopolítica del Capital: Cómo el dinero mueve naciones.\n📅 2 Documental Semanal + Shorts Diarios.\n🔔 Suscríbete para descubrir los misterios del poder.\n",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC04eIMYjgqJvW0RASWJJ1sg",
+      "externalId": "UC04eIMYjgqJvW0RASWJJ1sg",
+      "keywords": "\"Monopolio Cero\" \"Documentales de Negocios\" \"True Crime Corporativo\" \"Escandalos Financieros\" \"Monopolios Ocultos\" \"Geopolitica Financiera\" \"Guerras Tecnologicas\" ASML TSMC BlackRock \"Historia de Empresas\" \"Cine Documental\" \"Finanzas Oscuras\"",
+      "ownerUrls": [
+        "http://www.youtube.com/@MONOPOLIOCERO"
+      ],
+      "avatar": {
+        "thumbnails": [
+          {
+            "url": "https://yt3.googleusercontent.com/4nHt5fhfCswFp5uZxh1UsZ5mSMPnCPVo904itpeU5CqunfSMBqG0Gpe4AswWeym-tC_a6H_93fo=s900-c-k-c0x00ffffff-no-rj",
+            "width": 900,
+            "height": 900
+          }
+        ]
+      },
+      "channelUrl": "https://www.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg",
+      "isFamilySafe": true,
+      "availableCountryCodes": [
+        "ZW",
+        "BG",
+        "CI",
+        "IT",
+        "KM",
+        "WS",
+        "ML",
+        "MP",
+        "NU",
+        "IO",
+        "NA",
+        "CH",
+        "NP",
+        "BD",
+        "AQ",
+        "LC",
+        "BE",
+        "MQ",
+        "CM",
+        "LR",
+        "GB",
+        "LB",
+        "IM",
+        "SK",
+        "KW",
+        "LI",
+        "GG",
+        "GQ",
+        "IQ",
+        "BO",
+        "KE",
+        "PW",
+        "NE",
+        "SJ",
+        "HT",
+        "TF",
+        "JM",
+        "SL",
+        "TH",
+        "RS",
+        "CZ",
+        "CU",
+        "IL",
+        "TV",
+        "SZ",
+        "MM",
+        "VE",
+        "DJ",
+        "PR",
+        "JP",
+        "SB",
+        "CO",
+        "SC",
+        "BA",
+        "LS",
+        "HM",
+        "NF",
+        "CC",
+        "BZ",
+        "CA",
+        "BF",
+        "IE",
+        "UA",
+        "CL",
+        "AI",
+        "DO",
+        "SO",
+        "MT",
+        "CV",
+        "FJ",
+        "NO",
+        "OM",
+        "PT",
+        "RU",
+        "NC",
+        "EE",
+        "VN",
+        "LA",
+        "MR",
+        "LT",
+        "BW",
+        "ER",
+        "MG",
+        "ST",
+        "MH",
+        "KZ",
+        "SY",
+        "CW",
+        "NL",
+        "KY",
+        "CD",
+        "MX",
+        "SE",
+        "KP",
+        "GP",
+        "HR",
+        "CY",
+        "MV",
+        "IN",
+        "JO",
+        "PS",
+        "TD",
+        "VC",
+        "FR",
+        "TK",
+        "IR",
+        "WF",
+        "BN",
+        "MN",
+        "UM",
+        "PL",
+        "AG",
+        "VA",
+        "GR",
+        "BH",
+        "HU",
+        "VG",
+        "TN",
+        "PE",
+        "BS",
+        "ME",
+        "TC",
+        "TT",
+        "ZM",
+        "KN",
+        "CX",
+        "LU",
+        "MW",
+        "PF",
+        "TR",
+        "NI",
+        "BL",
+        "AE",
+        "AD",
+        "EC",
+        "FK",
+        "AL",
+        "CF",
+        "SI",
+        "GT",
+        "SV",
+        "HK",
+        "YE",
+        "IS",
+        "SR",
+        "AO",
+        "QA",
+        "DE",
+        "GW",
+        "LY",
+        "BI",
+        "MF",
+        "AR",
+        "BJ",
+        "FO",
+        "HN",
+        "LV",
+        "BQ",
+        "ID",
+        "PK",
+        "PG",
+        "RW",
+        "MO",
+        "SD",
+        "TZ",
+        "BM",
+        "GA",
+        "GE",
+        "US",
+        "UG",
+        "SA",
+        "AX",
+        "SN",
+        "KI",
+        "RE",
+        "NG",
+        "KR",
+        "CR",
+        "BY",
+        "EG",
+        "MK",
+        "GF",
+        "DK",
+        "SM",
+        "PA",
+        "AS",
+        "CG",
+        "GD",
+        "UY",
+        "AU",
+        "GH",
+        "EH",
+        "LK",
+        "MA",
+        "GU",
+        "TM",
+        "BB",
+        "AZ",
+        "BV",
+        "ET",
+        "AW",
+        "YT",
+        "GS",
+        "SH",
+        "CN",
+        "MS",
+        "MY",
+        "ZA",
+        "GM",
+        "MD",
+        "MC",
+        "MU",
+        "TG",
+        "NR",
+        "VI",
+        "JE",
+        "DM",
+        "PY",
+        "PM",
+        "UZ",
+        "GN",
+        "PN",
+        "RO",
+        "SS",
+        "SX",
+        "TW",
+        "TJ",
+        "AM",
+        "GI",
+        "GY",
+        "AT",
+        "KG",
+        "SG",
+        "CK",
+        "PH",
+        "AF",
+        "TO",
+        "ES",
+        "TL",
+        "MZ",
+        "BR",
+        "DZ",
+        "FI",
+        "NZ",
+        "FM",
+        "VU",
+        "GL",
+        "BT",
+        "KH"
+      ],
+      "androidDeepLink": "android-app://com.google.android.youtube/http/www.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg",
+      "androidAppindexingLink": "android-app://com.google.android.youtube/http/www.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg",
+      "iosAppindexingLink": "ios-app://544007664/vnd.youtube/www.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg",
+      "vanityChannelUrl": "http://www.youtube.com/@MONOPOLIOCERO"
+    }
+  },
+  "trackingParams": "CAAQhGciEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+  "topbar": {
+    "desktopTopbarRenderer": {
+      "logo": {
+        "topbarLogoRenderer": {
+          "iconImage": {
+            "iconType": "YOUTUBE_LOGO"
+          },
+          "tooltipText": {
+            "runs": [
+              {
+                "text": "Página de inicio de YouTube"
+              }
+            ]
+          },
+          "endpoint": {
+            "clickTrackingParams": "CBEQsV4iEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+            "commandMetadata": {
+              "webCommandMetadata": {
+                "url": "/",
+                "webPageType": "WEB_PAGE_TYPE_BROWSE",
+                "rootVe": 3854,
+                "apiUrl": "/youtubei/v1/browse"
+              }
+            },
+            "browseEndpoint": {
+              "browseId": "FEwhat_to_watch"
+            }
+          },
+          "trackingParams": "CBEQsV4iEwi_iO_u57-XAxWBidEEHS-tJHM=",
+          "overrideEntityKey": "EgZ0b3BiYXIg9QEoAQ%3D%3D"
+        }
+      },
+      "searchbox": {
+        "fusionSearchboxRenderer": {
+          "icon": {
+            "iconType": "SEARCH"
+          },
+          "placeholderText": {
+            "runs": [
+              {
+                "text": "Buscar"
+              }
+            ]
+          },
+          "config": {
+            "webSearchboxConfig": {
+              "requestLanguage": "es",
+              "requestDomain": "es",
+              "hasOnscreenKeyboard": false,
+              "focusSearchbox": true
+            }
+          },
+          "trackingParams": "CA0Q7VAiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+          "searchEndpoint": {
+            "clickTrackingParams": "CA0Q7VAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+            "commandMetadata": {
+              "webCommandMetadata": {
+                "url": "/results?search_query=",
+                "webPageType": "WEB_PAGE_TYPE_SEARCH",
+                "rootVe": 4724
+              }
+            },
+            "searchEndpoint": {
+              "query": ""
+            }
+          },
+          "clearButton": {
+            "buttonRenderer": {
+              "style": "STYLE_DEFAULT",
+              "size": "SIZE_DEFAULT",
+              "isDisabled": false,
+              "icon": {
+                "iconType": "CLOSE"
+              },
+              "trackingParams": "CBAQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+              "accessibilityData": {
+                "accessibilityData": {
+                  "label": "Borrar la consulta de búsqueda"
+                }
+              }
+            }
+          },
+          "showImageSourceDialog": {
+            "clickTrackingParams": "CA0Q7VAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+            "showDialogCommand": {
+              "panelLoadingStrategy": {
+                "inlineContent": {
+                  "dialogViewModel": {
+                    "header": {
+                      "dialogHeaderViewModel": {
+                        "headline": {
+                          "content": "Fuente de la imagen"
+                        }
+                      }
+                    },
+                    "footer": {
+                      "panelFooterViewModel": {
+                        "primaryButton": {
+                          "buttonViewModel": {
+                            "title": "Visitar fuente",
+                            "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+                            "trackingParams": "CA8Q8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                            "isFullWidth": true,
+                            "type": "BUTTON_VIEW_MODEL_TYPE_FILLED"
+                          }
+                        },
+                        "secondaryButton": {
+                          "buttonViewModel": {
+                            "title": "Cancelar",
+                            "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+                            "trackingParams": "CA4Q8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+                            "isFullWidth": true,
+                            "type": "BUTTON_VIEW_MODEL_TYPE_TONAL"
+                          }
+                        },
+                        "shouldHideDivider": true
+                      }
+                    },
+                    "content": {
+                      "basicContentViewModel": {
+                        "paragraphs": [
+                          {
+                            "text": {
+                              "content": "¿Visitar sitio web de la fuente de la imagen?"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "disableAiAppearance": true
+        }
+      },
+      "trackingParams": "CAEQq6wBIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+      "countryCode": "ES",
+      "topbarButtons": [
+        {
+          "topbarMenuButtonRenderer": {
+            "icon": {
+              "iconType": "MORE_VERT"
+            },
+            "menuRequest": {
+              "clickTrackingParams": "CAsQ_qsBGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+              "commandMetadata": {
+                "webCommandMetadata": {
+                  "sendPost": true,
+                  "apiUrl": "/youtubei/v1/account/account_menu"
+                }
+              },
+              "signalServiceEndpoint": {
+                "signal": "GET_ACCOUNT_MENU",
+                "actions": [
+                  {
+                    "clickTrackingParams": "CAsQ_qsBGAAiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                    "openPopupAction": {
+                      "popup": {
+                        "multiPageMenuRenderer": {
+                          "trackingParams": "CAwQ_6sBIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                          "style": "MULTI_PAGE_MENU_STYLE_TYPE_SYSTEM",
+                          "showLoadingSpinner": true
+                        }
+                      },
+                      "popupType": "DROPDOWN",
+                      "beReused": true
+                    }
+                  }
+                ]
+              }
+            },
+            "trackingParams": "CAsQ_qsBGAAiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+            "accessibility": {
+              "accessibilityData": {
+                "label": "Configuración"
+              }
+            },
+            "tooltip": "Configuración",
+            "style": "STYLE_DEFAULT"
+          }
+        },
+        {
+          "buttonRenderer": {
+            "style": "STYLE_SUGGESTIVE",
+            "size": "SIZE_SMALL",
+            "text": {
+              "runs": [
+                {
+                  "text": "Iniciar sesión"
+                }
+              ]
+            },
+            "icon": {
+              "iconType": "AVATAR_LOGGED_OUT"
+            },
+            "navigationEndpoint": {
+              "clickTrackingParams": "CAoQ1IAEGAEiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+              "commandMetadata": {
+                "webCommandMetadata": {
+                  "url": "https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Ddesktop%26hl%3Des%26next%3Dhttps%253A%252F%252Fwww.youtube.com%252Fyoutubei%252Fv1%252Fbrowse%253FprettyPrint%253Dfalse&hl=es&ec=65620",
+                  "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                  "rootVe": 83769
+                }
+              },
+              "signInEndpoint": {
+                "idamTag": "65620"
+              }
+            },
+            "trackingParams": "CAoQ1IAEGAEiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+            "targetId": "topbar-signin"
+          }
+        }
+      ],
+      "hotkeyDialog": {
+        "hotkeyDialogRenderer": {
+          "title": {
+            "runs": [
+              {
+                "text": "Combinaciones de teclas"
+              }
+            ]
+          },
+          "sections": [
+            {
+              "hotkeyDialogSectionRenderer": {
+                "title": {
+                  "runs": [
+                    {
+                      "text": "Reproducción"
+                    }
+                  ]
+                },
+                "options": [
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Reproducir o pausar"
+                          }
+                        ]
+                      },
+                      "hotkey": "k"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Rebobinar 10 segundos"
+                          }
+                        ]
+                      },
+                      "hotkey": "j"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Avanzar 10 segundos"
+                          }
+                        ]
+                      },
+                      "hotkey": "l"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Vídeo anterior"
+                          }
+                        ]
+                      },
+                      "hotkey": "P (MAYÚS + P)"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Siguiente vídeo"
+                          }
+                        ]
+                      },
+                      "hotkey": "N (MAYÚS + N)"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Fotograma anterior (durante la pausa)"
+                          }
+                        ]
+                      },
+                      "hotkey": ",",
+                      "hotkeyAccessibilityLabel": {
+                        "accessibilityData": {
+                          "label": "Coma"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Siguiente fotograma (durante la pausa)"
+                          }
+                        ]
+                      },
+                      "hotkey": ".",
+                      "hotkeyAccessibilityLabel": {
+                        "accessibilityData": {
+                          "label": "Punto"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Reducir la velocidad de reproducción"
+                          }
+                        ]
+                      },
+                      "hotkey": "< (SHIFT+,)",
+                      "hotkeyAccessibilityLabel": {
+                        "accessibilityData": {
+                          "label": "Símbolo de menor que o Mayús + coma"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Aumentar la velocidad de reproducción"
+                          }
+                        ]
+                      },
+                      "hotkey": "> (SHIFT+.)",
+                      "hotkeyAccessibilityLabel": {
+                        "accessibilityData": {
+                          "label": "Signo de mayor que o Mayús + punto"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Avanzar a una parte específica del vídeo (7 avanza hasta el 70 % de la duración)"
+                          }
+                        ]
+                      },
+                      "hotkey": "0..9"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Ir al capítulo anterior"
+                          }
+                        ]
+                      },
+                      "hotkey": "CONTROL + ←"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Ir al siguiente capítulo"
+                          }
+                        ]
+                      },
+                      "hotkey": "CONTROL + →"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "hotkeyDialogSectionRenderer": {
+                "title": {
+                  "runs": [
+                    {
+                      "text": "General"
+                    }
+                  ]
+                },
+                "options": [
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Activar/Desactivar pantalla completa"
+                          }
+                        ]
+                      },
+                      "hotkey": "f"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Activar/Desactivar el modo Cine"
+                          }
+                        ]
+                      },
+                      "hotkey": "t"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Activar/Desactivar el minirreproductor"
+                          }
+                        ]
+                      },
+                      "hotkey": "i"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Cerrar minirreproductor o cuadro de diálogo"
+                          }
+                        ]
+                      },
+                      "hotkey": "ESC"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Activar o desactivar el audio"
+                          }
+                        ]
+                      },
+                      "hotkey": "m"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "hotkeyDialogSectionRenderer": {
+                "title": {
+                  "runs": [
+                    {
+                      "text": "Subtítulos"
+                    }
+                  ]
+                },
+                "options": [
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Si el vídeo admite subtítulos, activarlos o desactivarlos"
+                          }
+                        ]
+                      },
+                      "hotkey": "c"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Alternar los diferentes niveles de opacidad del texto"
+                          }
+                        ]
+                      },
+                      "hotkey": "o"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Alternar los diferentes niveles de opacidad de la ventana"
+                          }
+                        ]
+                      },
+                      "hotkey": "w"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Aumentar tamaño de fuente"
+                          }
+                        ]
+                      },
+                      "hotkey": "+"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Reducir tamaño de fuente"
+                          }
+                        ]
+                      },
+                      "hotkey": "-",
+                      "hotkeyAccessibilityLabel": {
+                        "accessibilityData": {
+                          "label": "Menos"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "hotkeyDialogSectionRenderer": {
+                "title": {
+                  "runs": [
+                    {
+                      "text": "Vídeos esféricos"
+                    }
+                  ]
+                },
+                "options": [
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Desplazar hacia arriba"
+                          }
+                        ]
+                      },
+                      "hotkey": "w"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Desplazar hacia la izquierda"
+                          }
+                        ]
+                      },
+                      "hotkey": "a"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Desplazar hacia abajo"
+                          }
+                        ]
+                      },
+                      "hotkey": "s"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Desplazar hacia la derecha"
+                          }
+                        ]
+                      },
+                      "hotkey": "d"
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Ampliar"
+                          }
+                        ]
+                      },
+                      "hotkey": "+ en teclado numérico o ]",
+                      "hotkeyAccessibilityLabel": {
+                        "accessibilityData": {
+                          "label": "Signo más en el teclado numérico o corchete derecho"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "hotkeyDialogSectionOptionRenderer": {
+                      "label": {
+                        "runs": [
+                          {
+                            "text": "Reducir"
+                          }
+                        ]
+                      },
+                      "hotkey": "- en teclado numérico o [",
+                      "hotkeyAccessibilityLabel": {
+                        "accessibilityData": {
+                          "label": "Signo menos en el teclado numérico o corchete izquierdo"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "dismissButton": {
+            "buttonRenderer": {
+              "style": "STYLE_BLUE_TEXT",
+              "size": "SIZE_DEFAULT",
+              "isDisabled": false,
+              "text": {
+                "runs": [
+                  {
+                    "text": "Cerrar"
+                  }
+                ]
+              },
+              "trackingParams": "CAkQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM="
+            }
+          },
+          "trackingParams": "CAgQteYDIhMIv4jv7ue_lwMVgYnRBB0vrSRz"
+        }
+      },
+      "backButton": {
+        "buttonRenderer": {
+          "trackingParams": "CAcQvIYDIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+          "command": {
+            "clickTrackingParams": "CAcQvIYDIhMIv4jv7ue_lwMVgYnRBB0vrSRzygEE8und2g==",
+            "commandMetadata": {
+              "webCommandMetadata": {
+                "sendPost": true
+              }
+            },
+            "signalServiceEndpoint": {
+              "signal": "CLIENT_SIGNAL",
+              "actions": [
+                {
+                  "clickTrackingParams": "CAcQvIYDIhMIv4jv7ue_lwMVgYnRBB0vrSRzygEE8und2g==",
+                  "signalAction": {
+                    "signal": "HISTORY_BACK"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "forwardButton": {
+        "buttonRenderer": {
+          "trackingParams": "CAYQvYYDIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+          "command": {
+            "clickTrackingParams": "CAYQvYYDIhMIv4jv7ue_lwMVgYnRBB0vrSRzygEE8und2g==",
+            "commandMetadata": {
+              "webCommandMetadata": {
+                "sendPost": true
+              }
+            },
+            "signalServiceEndpoint": {
+              "signal": "CLIENT_SIGNAL",
+              "actions": [
+                {
+                  "clickTrackingParams": "CAYQvYYDIhMIv4jv7ue_lwMVgYnRBB0vrSRzygEE8und2g==",
+                  "signalAction": {
+                    "signal": "HISTORY_FORWARD"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "a11ySkipNavigationButton": {
+        "buttonRenderer": {
+          "style": "STYLE_DEFAULT",
+          "size": "SIZE_DEFAULT",
+          "isDisabled": false,
+          "text": {
+            "runs": [
+              {
+                "text": "Saltar navegación"
+              }
+            ]
+          },
+          "trackingParams": "CAUQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHM=",
+          "command": {
+            "clickTrackingParams": "CAUQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+            "commandMetadata": {
+              "webCommandMetadata": {
+                "sendPost": true
+              }
+            },
+            "signalServiceEndpoint": {
+              "signal": "CLIENT_SIGNAL",
+              "actions": [
+                {
+                  "clickTrackingParams": "CAUQ8FsiEwi_iO_u57-XAxWBidEEHS-tJHPKAQTy6d3a",
+                  "signalAction": {
+                    "signal": "SKIP_NAVIGATION"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "voiceSearchButton": {
+        "buttonRenderer": {
+          "style": "STYLE_DEFAULT",
+          "size": "SIZE_DEFAULT",
+          "isDisabled": false,
+          "serviceEndpoint": {
+            "clickTrackingParams": "CAIQ7a8FIhMIv4jv7ue_lwMVgYnRBB0vrSRzygEE8und2g==",
+            "commandMetadata": {
+              "webCommandMetadata": {
+                "sendPost": true
+              }
+            },
+            "signalServiceEndpoint": {
+              "signal": "CLIENT_SIGNAL",
+              "actions": [
+                {
+                  "clickTrackingParams": "CAIQ7a8FIhMIv4jv7ue_lwMVgYnRBB0vrSRzygEE8und2g==",
+                  "openPopupAction": {
+                    "popup": {
+                      "voiceSearchDialogRenderer": {
+                        "placeholderHeader": {
+                          "runs": [
+                            {
+                              "text": "Escuchando..."
+                            }
+                          ]
+                        },
+                        "promptHeader": {
+                          "runs": [
+                            {
+                              "text": "No se ha oído. Inténtalo de nuevo."
+                            }
+                          ]
+                        },
+                        "exampleQuery1": {
+                          "runs": [
+                            {
+                              "text": "\"Pon música de Lola Índigo\""
+                            }
+                          ]
+                        },
+                        "exampleQuery2": {
+                          "runs": [
+                            {
+                              "text": "\"Muéstrame mis suscripciones\""
+                            }
+                          ]
+                        },
+                        "promptMicrophoneLabel": {
+                          "runs": [
+                            {
+                              "text": "Toca el micrófono para volver a intentarlo"
+                            }
+                          ]
+                        },
+                        "loadingHeader": {
+                          "runs": [
+                            {
+                              "text": "Procesando..."
+                            }
+                          ]
+                        },
+                        "connectionErrorHeader": {
+                          "runs": [
+                            {
+                              "text": "No hay conexión"
+                            }
+                          ]
+                        },
+                        "connectionErrorMicrophoneLabel": {
+                          "runs": [
+                            {
+                              "text": "Comprueba tu conexión e inténtalo de nuevo"
+                            }
+                          ]
+                        },
+                        "permissionsHeader": {
+                          "runs": [
+                            {
+                              "text": "Esperando permiso"
+                            }
+                          ]
+                        },
+                        "permissionsSubtext": {
+                          "runs": [
+                            {
+                              "text": "Permitir el acceso al micrófono para hacer búsquedas con la voz"
+                            }
+                          ]
+                        },
+                        "disabledHeader": {
+                          "runs": [
+                            {
+                              "text": "Haz búsquedas por voz"
+                            }
+                          ]
+                        },
+                        "disabledSubtext": {
+                          "runs": [
+                            {
+                              "text": "Para hacer búsquedas por voz, ve a la configuración del navegador y permite el acceso al micrófono."
+                            }
+                          ]
+                        },
+                        "microphoneButtonAriaLabel": {
+                          "runs": [
+                            {
+                              "text": "Cancelar"
+                            }
+                          ]
+                        },
+                        "exitButton": {
+                          "buttonRenderer": {
+                            "style": "STYLE_DEFAULT",
+                            "size": "SIZE_DEFAULT",
+                            "isDisabled": false,
+                            "icon": {
+                              "iconType": "CLOSE"
+                            },
+                            "trackingParams": "CAQQ0LEFIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                            "accessibilityData": {
+                              "accessibilityData": {
+                                "label": "Cancelar"
+                              }
+                            }
+                          }
+                        },
+                        "trackingParams": "CAMQ7q8FIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+                        "microphoneOffPromptHeader": {
+                          "runs": [
+                            {
+                              "text": "El micrófono está desactivado. Inténtalo de nuevo."
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "popupType": "TOP_ALIGNED_DIALOG"
+                  }
+                }
+              ]
+            }
+          },
+          "icon": {
+            "iconType": "MICROPHONE_ON"
+          },
+          "tooltip": "Haz búsquedas por voz",
+          "trackingParams": "CAIQ7a8FIhMIv4jv7ue_lwMVgYnRBB0vrSRz",
+          "accessibilityData": {
+            "accessibilityData": {
+              "label": "Haz búsquedas por voz"
+            }
+          }
+        }
+      }
+    }
+  },
+  "microformat": {
+    "microformatDataRenderer": {
+      "urlCanonical": "https://www.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg",
+      "title": "MONOPOLIO CERO",
+      "description": "El verdadero poder nunca sale en las noticias. Opera en las sombras. Bienvenido a MONOPOLIO CERO. Detrás de las marcas que usas a diario y los titulares de p...",
+      "thumbnail": {
+        "thumbnails": [
+          {
+            "url": "https://yt3.googleusercontent.com/4nHt5fhfCswFp5uZxh1UsZ5mSMPnCPVo904itpeU5CqunfSMBqG0Gpe4AswWeym-tC_a6H_93fo=s200-c-k-c0x00ffffff-no-rj?days_since_epoch=20743",
+            "width": 200,
+            "height": 200
+          }
+        ]
+      },
+      "siteName": "YouTube",
+      "appName": "YouTube",
+      "androidPackage": "com.google.android.youtube",
+      "iosAppStoreId": "544007664",
+      "iosAppArguments": "https://www.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg",
+      "ogType": "yt-fb-app:channel",
+      "urlApplinksWeb": "https://www.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg?feature=applinks",
+      "urlApplinksIos": "vnd.youtube://www.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg?feature=applinks",
+      "urlApplinksAndroid": "vnd.youtube://www.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg?feature=applinks",
+      "urlTwitterIos": "vnd.youtube://www.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg?feature=twitter-deep-link",
+      "urlTwitterAndroid": "vnd.youtube://www.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg?feature=twitter-deep-link",
+      "twitterCardType": "summary",
+      "twitterSiteHandle": "@YouTube",
+      "schemaDotOrgType": "http://schema.org/http://schema.org/YoutubeChannelV2",
+      "noindex": false,
+      "unlisted": false,
+      "familySafe": true,
+      "tags": [
+        "Monopolio Cero",
+        "Documentales de Negocios",
+        "True Crime Corporativo",
+        "Escandalos Financieros",
+        "Monopolios Ocultos",
+        "Geopolitica Financiera",
+        "Guerras Tecnologicas",
+        "ASML",
+        "TSMC",
+        "BlackRock",
+        "Historia de Empresas",
+        "Cine Documental",
+        "Finanzas Oscuras"
+      ],
+      "availableCountries": [
+        "ZW",
+        "BG",
+        "CI",
+        "IT",
+        "KM",
+        "WS",
+        "ML",
+        "MP",
+        "NU",
+        "IO",
+        "NA",
+        "CH",
+        "NP",
+        "BD",
+        "AQ",
+        "LC",
+        "BE",
+        "MQ",
+        "CM",
+        "LR",
+        "GB",
+        "LB",
+        "IM",
+        "SK",
+        "KW",
+        "LI",
+        "GG",
+        "GQ",
+        "IQ",
+        "BO",
+        "KE",
+        "PW",
+        "NE",
+        "SJ",
+        "HT",
+        "TF",
+        "JM",
+        "SL",
+        "TH",
+        "RS",
+        "CZ",
+        "CU",
+        "IL",
+        "TV",
+        "SZ",
+        "MM",
+        "VE",
+        "DJ",
+        "PR",
+        "JP",
+        "SB",
+        "CO",
+        "SC",
+        "BA",
+        "LS",
+        "HM",
+        "NF",
+        "CC",
+        "BZ",
+        "CA",
+        "BF",
+        "IE",
+        "UA",
+        "CL",
+        "AI",
+        "DO",
+        "SO",
+        "MT",
+        "CV",
+        "FJ",
+        "NO",
+        "OM",
+        "PT",
+        "RU",
+        "NC",
+        "EE",
+        "VN",
+        "LA",
+        "MR",
+        "LT",
+        "BW",
+        "ER",
+        "MG",
+        "ST",
+        "MH",
+        "KZ",
+        "SY",
+        "CW",
+        "NL",
+        "KY",
+        "CD",
+        "MX",
+        "SE",
+        "KP",
+        "GP",
+        "HR",
+        "CY",
+        "MV",
+        "IN",
+        "JO",
+        "PS",
+        "TD",
+        "VC",
+        "FR",
+        "TK",
+        "IR",
+        "WF",
+        "BN",
+        "MN",
+        "UM",
+        "PL",
+        "AG",
+        "VA",
+        "GR",
+        "BH",
+        "HU",
+        "VG",
+        "TN",
+        "PE",
+        "BS",
+        "ME",
+        "TC",
+        "TT",
+        "ZM",
+        "KN",
+        "CX",
+        "LU",
+        "MW",
+        "PF",
+        "TR",
+        "NI",
+        "BL",
+        "AE",
+        "AD",
+        "EC",
+        "FK",
+        "AL",
+        "CF",
+        "SI",
+        "GT",
+        "SV",
+        "HK",
+        "YE",
+        "IS",
+        "SR",
+        "AO",
+        "QA",
+        "DE",
+        "GW",
+        "LY",
+        "BI",
+        "MF",
+        "AR",
+        "BJ",
+        "FO",
+        "HN",
+        "LV",
+        "BQ",
+        "ID",
+        "PK",
+        "PG",
+        "RW",
+        "MO",
+        "SD",
+        "TZ",
+        "BM",
+        "GA",
+        "GE",
+        "US",
+        "UG",
+        "SA",
+        "AX",
+        "SN",
+        "KI",
+        "RE",
+        "NG",
+        "KR",
+        "CR",
+        "BY",
+        "EG",
+        "MK",
+        "GF",
+        "DK",
+        "SM",
+        "PA",
+        "AS",
+        "CG",
+        "GD",
+        "UY",
+        "AU",
+        "GH",
+        "EH",
+        "LK",
+        "MA",
+        "GU",
+        "TM",
+        "BB",
+        "AZ",
+        "BV",
+        "ET",
+        "AW",
+        "YT",
+        "GS",
+        "SH",
+        "CN",
+        "MS",
+        "MY",
+        "ZA",
+        "GM",
+        "MD",
+        "MC",
+        "MU",
+        "TG",
+        "NR",
+        "VI",
+        "JE",
+        "DM",
+        "PY",
+        "PM",
+        "UZ",
+        "GN",
+        "PN",
+        "RO",
+        "SS",
+        "SX",
+        "TW",
+        "TJ",
+        "AM",
+        "GI",
+        "GY",
+        "AT",
+        "KG",
+        "SG",
+        "CK",
+        "PH",
+        "AF",
+        "TO",
+        "ES",
+        "TL",
+        "MZ",
+        "BR",
+        "DZ",
+        "FI",
+        "NZ",
+        "FM",
+        "VU",
+        "GL",
+        "BT",
+        "KH"
+      ],
+      "linkAlternates": [
+        {
+          "hrefUrl": "https://m.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg"
+        },
+        {
+          "hrefUrl": "android-app://com.google.android.youtube/http/youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg"
+        },
+        {
+          "hrefUrl": "ios-app://544007664/http/youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg"
+        }
+      ],
+      "channelProfileMicroformatDetails": {
+        "profilePage": {
+          "@context": "https://schema.org",
+          "@type": "ProfilePage",
+          "url": "https://www.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg",
+          "name": "MONOPOLIO CERO  - YouTube",
+          "description": "El verdadero poder nunca sale en las noticias. Opera en las sombras.\nBienvenido a MONOPOLIO CERO.\nDetrás de las marcas que usas a diario y los titulares de prensa, existe una red de imperios invisibles, guerras tecnológicas despiadadas y pactos a puerta cerrada que moldean el destino del mundo.\nNo hacemos resúmenes superficiales. Producimos mini-documentales cinemáticos de estilo crimen real corporativo para desmantelar la anatomía del dinero, la tecnología y el poder global.\n👁️ INVESTIGACIONES DEL CANAL:\n• Imperios Invisibles: Las empresas y familias desconocidas que controlan industrias enteras.\n• Guerra de Titanes: Batallas encarnizadas por el monopolio de la IA, los microchips y recursos estratégicos.\n• Fraudes y Escándalos: La anatomía de caídas multimillonarias y traiciones corporativas.\n• Geopolítica del Capital: Cómo el dinero mueve naciones.\n📅 2 Documental Semanal + Shorts Diarios.\n🔔 Suscríbete para descubrir los misterios del poder.\n",
+          "mainEntity": {
+            "@type": "Person",
+            "name": "MONOPOLIO CERO ",
+            "url": "https://www.youtube.com/channel/UC04eIMYjgqJvW0RASWJJ1sg",
+            "alternateName": "@MONOPOLIOCERO",
+            "image": "https://yt3.googleusercontent.com/4nHt5fhfCswFp5uZxh1UsZ5mSMPnCPVo904itpeU5CqunfSMBqG0Gpe4AswWeym-tC_a6H_93fo=s88-c-k-c0x00ffffff-no-rj",
+            "description": "El verdadero poder nunca sale en las noticias. Opera en las sombras.\nBienvenido a MONOPOLIO CERO.\nDetrás de las marcas que usas a diario y los titulares de prensa, existe una red de imperios invisibles, guerras tecnológicas despiadadas y pactos a puerta cerrada que moldean el destino del mundo.\nNo hacemos resúmenes superficiales. Producimos mini-documentales cinemáticos de estilo crimen real corporativo para desmantelar la anatomía del dinero, la tecnología y el poder global.\n👁️ INVESTIGACIONES DEL CANAL:\n• Imperios Invisibles: Las empresas y familias desconocidas que controlan industrias enteras.\n• Guerra de Titanes: Batallas encarnizadas por el monopolio de la IA, los microchips y recursos estratégicos.\n• Fraudes y Escándalos: La anatomía de caídas multimillonarias y traiciones corporativas.\n• Geopolítica del Capital: Cómo el dinero mueve naciones.\n📅 2 Documental Semanal + Shorts Diarios.\n🔔 Suscríbete para descubrir los misterios del poder.\n",
+            "interactionStatistic": [
+              {
+                "@type": "InteractionCounter",
+                "interactionType": {
+                  "@type": "FollowAction"
+                },
+                "userInteractionCount": "34"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

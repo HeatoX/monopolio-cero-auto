@@ -21,6 +21,7 @@ from modules.production.press_collage_engine import (
     render_breaking_news_digital_shot,
     get_contextual_clippings_for_scene
 )
+from modules.visual_fallback import is_safe_visual_asset, get_safe_fallback_asset
 from modules.production.story_engine import (
     _extract_magnates_callout_data,
     _extract_magnates_financial_data,
@@ -86,12 +87,24 @@ def build_controversy_sequence(scenes: list[dict],
         "slam_text"
     ]
 
-    # Extraer contexto temático del documental
     topic_subject = topic_title.split(":")[0].strip() if ":" in topic_title else topic_title.strip()
+
+    controv_evidence_formats = [
+        "forensic_dossier",
+        "press_collage",
+        "breaking_news_digital",
+        "newspaper_headline",
+        "money_counter",
+        "court_archive",
+        "network_tree",
+        "magnates_callout",
+        "slam_text"
+    ]
+    controv_rot_idx = 0
 
     for sc_idx, sc in enumerate(controversy_scenes):
         sc_id = sc.get("id", 1)
-        sc_text = sc.get("narration_es", "")
+        sc_text = str(sc.get("narration_es") or sc.get("narration") or sc.get("narration_cue") or sc.get("text") or "").strip()
         words_count = len(sc_text.split()) if sc_text else 0
         sc_dur = float(sc.get("duration", 0.0)) or (max(14.0, min(65.0, words_count / 2.3)) if words_count else 30.0)
 
@@ -112,198 +125,185 @@ def build_controversy_sequence(scenes: list[dict],
         img_b = img_dir / f"scene_{sc_id:03d}_b.jpg"
         if not img_b.exists():
             img_b = img_a
+        from modules.production.variants import scene_variants as _sv, pick_pair as _pp
+        _variants = _sv(img_dir, sc_id)
 
-        # Comprobar clips pre-descargados (doc_archive o runway_hero)
+        # Comprobar clips pre-descargados verificados semánticamente (doc_archive o runway_hero)
         doc_clip_path = work_dir / "clips" / f"doc_archive_{sc_id:03d}.mp4"
-        has_doc_clip = doc_clip_path.exists() and doc_clip_path.stat().st_size > 10000
+        from modules.historical_archive import _verify_documentary_visual_asset
+        has_doc_clip = (
+            doc_clip_path.exists()
+            and doc_clip_path.stat().st_size > 10000
+            and _verify_documentary_visual_asset(doc_clip_path, topic_subject or "Investigación", sc_text)
+        )
         hero_clip_path = work_dir / "clips" / f"runway_hero_{sc_id:03d}.mp4"
-        has_hero_clip = hero_clip_path.exists() and hero_clip_path.stat().st_size > 10000
+        has_hero_clip = (
+            hero_clip_path.exists()
+            and hero_clip_path.stat().st_size > 10000
+            and _verify_documentary_visual_asset(hero_clip_path, topic_subject or "Investigación", sc_text)
+        )
 
-        # RITMO MAGNATESMEDIA / COLDFUSION DE INVESTIGACIÓN: Planos de 4.2s a 5.5s
-        target_shot_dur = 4.6
-        n_needed_shots = max(3, min(5, int(round(sc_dur / target_shot_dur))))
+        # RITMO MAGNATESMEDIA / COLDFUSION DE INVESTIGACIÓN: Cadencia rápida de alta tensión (~3.5s promedio)
+        target_shot_dur = 3.2
+        n_needed_shots = max(4, min(13, int(round(sc_dur / target_shot_dur))))
 
         # =====================================================================
-        # PLAN VISUAL DE ALTA TENSIÓN: DOMINANCIA DE VIDEO REAL + CERO REPETICIÓN
+        # PLAN VISUAL DE ALTA TENSIÓN: 90% VIDEO REAL Y 10% EVIDENCIA FORENSE
         # =====================================================================
         scene_visual_plan = []
+        used_assets_in_scene = set()
 
-        # 1. Apertura de la Escena (Doc Clip, Video Real en movimiento o Wide IA)
+        def _get_vid_shot(desc_str="investigation"):
+            if not available_vids:
+                return None
+            v_item = available_vids.pop(0)
+            if isinstance(v_item, dict):
+                vf = v_item["video_file"]
+                off = v_item.get("start_offset", 0.0)
+                d_str = v_item.get("desc", desc_str)
+            else:
+                vf = v_item
+                off = 0.0
+                d_str = desc_str
+            used_assets_in_scene.add(f"{vf}_{off}")
+            return {
+                "type": "real_video",
+                "video_file": vf,
+                "start_offset": off,
+                "desc": d_str
+            }
+
+        # 1. Apertura de la Escena — SIEMPRE VIDEO REAL (100% de las veces)
         if has_doc_clip:
             scene_visual_plan.append({
                 "type": "doc_archive_clip",
                 "video_file": doc_clip_path
             })
         elif available_vids:
-            scene_visual_plan.append({
-                "type": "real_video",
-                "video_file": available_vids.pop(0),
-                "desc": vis_desc[:120] if vis_desc else f"{topic_subject} investigation"
-            })
-        elif has_hero_clip:
-            scene_visual_plan.append({
-                "type": "flux_wide",
-                "img": img_a,
-                "motion": "push_in"
-            })
+            v_sh = _get_vid_shot(vis_desc[:120] if vis_desc else f"{topic_subject} investigation")
+            if v_sh:
+                scene_visual_plan.append(v_sh)
+            else:
+                scene_visual_plan.append({"type": "flux_wide", "img": img_a, "motion": "push_in"})
         else:
+            used_assets_in_scene.add(str(img_a))
             scene_visual_plan.append({
                 "type": "flux_wide",
                 "img": img_a,
                 "motion": "push_in"
             })
 
-        # 2. EVIDENCIA DOCUMENTAL CONTROLADA (Tope estricto <= 5 periódicos/expedientes en todo el documental)
-        is_cartel_context = any(w in sc_text.lower() for w in ("cártel", "cartel", "alianza", "consorcio", "colusión", "pacto", "holding", "jerarquía"))
-        is_maritime_topic = any(w in sc_text.lower() for w in ("barco", "buque", "contenedor", "puerto", "grúa", "tonelaje", "marítim", "flota"))
+        # 2. EVIDENCIA FORENSE (Solo 1 de cada 3 escenas) O VIDEO REAL DE INVESTIGACIÓN
+        candidate_ev = controv_evidence_formats[controv_rot_idx % len(controv_evidence_formats)]
+        controv_rot_idx += 1
 
-        format_counts = asset_pool.get("format_counts") if asset_pool and isinstance(asset_pool.get("format_counts"), dict) else {}
-        if asset_pool is not None and "format_counts" not in asset_pool:
-            asset_pool["format_counts"] = format_counts
+        real_news_item = None
+        if asset_pool and asset_pool.get("news"):
+            news_list = asset_pool["news"]
+            real_news_item = news_list[(sc_id - 1) % len(news_list)]
 
-        press_doc_types = {"press_collage", "newspaper_headline", "forensic_dossier", "breaking_news_digital"}
-        total_press_used = format_counts.get("_total_press_docs", 0)
+        ev_title = real_news_item.get("headline") if real_news_item else (
+            str(text_overlay) if (text_overlay and str(text_overlay).lower() not in ("null", "none"))
+            else f"EXPEDIENTE CLASIFICADO: {str(entity or topic_subject).upper()}"
+        )
+        ev_real_photo = available_photos.pop(0) if available_photos else None
+        bg_evidence = img_b if (img_b and str(img_b) not in used_assets_in_scene and img_b != img_a) else img_a
 
-        MAX_FORMAT_LIMITS = {
-            "network_tree": 1,
-            "compare": 1,
-            "money_counter": 2,
-            "breaking_news_digital": 1,
-            "character_card": 2,
-            "forensic_dossier": 2,
-            "press_collage": 1,
-            "newspaper_headline": 1,
-            "magnates_callout": 3,
-            "slam_text": 2,
-        }
-
-        # Solo insertar tarjeta de evidencia en escenas impares de controversia o si aún quedan cupos
-        if sc_idx % 2 == 0 and format_counts.get("_total_controv_cards", 0) < 6:
-            candidate_ev = None
-            for offset in range(len(controv_evidence_formats)):
-                cand = controv_evidence_formats[(evidence_cycle_idx + offset) % len(controv_evidence_formats)]
-                if cand == "network_tree" and (format_counts.get("network_tree", 0) >= 1 or not is_cartel_context or is_maritime_topic):
-                    continue
-                if cand in press_doc_types and total_press_used >= 5:
-                    continue
-                limit = MAX_FORMAT_LIMITS.get(cand, 2)
-                if format_counts.get(cand, 0) < limit:
-                    candidate_ev = cand
-                    evidence_cycle_idx = (evidence_cycle_idx + offset + 1)
-                    break
-
-            if candidate_ev:
-                format_counts[candidate_ev] = format_counts.get(candidate_ev, 0) + 1
-                format_counts["_total_controv_cards"] = format_counts.get("_total_controv_cards", 0) + 1
-                if candidate_ev in press_doc_types:
-                    format_counts["_total_press_docs"] = total_press_used + 1
-
-                real_news_item = None
-                if asset_pool and asset_pool.get("news"):
-                    news_list = asset_pool["news"]
-                    real_news_item = news_list[(sc_id - 1) % len(news_list)]
-
-                ev_title = real_news_item.get("headline") if real_news_item else (str(text_overlay) if (text_overlay and str(text_overlay).lower() not in ("null", "none")) else f"EXPEDIENTE CLASIFICADO: {str(entity or topic_subject).upper()}")
-                ev_real_photo = available_photos.pop(0) if available_photos else None
-
-                scene_visual_plan.append({
-                    "type": candidate_ev,
-                    "headline": ev_title,
-                    "overlay_text": ev_title,
-                    "callout_text": callout_txt,
-                    "highlight_words": hl_words,
-                    "money_data": fin_data,
-                    "network_nodes": net_nodes,
-                    "entity": entity,
-                    "scene_obj": sc,
-                    "img": img_b if img_b != img_a else img_a,
-                    "real_photo": ev_real_photo,
-                    "real_news": asset_pool.get("news") if asset_pool else None,
-                    "work_dir": work_dir,
-                    "summary": real_news_item.get("summary") if real_news_item else None,
-                    "docket": real_news_item.get("docket") if real_news_item else None
-                })
-
-        # 3. Fotografía Real de Archivo o Video Real en Movimiento
-        if available_photos:
+        if sc_idx % 3 == 1:
             scene_visual_plan.append({
-                "type": "archive_real",
-                "arch_file": available_photos.pop(0),
+                "type": candidate_ev,
+                "headline": ev_title,
+                "overlay_text": ev_title,
+                "callout_text": callout_txt,
+                "highlight_words": hl_words,
+                "money_data": fin_data,
+                "network_nodes": net_nodes,
                 "entity": entity,
-                "motion": "push_in"
+                "scene_obj": sc,
+                "img": bg_evidence,
+                "real_photo": ev_real_photo,
+                "real_news": asset_pool.get("news") if asset_pool else None,
+                "work_dir": work_dir,
+                "summary": real_news_item.get("summary") if real_news_item else None,
+                "docket": real_news_item.get("docket") if real_news_item else None
             })
         elif available_vids:
-            scene_visual_plan.append({
-                "type": "real_video",
-                "video_file": available_vids.pop(0),
-                "desc": f"{topic_subject} corporate operations",
-                "motion": "push_in"
-            })
+            v_sh2 = _get_vid_shot(f"{topic_subject} courtroom and crisis")
+            if v_sh2:
+                scene_visual_plan.append(v_sh2)
+        elif available_photos:
+            archive_cand = available_photos.pop(0)
+            scene_visual_plan.append({"type": "archive_real", "arch_file": archive_cand, "entity": entity, "motion": "push_in"})
+
+        # 3. SIEMPRE VIDEO REAL DE ACCIÓN / IMPACTO AMBIENTAL O JUDICIAL
+        if available_vids:
+            v_sh3 = _get_vid_shot(f"{topic_subject} environmental and legal evidence")
+            if v_sh3:
+                scene_visual_plan.append(v_sh3)
+        elif available_photos:
+            archive_cand = available_photos.pop(0)
+            scene_visual_plan.append({"type": "archive_real", "arch_file": archive_cand, "entity": entity, "motion": "pan_right"})
+
+        # 4. VIDEO REAL O CLÍMAX REGULATORIO
+        if available_vids:
+            v_sh4 = _get_vid_shot(f"{topic_subject} corporate operations and conflict")
+            if v_sh4:
+                scene_visual_plan.append(v_sh4)
         else:
-            q_stk = broll_queries[0] if broll_queries else f"{topic_subject} {entity} archive"
             scene_visual_plan.append({
-                "type": "stock_smart",
-                "query": q_stk,
-                "desc": vis_desc[:120] if vis_desc else q_stk,
+                "type": "slam_text",
+                "overlay_text": str(text_overlay or f"SUPERVISIÓN REGULATORIA · {topic_subject.upper()}"),
+                "entity": entity,
                 "img": img_a
             })
 
-        # 4. Plano Detalle IA (Ángulo B) o Video Real Verificado (Cero repetición)
-        has_detail_already = any(sp.get("type") == "flux_detail" for sp in scene_visual_plan)
-        if not has_detail_already and img_b != img_a:
-            has_detail_already = True
-            scene_visual_plan.append({
-                "type": "flux_detail",
-                "img": img_b,
-                "motion": "macro_push"
-            })
-        elif available_vids:
-            scene_visual_plan.append({
-                "type": "real_video",
-                "video_file": available_vids.pop(0),
-                "desc": vis_desc[:120] if vis_desc else f"{topic_subject} courtroom crisis"
-            })
-        elif broll_queries:
-            scene_visual_plan.append({
-                "type": "stock_smart",
-                "query": broll_queries[-1],
-                "desc": vis_desc[:120] if vis_desc else broll_queries[-1],
-                "img": img_b if img_b != img_a else img_a
-            })
-
-        # 5. Cobertura adicional hasta n_needed_shots (priorizando video real y archivo histórico real)
-        cov_cnt = 0
-        while len(scene_visual_plan) < n_needed_shots:
-            cov_cnt += 1
+        # 5. Cobertura adicional multicapa sin truncar antes de n_needed_shots
+        extra_motions = ["macro_push", "pan_left", "pull_out", "pan_right", "tilt_up", "push_in"]
+        extra_iter = 0
+        while len(scene_visual_plan) < n_needed_shots and extra_iter < 12:
+            extra_iter += 1
             if available_vids:
-                scene_visual_plan.append({
-                    "type": "real_video",
-                    "video_file": available_vids.pop(0),
-                    "desc": f"{topic_subject} investigation"
-                })
-            elif available_photos:
+                v_cov = _get_vid_shot(f"{topic_subject} investigation dynamic")
+                if v_cov:
+                    scene_visual_plan.append(v_cov)
+                    continue
+            if available_photos:
+                archive_cand = available_photos.pop(0)
                 scene_visual_plan.append({
                     "type": "archive_real",
-                    "arch_file": available_photos.pop(0),
+                    "arch_file": archive_cand,
                     "entity": entity,
-                    "motion": "macro_drift"
+                    "motion": extra_motions[len(scene_visual_plan) % len(extra_motions)]
                 })
-            else:
-                q_extra = broll_queries[cov_cnt % len(broll_queries)] if broll_queries else f"{topic_subject} historical footage"
-                scene_visual_plan.append({
-                    "type": "stock_smart",
-                    "query": q_extra,
-                    "desc": vis_desc[:120] if vis_desc else q_extra,
-                    "img": img_b if img_b != img_a else img_a
-                })
+                continue
+            alt_img = img_b if (len(scene_visual_plan) % 2 == 1 and img_b) else img_a
+            alt_type = "flux_detail" if (len(scene_visual_plan) % 2 == 1) else "flux_wide"
+            scene_visual_plan.append({
+                "type": alt_type,
+                "img": alt_img,
+                "motion": extra_motions[len(scene_visual_plan) % len(extra_motions)]
+            })
 
-        shot_dur = sc_dur / max(1, len(scene_visual_plan))
+        # CADENCIA DE TENSIÓN FORENSE (alternancia de cortes rápidos 2.5s y planos de evidencia 4.2s)
+        cadence_weights = [0.72, 1.15, 0.68, 1.20, 0.82, 1.10, 0.75, 1.18, 0.80, 1.12]
+        n_shots_scene = max(1, len(scene_visual_plan))
+        raw_weights = [cadence_weights[i % len(cadence_weights)] for i in range(n_shots_scene)]
+        weight_sum = sum(raw_weights) or 1.0
+        shot_durations = [max(2.3, round(sc_dur * (w / weight_sum), 2)) for w in raw_weights]
+        if len(shot_durations) > 1:
+            diff_sc = round(sc_dur - sum(shot_durations[:-1]), 2)
+            if diff_sc >= 2.0:
+                shot_durations[-1] = diff_sc
+
+        default_motions = ["push_in", "pan_right", "macro_push", "pull_out", "pan_left", "tilt_up"]
 
         for s_idx, sp in enumerate(scene_visual_plan):
+            this_dur = shot_durations[s_idx] if s_idx < len(shot_durations) else (sc_dur / n_shots_scene)
             start = current_time
-            end = current_time + shot_dur
+            end = current_time + this_dur
 
-            shots.append({
+            shot_item = dict(sp)
+            shot_item.update({
                 "i": len(shots) + 1,
                 "scene_id": sc_id,
                 "is_scene_start": (s_idx == 0),
@@ -318,28 +318,29 @@ def build_controversy_sequence(scenes: list[dict],
                 "entity_type": entity_type,
                 "desc": vis_desc[:120],
                 "query": sp.get("query", f"{entity} investigation"),
-                "img": sp.get("img", img_a),
-                "img_a": img_a,
-                "img_b": img_b,
+                "img": sp.get("img", _pp(_variants, s_idx, img_a, img_b)[0]),
+                "img_a": _pp(_variants, s_idx, img_a, img_b)[0],
+                "img_b": _pp(_variants, s_idx, img_a, img_b)[1],
                 "arch_file": sp.get("arch_file"),
                 "video_file": sp.get("video_file"),
                 "scene_obj": sp.get("scene_obj", sc),
-                "duration": round(shot_dur, 2),
+                "duration": round(this_dur, 2),
                 "start": round(start, 2),
                 "end": round(end, 2),
-                "motion": sp.get("motion", "video_motion")
+                "motion": sp.get("motion", default_motions[(sc_idx + s_idx) % len(default_motions)])
             })
+            shots.append(shot_item)
             current_time = end
 
     if log_callback:
-        log_callback(f"⚖️ [Controversy Engine]: {len(shots)} cortes estructurados con 100% de variedad visual anti-repetición y evidencia continua.")
+        log_callback(f"⚖️ [Controversy Engine]: {len(shots)} cortes estructurados con cadencia de alta tensión y evidencia continua.")
 
     return shots
 
 
-def render_controversy_shot(sh: dict, out_file: Path, work_dir: Path) -> Path | None:
+def render_controversy_shot(sh: dict, out_file: Path, work_dir: Path, force_rebuild: bool = False) -> Path | None:
     """Renderiza un plano del bloque de controversias."""
-    if out_file.exists() and out_file.stat().st_size > 5000:
+    if not force_rebuild and out_file.exists() and out_file.stat().st_size > 5000:
         return out_file
 
     stype = sh.get("type")
@@ -354,9 +355,15 @@ def render_controversy_shot(sh: dict, out_file: Path, work_dir: Path) -> Path | 
 
     sc_id = sh.get("scene_id", 0)
 
-    # 0a. Prioridad 1: Clip Documental Real Pre-Descargado (yt-dlp)
+    # 0a. Prioridad 1: Clip Documental Real Pre-Descargado (yt-dlp) - Verificado Semánticamente
     doc_clip = work_dir / "clips" / f"doc_archive_{sc_id:03d}.mp4"
-    if doc_clip.exists() and doc_clip.stat().st_size > 10000 and sc_id not in _USED_CONTROV_DOCS:
+    from modules.historical_archive import _verify_documentary_visual_asset
+    if (
+        doc_clip.exists()
+        and doc_clip.stat().st_size > 10000
+        and sc_id not in _USED_CONTROV_DOCS
+        and _verify_documentary_visual_asset(doc_clip, topic_subject or "Investigación", headline)
+    ):
         try:
             from modules.animate import _fit_duration
             if _fit_duration(doc_clip, out_file, dur):
@@ -380,10 +387,11 @@ def render_controversy_shot(sh: dict, out_file: Path, work_dir: Path) -> Path | 
     # 0c. Metraje Real en Movimiento HD (Video Real de Stock o Archivo)
     if stype in ("real_video", "doc_archive_clip"):
         src_v = sh.get("video_file")
+        start_off = sh.get("start_offset")
         if src_v and Path(src_v).exists():
             try:
                 from modules.animate import _fit_duration
-                if _fit_duration(Path(src_v), out_file, dur):
+                if _fit_duration(Path(src_v), out_file, dur, start_offset=start_off):
                     return out_file
             except Exception as _e:
                 print(f"[controversy] Error: {_e}")
@@ -641,24 +649,41 @@ def render_controversy_shot(sh: dict, out_file: Path, work_dir: Path) -> Path | 
         render_shot(Path(sh.get("img") or img_a), out_file, duration=dur, motion="macro_push", use_layers=False)
         return out_file
 
-    # 6. Plano General Wide (Flux Ángulo A)
+    # 6. Plano General Wide (Flux Ángulo A con Guardia Anti-Negro)
     elif stype == "flux_wide":
         wide_src = sh.get("img") or img_a if img_a and Path(img_a).exists() else base_img
-        if wide_src and Path(wide_src).exists():
+        if wide_src and Path(wide_src).exists() and is_safe_visual_asset(wide_src):
             render_shot(Path(wide_src), out_file, duration=dur, motion=sh.get("motion", "push_in"), use_layers=True)
             return out_file
+        # Rescate con foto real de archivo segura
+        safe_arch = next((p for p in (sh.get("arch_file"), sh.get("archive_img"), sh.get("real_photo")) if is_safe_visual_asset(p)), None)
+        if not safe_arch and work_dir:
+            safe_arch = get_safe_fallback_asset(work_dir, sh.get("scene_id", 1))
+        if safe_arch and Path(safe_arch).exists():
+            render_shot(Path(safe_arch), out_file, duration=dur, motion=sh.get("motion", "push_in"), use_layers=False)
+            return out_file
 
-    # 7. Plano Detalle / Macro (Flux Ángulo B o Macro IA)
+    # 7. Plano Detalle / Macro (Flux Ángulo B o Teleobjetivo IA)
     elif stype == "flux_detail":
         detail_src = sh.get("img") or (img_b if img_b and Path(img_b).exists() and img_b != img_a else img_a)
-        if detail_src and Path(detail_src).exists():
+        if detail_src and Path(detail_src).exists() and is_safe_visual_asset(detail_src):
             render_shot(Path(detail_src), out_file, duration=dur, motion=sh.get("motion", "pan_right"), use_layers=True)
+            return out_file
+        safe_arch = next((p for p in (sh.get("arch_file"), sh.get("archive_img"), sh.get("real_photo")) if is_safe_visual_asset(p)), None)
+        if not safe_arch and work_dir:
+            safe_arch = get_safe_fallback_asset(work_dir, sh.get("scene_id", 1) + 1)
+        if safe_arch and Path(safe_arch).exists():
+            render_shot(Path(safe_arch), out_file, duration=dur, motion=sh.get("motion", "pan_right"), use_layers=False)
             return out_file
 
     elif stype == "flux_macro":
         macro_src = sh.get("arch_file") or sh.get("archive_img") or sh.get("real_photo") or sh.get("img") or (img_b if img_b and Path(img_b).exists() and img_b != img_a else img_a)
-        if macro_src and Path(macro_src).exists():
+        if macro_src and Path(macro_src).exists() and is_safe_visual_asset(macro_src):
             render_shot(Path(macro_src), out_file, duration=dur, motion=sh.get("motion", "macro_push"), use_layers=False)
+            return out_file
+        safe_arch = get_safe_fallback_asset(work_dir, sh.get("scene_id", 1) + 2) if work_dir else None
+        if safe_arch and Path(safe_arch).exists():
+            render_shot(Path(safe_arch), out_file, duration=dur, motion=sh.get("motion", "macro_push"), use_layers=False)
             return out_file
 
     # 8. Tarjeta de Cita de Controversia (Quote Card)
@@ -675,32 +700,26 @@ def render_controversy_shot(sh: dict, out_file: Path, work_dir: Path) -> Path | 
             "desc": sh.get("desc", ""),
             "scene_obj": sh.get("scene_obj", {})
         }
-        bg = img_a if img_a and Path(img_a).exists() else None
+        bg = img_a if img_a and Path(img_a).exists() and is_safe_visual_asset(img_a) else None
         res = render_graphic(spec, out_file, duration=dur, bg_image=bg)
         if res and res.exists():
             return res
 
-    # 9. Fallback Cinematográfico Anti-Repetición: CERO PANTALLAS NEGRAS
-    img_choice = img_b if img_b and Path(img_b).exists() and img_b != img_a else (img_a if img_a and Path(img_a).exists() else base_img)
-    if not img_choice or not Path(img_choice).exists():
+    # 9. Fallback Cinematográfico Anti-Repetición: CERO PANTALLAS NEGRAS GARANTIZADO
+    img_choice = img_b if img_b and Path(img_b).exists() and img_b != img_a and is_safe_visual_asset(img_b) else (img_a if img_a and Path(img_a).exists() and is_safe_visual_asset(img_a) else None)
+    if not img_choice:
         for cand in (sh.get("arch_file"), sh.get("archive_img"), sh.get("real_photo")):
-            if cand and Path(cand).exists():
+            if cand and Path(cand).exists() and is_safe_visual_asset(cand):
                 img_choice = cand
                 break
-    if not img_choice or not Path(img_choice).exists():
-        real_pool = list((work_dir / "real_assets").glob("*.jpg"))
-        if real_pool:
-            img_choice = real_pool[sh.get("scene_id", 1) % len(real_pool)]
-        else:
-            img_pool = list((work_dir / "images").glob("scene_*_a.jpg"))
-            if img_pool:
-                img_choice = img_pool[sh.get("scene_id", 1) % len(img_pool)]
+    if not img_choice and work_dir:
+        img_choice = get_safe_fallback_asset(work_dir, sh.get("scene_id", 1))
 
     if img_choice and Path(img_choice).exists():
         render_shot(Path(img_choice), out_file, duration=dur, motion=sh.get("motion", "pan_left"), use_layers=False)
         return out_file
 
-    # Respaldo de emergencia enriquecido con gráfico editorial
+    # Respaldo de emergencia enriquecido con gráfico editorial iluminado (CERO fondo negro puro)
     spec = {
         "graphic": {
             "kind": "callout",

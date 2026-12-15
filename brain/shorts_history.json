@@ -115,5 +115,1292 @@
     "slug": "",
     "day": "Domingo",
     "completed_at": "2026-10-06 22:59:09"
+  },
+  {
+    "topic_es": "El TRUCO Ilegal de Amazon Que DESTRUYÓ a Su Rival 💀",
+    "topic_en": "Amazon’s DIRTY Trick That DESTROYED Diapers.com 💀",
+    "entity": "Amazon.com",
+    "category": "Monopolios Cotidianos & Titanes del Consumo",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-10-12 11:20:06"
+  },
+  {
+    "topic_es": "Por Qué Warner BORRÓ una Película de $90M 🗑️",
+    "topic_en": "Why Warner DELETED a $90M Movie FOREVER 🗑️",
+    "entity": "Warner Bros Discovery",
+    "category": "True Crime, Fraudes & Caídas Históricas",
+    "slug": "",
+    "day": "Martes",
+    "completed_at": "2026-10-12 11:44:20"
+  },
+  {
+    "topic_es": "Adidas vs Puma: La Venganza Que DIVIDIÓ un País 👟",
+    "topic_en": "Adidas vs Puma: The SECRET War Between Brothers 👟",
+    "entity": "Adidas vs Puma",
+    "category": "Guerras Empresariales & Marcas Legendarias",
+    "slug": "",
+    "day": "Miércoles",
+    "completed_at": "2026-10-12 12:13:42"
+  },
+  {
+    "topic_es": "El SECRETO Tóxico de Johnson & Johnson por 50 Años ⚠️",
+    "topic_en": "Johnson & Johnson’s DEADLY $10B Baby Powder SECRET ⚠️",
+    "entity": "Johnson & Johnson",
+    "category": "Guerra Psicológica, Redes & Adicción",
+    "slug": "",
+    "day": "Jueves",
+    "completed_at": "2026-10-12 12:42:09"
+  },
+  {
+    "topic_es": "La TRAMPA de Airbnb Que DESTRUYÓ Tu Alquiler 🏠",
+    "topic_en": "How Airbnb RUINED the World’s Housing Market 🏠",
+    "entity": "Airbnb",
+    "category": "Geopolítica, Microchips & Cuellos de Botella",
+    "slug": "",
+    "day": "Viernes",
+    "completed_at": "2026-10-12 13:07:16"
+  },
+  {
+    "topic_es": "La GENIAL Estafa de IKEA Para Que TRABAJES Gratis 🛋️",
+    "topic_en": "IKEA’s BRILLIANT Trick to Make YOU Work for Free 🛋️",
+    "entity": "IKEA / Ingvar Kamprad",
+    "category": "Inteligencia Artificial & Titanes Tech",
+    "slug": "",
+    "day": "Sábado",
+    "completed_at": "2026-10-12 13:34:59"
+  },
+  {
+    "topic_es": "Uber VIOLÓ Leyes en 60 Países y GANÓ Billones 🚖",
+    "topic_en": "How Uber BROKE Laws in 60 Countries to DOMINATE 🚖",
+    "entity": "Uber Technologies",
+    "category": "Misterios Corporativos, Lujo & Dinastías",
+    "slug": "",
+    "day": "Domingo",
+    "completed_at": "2026-10-12 14:02:06"
+  },
+  {
+    "topic_es": "Starbucks: La Cafetería que Cobra $7 por Leche con Azúcar y Domina el Mundo",
+    "topic_en": "Starbucks: The $7 Sugar Coffee Monopoly Dominating Earth",
+    "entity": "Starbucks",
+    "category": "Monopolios Cotidianos",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-10-16 22:19:27"
+  },
+  {
+    "topic_es": "Spotify: La Plataforma que Paga $0.003 Por Canción a los Artistas",
+    "topic_en": "Spotify: Paying Artists $0.003 Per Stream",
+    "entity": "Spotify",
+    "category": "Monopolios Cotidianos",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-10-20 01:59:52"
+  },
+  {
+    "topic_es": "FTX y Sam Bankman-Fried: El Robo de $8.000 Millones en Crypto",
+    "topic_en": "FTX & SBF: The $8 Billion Crypto Heist",
+    "entity": "FTX / Sam Bankman-Fried",
+    "category": "True Crime & Fraudes",
+    "slug": "",
+    "day": "Martes",
+    "completed_at": "2026-10-20 02:14:13"
+  },
+  {
+    "topic_es": "Netflix: Cómo un Error de $50 Millones de Blockbuster Creó al Rey del Streaming",
+    "topic_en": "Netflix: The $50M Mistake That Crowned the King of Streaming",
+    "entity": "Netflix",
+    "category": "Guerras Empresariales",
+    "slug": "",
+    "day": "Miércoles",
+    "completed_at": "2026-10-20 02:23:05"
+  },
+  {
+    "topic_es": "El Gran Engaño del Azúcar: El Soborno Científico de los 60",
+    "topic_en": "The Sugar Conspiracy: How Big Sugar Bought Harvard Scientists",
+    "entity": "Sugar Research Foundation",
+    "category": "Guerra Psicológica & Adicción",
+    "slug": "",
+    "day": "Jueves",
+    "completed_at": "2026-10-20 02:37:12"
+  },
+  {
+    "topic_es": "Rusia y el Gas: La Llave Energética que Paralizó a Europa",
+    "topic_en": "Russia & Gas: The Energy Weapon That Froze Europe",
+    "entity": "Gazprom / Nord Stream",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "",
+    "day": "Viernes",
+    "completed_at": "2026-10-20 02:48:03"
+  },
+  {
+    "topic_es": "Google y el Juicio Antimonopolio del Siglo",
+    "topic_en": "Google and the Antitrust Trial of the Century",
+    "entity": "Google / Alphabet",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "",
+    "day": "Sábado",
+    "completed_at": "2026-10-20 02:59:57"
+  },
+  {
+    "topic_es": "SpaceX: De 3 Cohetes Estrellados a Monopolizar el Espacio",
+    "topic_en": "SpaceX: From 3 Crashed Rockets to Space Monopoly",
+    "entity": "SpaceX",
+    "category": "Titanes & Innovación",
+    "slug": "",
+    "day": "Domingo",
+    "completed_at": "2026-10-20 03:13:00"
+  },
+  {
+    "topic_es": "Por Qué TODOS los Restaurantes Saben Igual: El Monopolio de Tu Comida 🍔",
+    "topic_en": "Why Every Restaurant Tastes the Same: The Hidden Food Monopoly 🍔",
+    "entity": "Sysco Corporation",
+    "category": "Monopolios Cotidianos",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-10-20 07:14:26"
+  },
+  {
+    "topic_es": "Vine: La Red Social que Inventó los Videos Cortos y Murió en Manos de Twitter",
+    "topic_en": "Vine: The App That Invented Short Videos and Died",
+    "entity": "Vine / Twitter",
+    "category": "Ascenso y Caída de Gigantes",
+    "slug": "",
+    "day": "Martes",
+    "completed_at": "2026-10-20 07:29:37"
+  },
+  {
+    "topic_es": "PlayStation vs Xbox: La Guerra Secreta de $70 Billones por Tu Tiempo Libre",
+    "topic_en": "PlayStation vs Xbox: The $70 Billion War for Your Screen",
+    "entity": "Sony PlayStation vs Microsoft Xbox",
+    "category": "Guerras Empresariales",
+    "slug": "",
+    "day": "Miércoles",
+    "completed_at": "2026-10-20 07:44:59"
+  },
+  {
+    "topic_es": "Nestlé y el agua: El imperio que privatiza la sed",
+    "topic_en": "Nestlé and the water: The empire that privatizes thirst",
+    "entity": "Nestlé S.A.",
+    "category": "Monopolios Cotidianos",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-10-20 23:24:56"
+  },
+  {
+    "topic_es": "El Cartel de la Falsa Carne: El Colapso de Beyond Meat",
+    "topic_en": "The Fake Meat Cartel: The Collapse of Beyond Meat",
+    "entity": "Beyond Meat",
+    "category": "Ascenso y Caída de Gigantes",
+    "slug": "",
+    "day": "Martes",
+    "completed_at": "2026-10-20 23:38:30"
+  },
+  {
+    "topic_es": "Monster Energy: El Monstruo que Casi Quiebra y Hoy Vence a Coca-Cola",
+    "topic_en": "Monster Energy: The Near-Bankrupt Rebel Taking on Giants",
+    "entity": "Monster Beverage",
+    "category": "Guerras Empresariales",
+    "slug": "",
+    "day": "Miércoles",
+    "completed_at": "2026-10-20 23:50:02"
+  },
+  {
+    "topic_es": "Juul Labs: La Epidemia del Vapeo Diseñada para Jóvenes",
+    "topic_en": "Juul Labs: The High-Nicotine Vaping Machine",
+    "entity": "Juul Labs",
+    "category": "Guerra Psicológica & Adicción",
+    "slug": "",
+    "day": "Jueves",
+    "completed_at": "2026-10-21 00:00:42"
+  },
+  {
+    "topic_es": "Foxconn y la Ciudad iPhone: La Megafábrica del Silicio",
+    "topic_en": "Foxconn & iPhone City: The 300,000-Worker Fortress",
+    "entity": "Foxconn / Hon Hai Precision",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "",
+    "day": "Viernes",
+    "completed_at": "2026-10-21 00:11:53"
+  },
+  {
+    "topic_es": "Oracle y Larry Ellison: Las Licencias que Financiaron un Imperio",
+    "topic_en": "Oracle & Larry Ellison: The Software Audit Trap",
+    "entity": "Oracle Corporation",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "",
+    "day": "Sábado",
+    "completed_at": "2026-10-21 00:21:06"
+  },
+  {
+    "topic_es": "Costco: La Tienda que Pierde Dinero Vendiendo Hot Dogs a $1.50 desde 1985",
+    "topic_en": "Costco: Losing Money on $1.50 Hot Dogs Since 1985",
+    "entity": "Costco",
+    "category": "Titanes & Innovación",
+    "slug": "",
+    "day": "Domingo",
+    "completed_at": "2026-10-21 00:31:37"
+  },
+  {
+    "topic_es": "El Robo de $1,000 Millones a la Reserva Federal que Falló por una Falta de Ortografía",
+    "topic_en": "The $1 Billion Fed Heist Stopped by a Single Typo",
+    "entity": "Bangladesh Bank robbery",
+    "category": "True Crime & Fraudes",
+    "slug": "2026-10-25_short_lazarus-bangladesh-bank-robbery",
+    "day": "Individual",
+    "completed_at": "2026-10-26 17:18:05"
+  },
+  {
+    "topic_es": "Pegasus: La Empresa Privada que Hackeó en Silencio los Teléfonos de 50 Presidentes",
+    "topic_en": "Pegasus: The Private Company That Silently Hacked 50 Presidents",
+    "entity": "NSO Group (Pegasus)",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "2026-10-25_pegasus-nso-group-hackeo-mundial",
+    "day": "Documental",
+    "completed_at": "2026-10-26 17:18:05"
+  },
+  {
+    "topic_es": "El Asfixiamiento del Cielo: La Guerra Secreta entre Boeing y Airbus",
+    "topic_en": "Choking the Skies: The Secret War Between Boeing and Airbus",
+    "entity": "Boeing vs Airbus",
+    "category": "Guerras Empresariales",
+    "slug": "2026-10-22_asfixiamiento-cielo-guerra-boeing-airbus",
+    "day": "Documental",
+    "completed_at": "2026-10-26 17:18:06"
+  },
+  {
+    "topic_es": "La Habitación 39: El Sótano Secreto de Corea del Norte 💵",
+    "topic_en": "Room 39: North Korea's Secret Multi-Billion Vault 💵",
+    "entity": "OFICINA 39",
+    "category": "Shorts",
+    "slug": "2026-10-26_short_la-habitacion-39-el-imperio-financi",
+    "day": "Individual",
+    "completed_at": "2026-10-26 17:33:47"
+  },
+  {
+    "topic_es": "La Habitación 39: El Sótano Secreto de Corea del Norte 💵",
+    "topic_en": "Room 39: North Korea's Secret Multi-Billion Vault 💵",
+    "entity": "OFICINA 39",
+    "category": "Shorts",
+    "slug": "2026-10-26_short_la-habitacion-39-el-imperio-financi",
+    "day": "Individual",
+    "completed_at": "2026-10-26 17:46:34"
+  },
+  {
+    "topic_es": "General Electric y Philips: El Pacto de las 1.000 Horas 💡",
+    "topic_en": "General Electric & Philips: The 1,000-Hour Agreement 💡",
+    "entity": "GENERAL ELECTRIC",
+    "category": "Shorts",
+    "slug": "2026-10-27_short_la-bombilla-de-1901-y-el-acuerdo-en",
+    "day": "Individual",
+    "completed_at": "2026-10-27 18:38:17"
+  },
+  {
+    "topic_es": "La Bombilla de 1901 y el Acuerdo en Suiza Para Que Todo Dure 1,000 Horas 💡",
+    "topic_en": "The 1901 Lightbulb and the Swiss Agreement That Limited Lifespans to 1,000 Hours 💡",
+    "entity": "Phoebus cartel",
+    "category": "Monopolios Cotidianos",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-10-27 18:45:47"
+  },
+  {
+    "topic_es": "Amberes: Abrieron la Bóveda de Diamantes con Laca de $3 💎",
+    "topic_en": "Antwerp: How a $3 Hairspray Cracked a $100M Vault 💎",
+    "entity": "AMBERES AWDC",
+    "category": "Shorts",
+    "slug": "2026-10-27_short_como-abrieron-la-boveda-de-diamante",
+    "day": "Individual",
+    "completed_at": "2026-10-27 18:53:09"
+  },
+  {
+    "topic_es": "Cómo Abrieron la Bóveda de Diamantes Más Segura del Mundo con Laca de $3 💎",
+    "topic_en": "How the World's Safest Diamond Vault Was Opened With $3 Hairspray 💎",
+    "entity": "Antwerp diamond heist",
+    "category": "True Crime & Fraudes",
+    "slug": "",
+    "day": "Martes",
+    "completed_at": "2026-10-27 18:59:48"
+  },
+  {
+    "topic_es": "Enercon: Cuando el Espionaje Robó Su Patente ⚡",
+    "topic_en": "Enercon: When Espionage Stole Their Patent ⚡",
+    "entity": "ENERCON",
+    "category": "Guerras Empresariales",
+    "slug": "2026-10-27_short_el-golpe-financiero-industrial-del-",
+    "day": "Individual",
+    "completed_at": "2026-10-27 19:06:49"
+  },
+  {
+    "topic_es": "MKUltra: Los 20.000 Documentos Que La CIA No Pudo Borrar 📄",
+    "topic_en": "MKUltra: The 20,000 Documents The CIA Failed to Burn 📄",
+    "entity": "CIA / MKULTRA",
+    "category": "Shorts",
+    "slug": "2026-10-27_short_los-archivos-quemados-de-mkultra-el",
+    "day": "Individual",
+    "completed_at": "2026-10-27 19:23:43"
+  },
+  {
+    "topic_es": "Los Archivos Quemados de MKUltra: El Proyecto Financiero y Psicológico Más Oscuro de la Guerra Fría",
+    "topic_en": "The Burned Files of MKUltra: Inside the Cold War's Darkest Mind Control Program",
+    "entity": "MKUltra",
+    "category": "Guerra Psicológica & Adicción",
+    "slug": "",
+    "day": "Jueves",
+    "completed_at": "2026-10-27 19:48:58"
+  },
+  {
+    "topic_es": "Vasili Arkhipov: El Hombre Que Evitó la 3ª Guerra Mundial 🌊",
+    "topic_en": "Vasili Arkhipov: The Man Who Stopped World War III 🌊",
+    "entity": "B-59 SOVIÉTICO",
+    "category": "Shorts",
+    "slug": "2026-10-27_short_el-hombre-que-salvo-a-la-humanidad-",
+    "day": "Individual",
+    "completed_at": "2026-10-27 20:03:27"
+  },
+  {
+    "topic_es": "El Hombre que Salvó a la Humanidad a 50 Metros Bajo el Mar (Vasili Arkhipov y el B-59)",
+    "topic_en": "The Man Who Saved the World Inside a Dying Soviet Submarine (Vasili Arkhipov)",
+    "entity": "Vasili Arkhipov",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "",
+    "day": "Viernes",
+    "completed_at": "2026-10-27 20:16:12"
+  },
+  {
+    "topic_es": "Cicada 3301: El Enigma Que Buscó Genios 🧩",
+    "topic_en": "Cicada 3301: The Puzzle That Hunted Geniuses 🧩",
+    "entity": "CICADA 3301",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "2026-10-27_short_cicada-3301-el-enigma-criptografico",
+    "day": "Individual",
+    "completed_at": "2026-10-27 20:27:49"
+  },
+  {
+    "topic_es": "El Banco BCCI Movía 20.000 Millones en la Sombra 🕵️",
+    "topic_en": "BCCI Bank Moved $20 Billion in the Shadows 🕵️",
+    "entity": "BCCI",
+    "category": "Shorts",
+    "slug": "2026-10-27_short_el-banco-mas-peligroso-de-la-histor",
+    "day": "Individual",
+    "completed_at": "2026-10-27 20:51:40"
+  },
+  {
+    "topic_es": "El imperio Phoebus y la Bombilla de 1901 💡",
+    "topic_en": "The Phoebus empire and the 1901 Light Bulb 💡",
+    "entity": "CARTEL PHOEBUS",
+    "category": "Monopolios Cotidianos",
+    "slug": "2026-10-27_short_la-bombilla-de-1901-y-el-acuerdo-en",
+    "day": "Individual",
+    "completed_at": "2026-10-27 20:59:03"
+  },
+  {
+    "topic_es": "El Banco Más Peligroso de la Historia (BCCI): La Bóveda Clandestina de Espías, Reyes y Carteles",
+    "topic_en": "The Dirtiest Bank in History (BCCI): The Secret Vault of Spies, Cartels and Presidents",
+    "entity": "Bank of Credit and Commerce International",
+    "category": "Poder en la Sombra & Dinastías",
+    "slug": "",
+    "day": "Domingo",
+    "completed_at": "2026-10-27 21:02:27"
+  },
+  {
+    "topic_es": "Stanislav Petrov: El Hombre Que Evitó la Tercera Guerra 🚀",
+    "topic_en": "Stanislav Petrov: The Man Who Stopped World War III 🚀",
+    "entity": "URSS 1983",
+    "category": "Shorts",
+    "slug": "2026-10-27_short_el-hombre-que-salvo-a-la-humanidad-",
+    "day": "Individual",
+    "completed_at": "2026-10-27 21:06:14"
+  },
+  {
+    "topic_es": "Habitación 39: El Banco Secreto de Pionyang 🏦",
+    "topic_en": "Room 39: Pyongyang's Secret Underground Bank 🏦",
+    "entity": "HABITACIÓN 39",
+    "category": "Shorts",
+    "slug": "2026-10-26_short_la-habitacion-39-el-imperio-financi",
+    "day": "Individual",
+    "completed_at": "2026-10-27 21:29:15"
+  },
+  {
+    "topic_es": "El imperio Phoebus: La Bombilla de 1901 y el Pacto 💡",
+    "topic_en": "Phoebus empire: The 1901 Bulb and the Secret Pact 💡",
+    "entity": "BOMBILLA DE 1901",
+    "category": "Shorts",
+    "slug": "2026-10-27_short_la-bombilla-de-1901-y-el-acuerdo-en",
+    "day": "Individual",
+    "completed_at": "2026-10-27 23:27:53"
+  },
+  {
+    "topic_es": "El Mayor Robo Cripto de la Historia: Hackeo de $6,400M a Binance 🚨",
+    "topic_en": "The Biggest Crypto Heist in History: $6.4B Binance Hack 🚨",
+    "entity": "BINANCE",
+    "category": "Shorts",
+    "slug": "2026-10-30_short_binance-el-mayor-robo-cripto-de-la-historia",
+    "day": "Individual",
+    "completed_at": "2026-10-30 10:48:13"
+  },
+  {
+    "topic_es": "Cómo General Motors Compró y aplastó a 45 Ciudades 🚊",
+    "topic_en": "How General Motors Secretly Destroyed 45 Cities 🚊",
+    "entity": "GENERAL MOTORS",
+    "category": "Shorts",
+    "slug": "2026-10-30_short_la-conspiracion-del-tranvia-como-ge",
+    "day": "Individual",
+    "completed_at": "2026-10-30 11:13:10"
+  },
+  {
+    "topic_es": "La Conspiración del Tranvía: Cómo General Motors Compró y aplastó a el Transporte Público de 45 Ciudades",
+    "topic_en": "The Great Streetcar Scandal: How General Motors Secretly Bought and Destroyed Public Transit",
+    "entity": "General Motors streetcar conspiracy",
+    "category": "Guerras Empresariales",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-10-30 11:17:24"
+  },
+  {
+    "topic_es": "D.B. Cooper: el golpe de $200K Que Derrotó al FBI ✈️",
+    "topic_en": "D.B. Cooper: The $200K Mystery That Beat the FBI ✈️",
+    "entity": "D.B. COOPER",
+    "category": "True Crime & Fraudes",
+    "slug": "2026-10-30_short_d-b-cooper-el-hombre-de-traje-que-c",
+    "day": "Individual",
+    "completed_at": "2026-10-30 11:22:42"
+  },
+  {
+    "topic_es": "Stuxnet: El Virus que aplastó a 1.000 Centrifugadoras ⚛️",
+    "topic_en": "Stuxnet: The Secret Virus That Wiped 1,000 Centrifuges ⚛️",
+    "entity": "STUXNET",
+    "category": "Guerras Empresariales",
+    "slug": "2026-10-30_short_stuxnet-operacion-juegos-olimpicos-",
+    "day": "Individual",
+    "completed_at": "2026-10-30 11:32:46"
+  },
+  {
+    "topic_es": "El Teflón de DuPont Está en el 99% del Mundo 🧪",
+    "topic_en": "DuPont's Teflon Secret Is In 99% Of Humans 🧪",
+    "entity": "DUPONT",
+    "category": "Guerra Psicológica & Adicción",
+    "slug": "2026-10-30_short_el-secreto-del-teflon-la-molecula-d",
+    "day": "Individual",
+    "completed_at": "2026-10-30 11:41:00"
+  },
+  {
+    "topic_es": "Los 3 Estrechos Que Pueden Destruir El Mundo 🌊",
+    "topic_en": "The 3 Chokepoints That Could Freeze Trade 🌊",
+    "entity": "MALACA, SUEZ, ORMUZ",
+    "category": "Shorts",
+    "slug": "2026-10-30_short_los-3-estrechos-que-paralizan-el-mu",
+    "day": "Individual",
+    "completed_at": "2026-10-30 11:49:52"
+  },
+  {
+    "topic_es": "Los 3 Estrechos que Paralizan el Mundo: Malaca, Suez y Ormuz",
+    "topic_en": "The 3 Chokepoints That Could Freeze World Trade",
+    "entity": "Chokepoints Marítimos",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "",
+    "day": "Viernes",
+    "completed_at": "2026-10-30 11:53:18"
+  },
+  {
+    "topic_es": "Satoshi Nakamoto y su Billetera de $70.000M Intacta 👻",
+    "topic_en": "Satoshi Nakamoto's $70 Billion Ghost Wallet 👻",
+    "entity": "SATOSHI NAKAMOTO",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "2026-10-30_short_la-billetera-fantasma-de-70-000-mil",
+    "day": "Individual",
+    "completed_at": "2026-10-30 11:58:49"
+  },
+  {
+    "topic_es": "Crypto AG: La CIA Leyó Tus Secretos 50 Años 🕵️",
+    "topic_en": "Crypto AG: The CIA Read Your Secrets 50 Years 🕵️",
+    "entity": "CRYPTO AG",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "2026-10-30_short_operacion-rubicon-crypto-ag-la-empr",
+    "day": "Individual",
+    "completed_at": "2026-10-30 12:09:16"
+  },
+  {
+    "topic_es": "Los Archivos Quemados de MKUltra y Sidney Gottlieb 🧠",
+    "topic_en": "",
+    "entity": "MKULTRA",
+    "category": "Short Producido",
+    "slug": "2026-10-27_short_los-archivos-quemados-de-mkultra-el",
+    "day": "Completado",
+    "completed_at": "2026-10-30 14:00:00"
+  },
+  {
+    "topic_es": "Thomas Midgley y la Mentira del Plomo en el Aire 🤯",
+    "topic_en": "Thomas Midgley and the Leaded Gas Empire Lie 🤯",
+    "entity": "THOMAS MIDGLEY",
+    "category": "Shorts",
+    "slug": "2026-10-30_short_el-hombre-que-enveneno-la-atmosfera",
+    "day": "Individual",
+    "completed_at": "2026-10-30 18:31:29"
+  },
+  {
+    "topic_es": "El Hombre que Envenenó la Atmósfera por Dinero: Thomas Midgley Jr. y la Mentira del Plomo",
+    "topic_en": "The Man Who hidden compound the World for Profit: Thomas Midgley Jr. and the Leaded Gas empire",
+    "entity": "Thomas Midgley Jr.",
+    "category": "Guerra Psicológica & Adicción",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-10-30 18:37:46"
+  },
+  {
+    "topic_es": "Volkswagen y el agujero contable del Algoritmo Secreto 🤯",
+    "topic_en": "Volkswagen & The Secret Software accounting trap 🤯",
+    "entity": "VOLKSWAGEN",
+    "category": "Shorts",
+    "slug": "2026-10-30_short_volkswagen-y-el-dieselgate-el-algor",
+    "day": "Individual",
+    "completed_at": "2026-10-30 18:47:38"
+  },
+  {
+    "topic_es": "Volkswagen y el Dieselgate: El Algoritmo que Engañó al Mundo",
+    "topic_en": "Volkswagen & Dieselgate: The Software That Cheated Earth",
+    "entity": "Volkswagen Group",
+    "category": "True Crime & Fraudes",
+    "slug": "",
+    "day": "Martes",
+    "completed_at": "2026-10-30 18:51:09"
+  },
+  {
+    "topic_es": "Coca-Cola vs Pepsi: La Guerra Más Loca de la Historia 🥤",
+    "topic_en": "Coca-Cola vs Pepsi: The Craziest War in History 🥤",
+    "entity": "PEPSI",
+    "category": "Shorts",
+    "slug": "2026-10-30_short_coca-cola-vs-pepsi-la-guerra-de-los",
+    "day": "Individual",
+    "completed_at": "2026-10-30 18:56:38"
+  },
+  {
+    "topic_es": "Coca-Cola vs Pepsi: La Guerra de los Refrescos que Llegó a la Guerra Fría",
+    "topic_en": "The Cola Wars: The Secret Battles Behind Global Dominance",
+    "entity": "Coca-Cola vs Pepsi",
+    "category": "Guerras Empresariales",
+    "slug": "",
+    "day": "Miércoles",
+    "completed_at": "2026-10-30 18:59:59"
+  },
+  {
+    "topic_es": "Worldcoin: El Negocio Secreto de Escanear Ojos 👁️",
+    "topic_en": "Worldcoin: The Dystopian Business of Scanning Irises 👁️",
+    "entity": "WORLDCOIN",
+    "category": "Guerra Psicológica & Adicción",
+    "slug": "2026-10-30_short_worldcoin-el-negocio-secreto-de-esc",
+    "day": "Individual",
+    "completed_at": "2026-10-30 19:06:23"
+  },
+  {
+    "topic_es": "El Canal de Panamá: El Cuello de Botella 🚢",
+    "topic_en": "The Panama Canal: The Chokepoint Controlling Trade 🚢",
+    "entity": "CANAL DE PANAMÁ",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "2026-10-30_short_el-canal-de-panama-el-cuello-de-bot",
+    "day": "Individual",
+    "completed_at": "2026-10-30 19:17:07"
+  },
+  {
+    "topic_es": "El Canal de Panamá: El Cuello de Botella que Controla el Comercio Mundial",
+    "topic_en": "The Panama Canal: The Chokepoint Controlling World Trade",
+    "entity": "Canal de Panamá / ACP",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "",
+    "day": "Viernes",
+    "completed_at": "2026-10-30 19:21:07"
+  },
+  {
+    "topic_es": "Palantir: La IA Militar Que Todo Lo Sabe 👁️",
+    "topic_en": "Palantir: The Military AI That Knows Everything 👁️",
+    "entity": "PALANTIR",
+    "category": "Shorts",
+    "slug": "2026-10-30_short_palantir-la-inteligencia-artificial",
+    "day": "Individual",
+    "completed_at": "2026-10-30 19:26:47"
+  },
+  {
+    "topic_es": "Palantir: La Inteligencia Artificial Militar que Todo lo Sabe",
+    "topic_en": "Palantir: The Military AI That Knows Everything",
+    "entity": "Palantir Technologies",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "",
+    "day": "Sábado",
+    "completed_at": "2026-10-30 19:30:44"
+  },
+  {
+    "topic_es": "Nike y Phil Knight: De Maletero a Monopolio 👟",
+    "topic_en": "Nike and Phil Knight: Trunk to Empire 👟",
+    "entity": "PHIL KNIGHT",
+    "category": "Shorts",
+    "slug": "2026-10-30_short_nike-y-phil-knight-el-maletero-que-",
+    "day": "Individual",
+    "completed_at": "2026-10-30 19:36:06"
+  },
+  {
+    "topic_es": "Nike y Phil Knight: El Maletero que Conquistó el Deporte Mundial",
+    "topic_en": "Shoe Dog: How Phil Knight Built the $150 Billion Nike Empire",
+    "entity": "Nike / Phil Knight",
+    "category": "Titanes & Innovación",
+    "slug": "",
+    "day": "Domingo",
+    "completed_at": "2026-10-30 19:39:14"
+  },
+  {
+    "topic_es": "La Trampa de Las Vegas: La Arquitectura Secreta de los Casinos",
+    "topic_en": "The Las Vegas Trap: The Dark Architecture of Casino Design",
+    "entity": "MGM Resorts / Caesars",
+    "category": "Finanzas / Arquitectura / Psicología Corporativa",
+    "slug": "la-trampa-de-las-vegas-arquitectura-casinos",
+    "day": "Documental",
+    "completed_at": "2026-11-01 01:03:43"
+  },
+  {
+    "topic_es": "Visa y Mastercard: El Peaje Invisible Global 💳",
+    "topic_en": "Visa & Mastercard: The Invisible Global Tax 💳",
+    "entity": "VISA Y MASTERCARD",
+    "category": "Shorts",
+    "slug": "2026-11-05_short_visa-y-mastercard-el-peaje-invisibl",
+    "day": "Individual",
+    "completed_at": "2026-11-05 20:01:42"
+  },
+  {
+    "topic_es": "Visa y Mastercard: El Peaje Invisible en Cada Compra del Planeta",
+    "topic_en": "Visa & Mastercard: The Invisible Tax on Every Purchase",
+    "entity": "Visa / Mastercard",
+    "category": "Monopolios Cotidianos",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-11-05 20:01:42"
+  },
+  {
+    "topic_es": "RealPage y el Algoritmo Secreto de tu Alquiler 🏠",
+    "topic_en": "RealPage and the Secret Algorithm Behind Rent 🏠",
+    "entity": "REALPAGE",
+    "category": "True Crime & Fraudes",
+    "slug": "2026-11-05_short_el-algoritmo-secreto-que-disparo-el",
+    "day": "Individual",
+    "completed_at": "2026-11-05 20:31:39"
+  },
+  {
+    "topic_es": "Zara vs H&M: Su Arma Secreta de 14 Días 👗",
+    "topic_en": "Zara vs H&M: The Spanish 14-Day Weapon 👗",
+    "entity": "ZARA",
+    "category": "Shorts",
+    "slug": "2026-11-05_short_zara-vs-h-m-el-secreto-espanol-de-l",
+    "day": "Individual",
+    "completed_at": "2026-11-05 20:38:30"
+  },
+  {
+    "topic_es": "Marlboro: La Química Secreta de la Nicotina 🧪",
+    "topic_en": "Marlboro: The Secret Chemistry of Nicotine 🧪",
+    "entity": "PHILIP MORRIS",
+    "category": "Shorts",
+    "slug": "2026-11-05_short_philip-morris-y-marlboro-la-ingenie",
+    "day": "Individual",
+    "completed_at": "2026-11-05 20:52:39"
+  },
+  {
+    "topic_es": "Philip Morris y Marlboro: La Ingeniería Química de la Nicotina",
+    "topic_en": "Philip Morris & Marlboro: The Ammonia Chemistry of Addiction",
+    "entity": "Philip Morris International",
+    "category": "Guerra Psicológica & Adicción",
+    "slug": "",
+    "day": "Jueves",
+    "completed_at": "2026-11-05 20:52:39"
+  },
+  {
+    "topic_es": "Google Controla el 99% del Internet del Mar 🌊",
+    "topic_en": "Google Controls 99% of Ocean Internet Cables 🌊",
+    "entity": "GOOGLE & TECH",
+    "category": "Shorts",
+    "slug": "2026-11-05_short_las-arterias-del-oceano-el-negocio-",
+    "day": "Individual",
+    "completed_at": "2026-11-05 20:57:09"
+  },
+  {
+    "topic_es": "Las Arterias del Océano: El Negocio Secreto de los Cables Submarinos",
+    "topic_en": "The Ocean's Arteries: The Secret Business of Subsea Cables",
+    "entity": "Cables Submarinos de Internet",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "",
+    "day": "Viernes",
+    "completed_at": "2026-11-05 20:57:10"
+  },
+  {
+    "topic_es": "Apple Cobra un Diezmo del 30% en Cada App 📱",
+    "topic_en": "Apple Charges a 30% Tax on Every App 📱",
+    "entity": "APPLE",
+    "category": "Shorts",
+    "slug": "2026-11-05_short_apple-y-el-impuesto-del-30-el-peaje",
+    "day": "Individual",
+    "completed_at": "2026-11-05 21:00:49"
+  },
+  {
+    "topic_es": "Apple y el Impuesto del 30%: El Peaje Digital de la App Store",
+    "topic_en": "Apple & The 30% Tax: The Walled Garden Toll",
+    "entity": "Apple Inc.",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "",
+    "day": "Sábado",
+    "completed_at": "2026-11-05 21:00:50"
+  },
+  {
+    "topic_es": "Lego: El Carpintero Que Superó 3 Incendios 🧱",
+    "topic_en": "Lego: How a Bankrupt Carpenter Built an Empire 🧱",
+    "entity": "LEGO",
+    "category": "Shorts",
+    "slug": "2026-11-05_short_lego-el-carpintero-que-sobrevivio-a",
+    "day": "Individual",
+    "completed_at": "2026-11-05 21:05:16"
+  },
+  {
+    "topic_es": "Lego: El Carpintero que Sobrevivió a 3 Incendios para Dominar el Planeta",
+    "topic_en": "Lego: How a Bankrupt Danish Carpenter Built the Toy Kingdom",
+    "entity": "Lego / Ole Kirk Christiansen",
+    "category": "Imperios de Lujo, Dinastías & Titanes",
+    "slug": "",
+    "day": "Domingo",
+    "completed_at": "2026-11-05 21:05:16"
+  },
+  {
+    "topic_es": "TikTok y ByteDance: El Algoritmo Chino que Aterrorizó a Occidente",
+    "topic_en": "TikTok and ByteDance: The Chinese Algorithm That Terrified the West",
+    "entity": "ByteDance / TikTok",
+    "category": "Tecnología / Geopolítica / Finanzas",
+    "slug": "tiktok-bytedance-el-algoritmo-chino-que-aterrorizo-a-occidente",
+    "day": "Documental",
+    "completed_at": "2026-11-08 20:53:37"
+  },
+  {
+    "topic_es": "Monsanto y Bayer: La Patente de las Semillas del Mundo 🌾",
+    "topic_en": "Monsanto & Bayer: Patenting the World's Seeds 🌾",
+    "entity": "BAYER / MONSANTO",
+    "category": "Monopolios Cotidianos",
+    "slug": "2026-11-10_short_monsanto-y-bayer-la-patente-de-las-",
+    "day": "Individual",
+    "completed_at": "2026-11-10 21:25:58"
+  },
+  {
+    "topic_es": "Barings Bank: El Trader que Quebró $1.400M 💸",
+    "topic_en": "Barings Bank: The Rogue Trader Who Broke $1.4B 💸",
+    "entity": "BARINGS BANK",
+    "category": "True Crime & Fraudes",
+    "slug": "2026-11-10_short_barings-bank-y-nick-leeson-el-trade",
+    "day": "Individual",
+    "completed_at": "2026-11-10 21:33:01"
+  },
+  {
+    "topic_es": "Barings Bank y Nick Leeson: El Trader que Hundió un Banco de 200 Años",
+    "topic_en": "Barings Bank & Nick Leeson: The Rogue Trader Who Broke Queen's Bank",
+    "entity": "Barings Bank",
+    "category": "True Crime & Fraudes",
+    "slug": "barings-bank-y-nick-leeson-el-trader-que-hundio-un",
+    "day": "Individual",
+    "completed_at": "2026-11-10 21:33:02"
+  },
+  {
+    "topic_es": "Uber aplastó a los Taxis Operando Fuera de la Ley 🚖",
+    "topic_en": "Uber Crushed Taxis With Illegal Spy Software 🚖",
+    "entity": "UBER",
+    "category": "Shorts",
+    "slug": "2026-11-10_short_uber-vs-taxis-la-guerra-fuera-de-la",
+    "day": "Individual",
+    "completed_at": "2026-11-10 21:38:29"
+  },
+  {
+    "topic_es": "Uber vs Taxis: La Guerra fuera de la ley que Cambió el Transporte Para Siempre",
+    "topic_en": "Uber vs Taxis: The Illegal War That Changed Transport Forever",
+    "entity": "Uber vs Taxis",
+    "category": "Guerras Empresariales",
+    "slug": "",
+    "day": "Miércoles",
+    "completed_at": "2026-11-10 21:38:30"
+  },
+  {
+    "topic_es": "Meta e Instagram: Los Papeles Secretos 🤯",
+    "topic_en": "Instagram & Meta: The Secret Internal Files 🚨",
+    "entity": "META",
+    "category": "Guerra Psicológica & Adicción",
+    "slug": "2026-11-10_short_meta-e-instagram-los-papeles-secret",
+    "day": "Individual",
+    "completed_at": "2026-11-10 21:44:05"
+  },
+  {
+    "topic_es": "Meta e Instagram: Los Papeles Secretos sobre la Salud Mental",
+    "topic_en": "Instagram & Meta: The Secret Internal Files on Mental Health",
+    "entity": "Meta Platforms",
+    "category": "Guerra Psicológica & Adicción",
+    "slug": "",
+    "day": "Jueves",
+    "completed_at": "2026-11-10 21:44:06"
+  },
+  {
+    "topic_es": "Albemarle y la Guerra del Litio en Sudamérica 🔋",
+    "topic_en": "Albemarle & South America's Lithium War 🔋",
+    "entity": "ALBEMARLE",
+    "category": "Shorts",
+    "slug": "2026-11-10_short_la-guerra-del-litio-el-nuevo-oro-qu",
+    "day": "Individual",
+    "completed_at": "2026-11-10 21:50:24"
+  },
+  {
+    "topic_es": "La guerra del litio: El nuevo oro que está incendiando Sudamérica",
+    "topic_en": "The Lithium War: The new gold setting South America on fire",
+    "entity": "Albemarle Corporation",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "",
+    "day": "Viernes",
+    "completed_at": "2026-11-10 21:50:24"
+  },
+  {
+    "topic_es": "Adobe: La Trampa de los $600 Al Año Sin Salida 💳",
+    "topic_en": "Adobe: The $600/Year Trap With No Way Out 💳",
+    "entity": "ADOBE",
+    "category": "Shorts",
+    "slug": "2026-11-10_short_adobe-el-software-que-te-cobra-600-",
+    "day": "Individual",
+    "completed_at": "2026-11-10 21:56:47"
+  },
+  {
+    "topic_es": "Adobe: El Software que Te Cobra $600 al Año Sin Alternativa Real",
+    "topic_en": "Adobe: The Software Charging $600/Year With No Real Alternative",
+    "entity": "Adobe Inc.",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "",
+    "day": "Sábado",
+    "completed_at": "2026-11-10 21:56:47"
+  },
+  {
+    "topic_es": "Wilmar: El Monopolio del 50% de la Comida Mundial 🌴",
+    "topic_en": "Wilmar Controls 50% of the World's Supermarket Food 🌴",
+    "entity": "WILMAR INTL",
+    "category": "Shorts",
+    "slug": "2026-11-10_short_el-monopolio-del-hambre-el-agujero-",
+    "day": "Individual",
+    "completed_at": "2026-11-10 22:03:32"
+  },
+  {
+    "topic_es": "El monopolio del hambre: El agujero contable del aceite de palma de Wilmar",
+    "topic_en": "The Food empire: Wilmar International's Palm Oil Empire",
+    "entity": "Wilmar International",
+    "category": "Poder en la Sombra & Dinastías",
+    "slug": "",
+    "day": "Domingo",
+    "completed_at": "2026-11-10 22:03:33"
+  },
+  {
+    "topic_es": "WeWork y Adam Neumann: El Sistema Oculto Místico de 47.000 Millones",
+    "topic_en": "WeWork & Adam Neumann: The $47 Billion Real Estate Cult",
+    "entity": "WeWork",
+    "category": "Finanzas",
+    "slug": "wework-adam-neumann-secta-inmobiliaria",
+    "day": "Documental",
+    "completed_at": "2026-11-12 21:49:48"
+  },
+  {
+    "topic_es": "Crypto AG: La Empresa Suiza Vendida a la CIA 🕵️",
+    "topic_en": "Crypto AG: The Swiss Firm Owned by the CIA 🕵️",
+    "entity": "CRYPTO AG",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "2026-11-15_short_la-empresa-suiza-que-vendio-a-120-p",
+    "day": "Individual",
+    "completed_at": "2026-11-15 16:46:04"
+  },
+  {
+    "topic_es": "La Empresa Suiza que Vendió a 120 Países a la CIA 🕵️",
+    "topic_en": "Disney: The Conglomerate That Bought Your Entire Childhood",
+    "entity": "The Walt Disney Company",
+    "category": "Monopolios Cotidianos",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-11-15 16:46:05"
+  },
+  {
+    "topic_es": "Parmalat: La Quiebra de €14.000M Que Ocultó un Escáner 🥛",
+    "topic_en": "Parmalat: The $14B accounting trap Hidden by a Scanner 🥛",
+    "entity": "PARMALAT",
+    "category": "True Crime & Fraudes",
+    "slug": "2026-11-15_short_parmalat-la-quiebra-de-14-000-millo",
+    "day": "Individual",
+    "completed_at": "2026-11-15 16:51:18"
+  },
+  {
+    "topic_es": "Parmalat: La Quiebra de 14.000 Millones que Desapareció en un Escáner",
+    "topic_en": "Parmalat: The $14 Billion Milk Black Hole",
+    "entity": "Parmalat",
+    "category": "True Crime & Fraudes",
+    "slug": "parmalat-la-quiebra-de-14-000-millones-que-desapar",
+    "day": "Individual",
+    "completed_at": "2026-11-15 16:51:19"
+  },
+  {
+    "topic_es": "Roblox: El Casino Digital que Explota a los Niños 🎰",
+    "topic_en": "Roblox: The $30B Digital Sweatshop for Kids 🎰",
+    "entity": "ROBLOX CORP",
+    "category": "Shorts",
+    "slug": "2026-11-15_short_el-casino-de-los-ninos-la-adiccion-",
+    "day": "Individual",
+    "completed_at": "2026-11-15 17:02:00"
+  },
+  {
+    "topic_es": "El casino de los niños: La adicción programada de Roblox",
+    "topic_en": "Roblox: The Digital Sweatshop and Child Casino",
+    "entity": "Roblox Corporation",
+    "category": "Guerra Psicológica & Adicción",
+    "slug": "",
+    "day": "Jueves",
+    "completed_at": "2026-11-15 17:02:02"
+  },
+  {
+    "topic_es": "El imperio del Aguacate: Tu Guacamole Financia organismo 🥑",
+    "topic_en": "The Avocado Monopoly: Cartels Control Your Guacamole 🥑",
+    "entity": "AGUACATE",
+    "category": "Shorts",
+    "slug": "2026-11-15_short_la-monopolio-del-aguacate-los-carte",
+    "day": "Individual",
+    "completed_at": "2026-11-15 17:06:56"
+  },
+  {
+    "topic_es": "La monopolio del Aguacate: Los Cárteles que Controlan tu Guacamole",
+    "topic_en": "The Avocado monopoly: Drug Cartels Controlling Your Guacamole",
+    "entity": "Cárteles del Aguacate / Michoacán",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "",
+    "day": "Viernes",
+    "completed_at": "2026-11-15 17:06:56"
+  },
+  {
+    "topic_es": "Anthropic: El Monopolio de $965.000M Detrás de la IA 🤖",
+    "topic_en": "Anthropic: The $965B Monopoly Behind AI 🤖",
+    "entity": "ANTHROPIC",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "2026-11-15_short_anthropic-y-la-carrera-por-la-ia-se",
+    "day": "Individual",
+    "completed_at": "2026-11-15 17:11:58"
+  },
+  {
+    "topic_es": "Anthropic y la Carrera por la IA Segura: ¿Salvadores o Monopolistas?",
+    "topic_en": "Anthropic and the AI Safety Race: Saviors or Monopolists?",
+    "entity": "Anthropic",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "anthropic-y-la-carrera-por-la-ia-segura-salvadores",
+    "day": "Individual",
+    "completed_at": "2026-11-15 17:11:58"
+  },
+  {
+    "topic_es": "Samsung Controla el 20% de un País Entero 📱",
+    "topic_en": "Samsung Secretly Controls 20% of South Korea 📱",
+    "entity": "SAMSUNG",
+    "category": "Shorts",
+    "slug": "2026-11-15_short_como-samsung-supero-a-todos-el-cong",
+    "day": "Individual",
+    "completed_at": "2026-11-15 17:16:17"
+  },
+  {
+    "topic_es": "Cómo Samsung Superó a Todos: El Conglomerado que Gobierna un País",
+    "topic_en": "How Samsung Outsmarted Everyone: The Chaebol That Rules a Nation",
+    "entity": "Samsung Group",
+    "category": "Titanes & Innovación",
+    "slug": "",
+    "day": "Domingo",
+    "completed_at": "2026-11-15 17:16:17"
+  },
+  {
+    "topic_es": "BlackBerry: El Ascenso y Trágico Fin del Teléfono de los Presidentes",
+    "topic_en": "BlackBerry: The Rise and Fall of the Smartphone Pioneer",
+    "entity": "BlackBerry / RIM",
+    "category": "Tecnología / Negocios / Historia Corporativa",
+    "slug": "blackberry-ascenso-y-tragico-fin",
+    "day": "Documental",
+    "completed_at": "2026-11-27 01:00:21"
+  },
+  {
+    "topic_es": "Kodak: El Monopolio que Inventó la Cámara Digital y la Ocultó",
+    "topic_en": "Kodak: The Company That Invented Digital Photography and Refused to Use It",
+    "entity": "Kodak",
+    "category": "Tecnología / Finanzas / Negocios",
+    "slug": "kodak-el-monopolio-que-invento-la-camara-digital",
+    "day": "Documental",
+    "completed_at": "2026-11-30 11:06:36"
+  },
+  {
+    "topic_es": "El Dictador Silencioso de los Quirófanos: Da Vinci 🤖",
+    "topic_en": "The Silent Dictator of Operating Rooms: Da Vinci 🤖",
+    "entity": "DA VINCI",
+    "category": "Shorts",
+    "slug": "2026-12-01_short_el-monopolio-medico-del-cirujano-ro",
+    "day": "Individual",
+    "completed_at": "2026-12-01 16:42:27"
+  },
+  {
+    "topic_es": "El monopolio médico del cirujano robot: La dictadura de Da Vinci",
+    "topic_en": "The Robot Surgeon Monopoly: How Intuitive Surgical Rules Hospitals",
+    "entity": "Intuitive Surgical",
+    "category": "Monopolios Cotidianos",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-12-01 16:42:27"
+  },
+  {
+    "topic_es": "Apple Lisa y Newton: Los Fracasos de $35.000 Millones 💸",
+    "topic_en": "Apple Lisa & Newton: The $35 Billion Failures 💸",
+    "entity": "APPLE LISA Y NEWTON",
+    "category": "Shorts",
+    "slug": "2026-12-01_short_los-mayores-fracasos-tecnologicos-l",
+    "day": "Individual",
+    "completed_at": "2026-12-01 16:48:07"
+  },
+  {
+    "topic_es": "Los Mayores Fracasos Tecnológicos: Los Inventos Millonarios que Nadie Quiso",
+    "topic_en": "The Biggest Tech Failures Ever: Billion-Dollar Inventions Nobody Wanted",
+    "entity": "Fracasos Tech Legendarios",
+    "category": "Ascenso y Caída de Gigantes",
+    "slug": "",
+    "day": "Martes",
+    "completed_at": "2026-12-01 16:48:07"
+  },
+  {
+    "topic_es": "Stellantis: El Sabotaje de Carlos Tavares 🚗",
+    "topic_en": "Stellantis: Carlos Tavares and 14 Brands 🚗",
+    "entity": "STELLANTIS",
+    "category": "Guerras Empresariales",
+    "slug": "2026-12-01_short_stellantis-el-sabotaje-interno-de-c",
+    "day": "Individual",
+    "completed_at": "2026-12-01 16:53:19"
+  },
+  {
+    "topic_es": "Stellantis: El Sabotaje Interno de Carlos Tavares",
+    "topic_en": "Stellantis: Carlos Tavares and the Destruction of 14 Brands",
+    "entity": "Stellantis",
+    "category": "Guerras Empresariales",
+    "slug": "stellantis-el-sabotaje-interno-de-carlos-tavares",
+    "day": "Individual",
+    "completed_at": "2026-12-01 16:53:19"
+  },
+  {
+    "topic_es": "OnlyFans: El Dueño Que Ganó $500 Millones Sin Cara 🤯",
+    "topic_en": "OnlyFans: The Owner Made $500M Without Showing Face 🤯",
+    "entity": "ONLYFANS",
+    "category": "Shorts",
+    "slug": "2026-12-01_short_onlyfans-la-plataforma-que-se-queda",
+    "day": "Individual",
+    "completed_at": "2026-12-01 17:01:10"
+  },
+  {
+    "topic_es": "OnlyFans: La Plataforma que Se Queda con el 20% de Todo",
+    "topic_en": "OnlyFans: The Platform Taking 20% of Everything",
+    "entity": "OnlyFans / Fenix International",
+    "category": "Guerra Psicológica & Adicción",
+    "slug": "",
+    "day": "Jueves",
+    "completed_at": "2026-12-01 17:01:11"
+  },
+  {
+    "topic_es": "Vale S.A.: La Tragedia de Brumadinho ⛏️",
+    "topic_en": "Vale S.A.: The Cost of Iron Ore at Brumadinho ⛏️",
+    "entity": "VALE S.A.",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "2026-12-01_short_vale-y-brumadinho-la-tragedia-del-h",
+    "day": "Individual",
+    "completed_at": "2026-12-01 17:07:57"
+  },
+  {
+    "topic_es": "Vale y Brumadinho: La Tragedia del Hierro Brasileño",
+    "topic_en": "Vale S.A.: The Cost of Iron Ore at Brumadinho",
+    "entity": "Vale S.A.",
+    "category": "Geopolítica & Cuellos de Botella",
+    "slug": "vale-y-brumadinho-la-tragedia-del-hierro-brasileno",
+    "day": "Individual",
+    "completed_at": "2026-12-01 17:07:57"
+  },
+  {
+    "topic_es": "CrowdStrike: El Error de 10MB Que Paralizó el Planeta 💻",
+    "topic_en": "CrowdStrike: The 10MB Update That Froze Earth 💻",
+    "entity": "CROWDSTRIKE",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "2026-12-01_short_crowdstrike-el-error-de-software-qu",
+    "day": "Individual",
+    "completed_at": "2026-12-01 17:16:26"
+  },
+  {
+    "topic_es": "CrowdStrike: El Error de Software que Paralizó al Mundo en Julio 2024",
+    "topic_en": "CrowdStrike: The Software Bug That Crashed the World",
+    "entity": "CrowdStrike",
+    "category": "Inteligencia Artificial & Big Tech",
+    "slug": "crowdstrike-el-error-de-software-que-paralizo-al-m",
+    "day": "Individual",
+    "completed_at": "2026-12-01 17:16:27"
+  },
+  {
+    "topic_es": "Dyson: 5.127 Fracasos Hasta Ser Multimillonario 🤯",
+    "topic_en": "Dyson: 5,127 Failures Before Becoming a Billionaire 🤯",
+    "entity": "DYSON",
+    "category": "Shorts",
+    "slug": "2026-12-01_short_dyson-el-ingeniero-que-hizo-5-127-p",
+    "day": "Individual",
+    "completed_at": "2026-12-01 17:24:57"
+  },
+  {
+    "topic_es": "Dyson: El Ingeniero que Hizo 5.127 Prototipos Antes de Triunfar",
+    "topic_en": "Dyson: 5,127 Failed Prototypes Before Success",
+    "entity": "Dyson / James Dyson",
+    "category": "Titanes & Innovación",
+    "slug": "",
+    "day": "Domingo",
+    "completed_at": "2026-12-01 17:24:58"
+  },
+  {
+    "topic_es": "Red Bull y Dietrich Mateschitz: El Imperio que No Produce Nada",
+    "topic_en": "Red Bull: The Billion-Dollar Empire That Produces Nothing",
+    "entity": "Red Bull GmbH",
+    "category": "Finanzas / Negocios / Monopolios",
+    "slug": "red-bull-dietrich-mateschitz-imperio-sin-fabricas",
+    "day": "Documental",
+    "completed_at": "2026-12-03 13:22:33"
+  },
+  {
+    "topic_es": "Bitcoin y el Poder Oculto: Cómo los Mineros de Energía Controlan la Red Financiera",
+    "topic_en": "Bitcoin and Hidden Power: How Energy Miners Control the Financial Network",
+    "entity": "Bitcoin",
+    "category": "Tecnología / Geopolítica / Finanzas",
+    "slug": "bitcoin-mineros-energia-poder-oculto",
+    "day": "Documental",
+    "completed_at": "2026-12-10 23:00:29"
+  },
+  {
+    "topic_es": "800 Mil Neuronas Humanas Juegan Pong En Silicio 🧠",
+    "topic_en": "800K Human Neurons Played Pong On Silicon 🧠",
+    "entity": "CORTICAL LABS",
+    "category": "Shorts",
+    "slug": "2026-12-11_short_800-000-neuronas-humanas-vivas-apre",
+    "day": "Individual",
+    "completed_at": "2026-12-11 00:19:31"
+  },
+  {
+    "topic_es": "800.000 Neuronas Humanas Vivas Aprendieron a Jugar Pong en Silicio 🧠",
+    "topic_en": "800,000 Living Human Neurons Learned to Play Pong on a Chip 🧠",
+    "entity": "Organoides Cerebrales (DishBrain / Cortical Labs)",
+    "category": "IA & Robótica Extrema",
+    "slug": "",
+    "day": "Lunes",
+    "completed_at": "2026-12-11 00:19:32"
+  },
+  {
+    "topic_es": "Japón Lanzó un Satélite de Madera al Espacio 🪵",
+    "topic_en": "Japan Launched a Wooden Satellite to Space 🪵",
+    "entity": "SATÉLITE MADERA",
+    "category": "Shorts",
+    "slug": "2026-12-11_short_por-que-japon-lanzo-un-satelite-hec",
+    "day": "Individual",
+    "completed_at": "2026-12-11 00:25:09"
+  },
+  {
+    "topic_es": "Por Qué Japón Lanzó Un Satélite Hecho de Madera Al Espacio 🪵",
+    "topic_en": "Why Japan Launched a Wooden Satellite Into Orbit Instead of Aluminum 🪵",
+    "entity": "Satélite Maderero LignoSat",
+    "category": "Espacio & Astrofísica Imposible",
+    "slug": "",
+    "day": "Martes",
+    "completed_at": "2026-12-11 00:25:10"
+  },
+  {
+    "topic_es": "El Primer Reloj Nuclear Que No Pierde El Tiempo ⏱️",
+    "topic_en": "The First Nuclear Clock That Never Loses Time ⏱️",
+    "entity": "RELOJ NUCLEAR",
+    "category": "Shorts",
+    "slug": "2026-12-11_short_el-primer-reloj-nuclear-de-la-histo",
+    "day": "Individual",
+    "completed_at": "2026-12-11 00:32:02"
+  },
+  {
+    "topic_es": "El Primer Reloj Nuclear de la Historia Pierde Un Segundo Cada 300.000 Millones de Años ⏱️",
+    "topic_en": "The First Nuclear Clock Loses 1 Second Every 300 Billion Years ⏱️",
+    "entity": "Reloj Nuclear de Torio-229",
+    "category": "Nanotecnología, Chips & Física Cuántica",
+    "slug": "",
+    "day": "Miércoles",
+    "completed_at": "2026-12-11 00:32:03"
+  },
+  {
+    "topic_es": "La IA Que Diseñó Antídotos En Segundos 🐍",
+    "topic_en": "The AI That Designed Antidotes In Seconds 🐍",
+    "entity": "INTELIGENCIA ARTIFICIAL",
+    "category": "Shorts",
+    "slug": "2026-12-11_short_una-ia-invento-en-segundos-un-antid",
+    "day": "Individual",
+    "completed_at": "2026-12-11 00:39:09"
+  },
+  {
+    "topic_es": "Una IA Inventó En Segundos Un Antídoto Contra el Veneno de Cobra 🐍",
+    "topic_en": "AI Invented an Antivenom for Deadly Cobra Toxins in Seconds 🐍",
+    "entity": "Antídoto Diseñado por IA (RFdiffusion)",
+    "category": "Bioingeniería & Medicina Futurista",
+    "slug": "",
+    "day": "Jueves",
+    "completed_at": "2026-12-11 00:39:09"
+  },
+  {
+    "topic_es": "El Lago Africano Que Convierte Animales En Piedra 🦩",
+    "topic_en": "The African Lake That Turns Animals To Stone 🦩",
+    "entity": "LAGO NATRON",
+    "category": "Shorts",
+    "slug": "2026-12-11_short_el-lago-rojo-de-africa-que-conviert",
+    "day": "Individual",
+    "completed_at": "2026-12-11 00:45:35"
+  },
+  {
+    "topic_es": "El Lago Rojo De África Que Convierte En Piedra A Cualquier Ave Que Cae Dentro 🦩",
+    "topic_en": "The Blood-Red African Lake That Calcifies Animals Into Stone Statues 🦩",
+    "entity": "Lago Natron Tanzania",
+    "category": "Naturaleza Extrema & Tierra Oculta",
+    "slug": "",
+    "day": "Viernes",
+    "completed_at": "2026-12-11 00:45:35"
+  },
+  {
+    "topic_es": "La Señal Espacial de 72 Segundos Que Nadie Explica 📡",
+    "topic_en": "The 72-Second Space Signal No One Can Explain 📡",
+    "entity": "SEÑAL WOW",
+    "category": "Shorts",
+    "slug": "2026-12-11_short_la-misteriosa-senal-de-72-segundos-",
+    "day": "Individual",
+    "completed_at": "2026-12-11 00:51:50"
+  },
+  {
+    "topic_es": "La Misteriosa Señal de 72 Segundos Que Paralizó A Los Astrónomos En 1977 📡",
+    "topic_en": "The 72-Second Deep Space Signal That Stunned Astronomers in 1977 📡",
+    "entity": "Señal Wow 1977 & Láser Masers Naturales",
+    "category": "Misterios Científicos & Archivos Desclasificados",
+    "slug": "",
+    "day": "Sábado",
+    "completed_at": "2026-12-11 00:51:50"
+  },
+  {
+    "topic_es": "El Banco Mundial de Semillas Que Salvará el Mundo 🧊",
+    "topic_en": "The Arctic Seed Vault That Will Save Humanity 🧊",
+    "entity": "BÓVEDA ÁRTICA",
+    "category": "Shorts",
+    "slug": "2026-12-11_short_la-boveda-bajo-el-hielo-del-artico-",
+    "day": "Individual",
+    "completed_at": "2026-12-11 00:57:02"
+  },
+  {
+    "topic_es": "La Bóveda Bajo El Hielo del Ártico Donde Se Guarda El Futuro de La Humanidad ❄️",
+    "topic_en": "Inside the Arctic Doomsday Vault Protecting Humanity's Food Supply ❄️",
+    "entity": "Bóveda del Fin del Mundo en Svalbard",
+    "category": "Ingeniería Imposible & Megaestructuras",
+    "slug": "",
+    "day": "Domingo",
+    "completed_at": "2026-12-11 00:57:03"
+  },
+  {
+    "topic_es": "El hongo que devora radiación en Chernóbil 🍄",
+    "topic_en": "The Radiation-Devouring Fungus of Chernobyl",
+    "entity": "",
+    "category": "Tecnología / Ciencia / Espacio",
+    "slug": "el-hongo-que-devora-radiacion-en-chernobil",
+    "day": "Documental",
+    "completed_at": "2026-12-13 15:17:26"
   }
 ]
