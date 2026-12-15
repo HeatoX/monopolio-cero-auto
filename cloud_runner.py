@@ -167,6 +167,7 @@ def _find_latest_output_folder(before_set: set[Path], is_short: bool) -> Optiona
 def main() -> None:
     parser = argparse.ArgumentParser(description="Monopolio Cero — Cloud Autonomous Runner ($0)")
     parser.add_argument("--mode", choices=["short", "largo"], default="short")
+    parser.add_argument("--count", type=str, default="auto", help="1, 2, o auto (el Bot Analista decide 1 o 2 Shorts)")
     parser.add_argument("--topic", type=str, default="")
     parser.add_argument("--upload-youtube", action="store_true")
     parser.add_argument("--privacy", type=str, default=os.getenv("YOUTUBE_PRIVACY", "public"))
@@ -188,53 +189,72 @@ def main() -> None:
     _activate_free_cloud_bypass()
 
     state = _load_state()
-    topic = args.topic.strip() or _pick_fresh_topic(state)
     is_short = args.mode == "short"
+
+    # Decisión adaptativa de cantidad diaria de Shorts (1 o 2 según tracción del Bot Analista)
+    run_count = 1
+    if is_short and not args.topic.strip():
+        if args.count.strip().lower() == "auto":
+            try:
+                from modules.monopolio_growth_analyst import load_monopolio_insights
+                ins = load_monopolio_insights() or {}
+                top_s = ins.get("top_shorts") or []
+                best_vpd = float(top_s[0].get("views_per_day", 0)) if top_s else 0.0
+                # Sube a 2 Shorts diarios si el canal está en impulso viral (>=150 vistas/día) o fase inicial (<5 videos)
+                run_count = 2 if (best_vpd >= 150.0 or int(ins.get("total_analyzed", 0)) < 5) else 1
+                logger.info("📈 [Auto-Cadencia] Bot Analista decidió producir %d Short(s) hoy (mejor velocidad=%.1f/día).", run_count, best_vpd)
+            except Exception:
+                run_count = 1
+        else:
+            run_count = max(1, min(2, int(args.count)))
 
     es_dir = ROOT / "LISTOS_PARA_SUBIR" / "ES"
     es_dir.mkdir(parents=True, exist_ok=True)
-    before_dirs = {p for p in es_dir.iterdir() if p.is_dir()}
 
-    logger.info("🎬 Iniciando MONOPOLIO CERO [%s]: %s", args.mode.upper(), topic)
+    for iter_idx in range(1, run_count + 1):
+        topic = args.topic.strip() or _pick_fresh_topic(state)
+        before_dirs = {p for p in es_dir.iterdir() if p.is_dir()}
+        logger.info("🎬 Iniciando MONOPOLIO CERO [%s %d/%d]: %s", args.mode.upper(), iter_idx, run_count, topic)
 
-    out_folder: Optional[Path] = None
-    if is_short:
-        from modules.shorts import generate_independent_short
-        slug = f"short_{datetime.datetime.now().strftime('%Y%m%d_%H%M')}"
-        out_folder = es_dir / slug
-        generate_independent_short(topic, out_folder, lang="es")
-    else:
-        import run as mc_run
-        ns = argparse.Namespace(tema=topic, idioma="es", solo_es=True, preview=False, estilo="monopolio")
-        mc_run.cmd_largo(ns)
-        out_folder = _find_latest_output_folder(before_dirs, is_short=False)
+        out_folder: Optional[Path] = None
+        if is_short:
+            from modules.shorts import generate_independent_short
+            slug = f"short_{datetime.datetime.now().strftime('%Y%m%d_%H%M')}_{iter_idx}"
+            out_folder = es_dir / slug
+            generate_independent_short(topic, out_folder, lang="es")
+        else:
+            import run as mc_run
+            ns = argparse.Namespace(tema=topic, idioma="es", solo_es=True, preview=False, estilo="monopolio")
+            mc_run.cmd_largo(ns)
+            out_folder = _find_latest_output_folder(before_dirs, is_short=False)
 
-    if not out_folder or not out_folder.is_dir():
-        out_folder = _find_latest_output_folder(before_dirs, is_short=is_short)
+        if not out_folder or not out_folder.is_dir():
+            out_folder = _find_latest_output_folder(before_dirs, is_short=is_short)
 
-    if not out_folder:
-        raise RuntimeError("No se encontró la carpeta de video generada en LISTOS_PARA_SUBIR/ES")
+        if not out_folder:
+            raise RuntimeError("No se encontró la carpeta de video generada en LISTOS_PARA_SUBIR/ES")
 
-    yt_res: Optional[Dict[str, Any]] = None
-    tok_path = ROOT / "brain" / "youtube_token.json"
-    if args.upload_youtube and tok_path.is_file() and tok_path.stat().st_size > 20:
-        from modules.youtube_uploader import auto_publish_from_folder
-        yt_res = auto_publish_from_folder(str(out_folder), lang="es", privacy=args.privacy)
-        logger.info("🚀 Resultado YouTube: %s", yt_res)
-    elif args.upload_youtube:
-        logger.info("ℹ️ Sin token OAuth de @MONOPOLIOCERO aún: video enviado a Telegram listo para subir.")
+        yt_res: Optional[Dict[str, Any]] = None
+        tok_path = ROOT / "brain" / "youtube_token.json"
+        if args.upload_youtube and tok_path.is_file() and tok_path.stat().st_size > 20:
+            from modules.youtube_uploader import auto_publish_from_folder
+            yt_res = auto_publish_from_folder(str(out_folder), lang="es", privacy=args.privacy)
+            logger.info("🚀 Resultado YouTube: %s", yt_res)
+        elif args.upload_youtube:
+            logger.info("ℹ️ Sin token OAuth de @MONOPOLIOCERO aún: video enviado a Telegram listo para subir.")
 
-    _notify_telegram(out_folder, yt_res, topic, is_short=is_short)
+        _notify_telegram(out_folder, yt_res, topic, is_short=is_short)
 
-    state.setdefault("used_topics", []).append(topic)
-    state.setdefault("history", []).append({
-        "date": datetime.datetime.now().isoformat(timespec="seconds"),
-        "mode": args.mode,
-        "topic": topic,
-        "youtube": (yt_res or {}).get("url", ""),
-    })
-    _save_state(state)
-    logger.info("✨ Monopolio Cero completado en %.1fs -> %s", time.time() - t0, out_folder)
+        state.setdefault("used_topics", []).append(topic)
+        state.setdefault("history", []).append({
+            "date": datetime.datetime.now().isoformat(timespec="seconds"),
+            "mode": args.mode,
+            "topic": topic,
+            "youtube": (yt_res or {}).get("url", ""),
+        })
+        _save_state(state)
+
+    logger.info("✨ Monopolio Cero completado (%d video(s)) en %.1fs", run_count, time.time() - t0)
 
 
 if __name__ == "__main__":

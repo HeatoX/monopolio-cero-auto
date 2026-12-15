@@ -4,8 +4,8 @@ on:
   schedule:
     # 1 Short TODOS los días a las 16:30 UTC (12:30 PM Venezuela/Miami - Mediodía)
     - cron: "30 16 * * *"
-    # 1 Documental Largo (16:9) SOLO Domingos a las 22:30 UTC (6:30 PM Venezuela/Miami)
-    - cron: "30 22 * * 0"
+    # 1 Documental Largo (16:9) Jueves y Domingo a las 22:30 UTC (6:30 PM Venezuela/Miami)
+    - cron: "30 22 * * 4,0"
   workflow_dispatch:
     inputs:
       mode:
@@ -63,7 +63,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           YOUTUBE_PRIVACY: ${{ github.event.inputs.privacy || secrets.YOUTUBE_PRIVACY || 'public' }}
-          PIPELINE_MODE: ${{ github.event.schedule == '30 22 * * 0' && 'largo' || (github.event.inputs.mode || 'short') }}
+          PIPELINE_MODE: ${{ github.event.schedule == '30 22 * * 4,0' && 'largo' || (github.event.inputs.mode || 'short') }}
         run: |
           python cloud_runner.py --mode "$PIPELINE_MODE" --upload-youtube --privacy "$YOUTUBE_PRIVACY"
 
