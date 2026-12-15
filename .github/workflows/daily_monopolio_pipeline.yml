@@ -1,0 +1,75 @@
+name: Monopolio Cero — Piloto Automático ($0)
+
+on:
+  schedule:
+    # 1 Short TODOS los días a las 16:30 UTC (12:30 PM Venezuela/Miami - Mediodía)
+    - cron: "30 16 * * *"
+    # 1 Documental Largo (16:9) SOLO Domingos a las 22:30 UTC (6:30 PM Venezuela/Miami)
+    - cron: "30 22 * * 0"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Modo (short o largo)"
+        required: false
+        default: "short"
+      privacy:
+        description: "Visibilidad en YouTube (public, unlisted, private)"
+        required: false
+        default: "public"
+
+permissions:
+  contents: write
+
+jobs:
+  produce-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system FFmpeg and fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: |
+          pip install -q -r requirements.txt google-genai edge-tts pedalboard imageio-ffmpeg Pillow numpy requests pyyaml python-dotenv google-api-python-client google-auth-oauthlib
+
+      - name: Restore YouTube OAuth token (@MONOPOLIOCERO)
+        env:
+          YOUTUBE_TOKEN_B64: ${{ secrets.YOUTUBE_TOKEN_B64 }}
+        run: |
+          mkdir -p brain
+          if [ -n "$YOUTUBE_TOKEN_B64" ]; then
+            echo "$YOUTUBE_TOKEN_B64" | base64 -d > brain/youtube_token.json
+          fi
+
+      - name: Produce & publish to YouTube + Telegram
+        env:
+          FREE_CLOUD_MODE: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YOUTUBE_PRIVACY: ${{ github.event.inputs.privacy || secrets.YOUTUBE_PRIVACY || 'public' }}
+          PIPELINE_MODE: ${{ github.event.schedule == '30 22 * * 0' && 'largo' || (github.event.inputs.mode || 'short') }}
+        run: |
+          python cloud_runner.py --mode "$PIPELINE_MODE" --upload-youtube --privacy "$YOUTUBE_PRIVACY"
+
+      - name: Save anti-repetition state
+        run: |
+          git config user.name "MonopolioCero Bot"
+          git config user.email "bot@monopoliocero.local"
+          git add brain/cloud_rotation_state.json || true
+          git diff --staged --quiet || (git commit -m "chore: update rotation state" && git push)
