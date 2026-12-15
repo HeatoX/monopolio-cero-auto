@@ -65,30 +65,42 @@ def _save_state(state: Dict[str, Any]) -> None:
     STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def _pick_fresh_topic(state: Dict[str, Any]) -> str:
+def _pick_fresh_topic(state: Dict[str, Any], panel: str = "monopolio") -> str:
+    """Elige un tema inédito del panel 'monopolio' (Finanzas & Poder) o 'sapiens' (Ciencia & Misterios)."""
     import random
     used = {t.lower().strip() for t in state.get("used_topics", [])}
-    candidates = list(SEED_TOPICS)
+    candidates: List[str] = []
 
-    # Incorporar temas del catálogo existente si está disponible
-    try:
-        from modules import topic_catalog  # type: ignore
-        for attr in ("TOPICS", "TOPIC_CATALOG", "CATALOG", "ALL_TOPICS"):
-            raw = getattr(topic_catalog, attr, None)
-            if isinstance(raw, list):
-                for item in raw:
-                    if isinstance(item, dict):
-                        t = item.get("title") or item.get("titulo") or item.get("topic")
-                    else:
-                        t = str(item)
-                    if t and str(t) not in candidates:
-                        candidates.append(str(t))
-    except Exception:
-        pass
+    if panel == "sapiens":
+        try:
+            from modules.topic_catalog_sapiens import get_sapiens_catalog_topics
+            for item in get_sapiens_catalog_topics():
+                t = item.get("title") or item.get("titulo") or item.get("topic") if isinstance(item, dict) else str(item)
+                if t and str(t) not in candidates:
+                    candidates.append(str(t))
+        except Exception:
+            pass
+        if not candidates:
+            candidates = [
+                "El enigma científico del tiempo: por qué el universo no tiene un reloj único",
+                "Los océanos ocultos bajo el hielo del sistema solar que podrían albergar vida",
+            ]
+    else:
+        candidates = list(SEED_TOPICS)
+        try:
+            from modules import topic_catalog  # type: ignore
+            for attr in ("TOPICS", "TOPIC_CATALOG", "CATALOG", "ALL_TOPICS"):
+                raw = getattr(topic_catalog, attr, None)
+                if isinstance(raw, list):
+                    for item in raw:
+                        t = item.get("title") or item.get("titulo") or item.get("topic") if isinstance(item, dict) else str(item)
+                        if t and str(t) not in candidates:
+                            candidates.append(str(t))
+        except Exception:
+            pass
 
     unused = [c for c in candidates if c.lower().strip() not in used]
     if unused:
-        # Auto-optimización: ponderar temas según los pilares ganadores de Monopolio Cero
         try:
             from modules.monopolio_growth_analyst import classify_power_pillar, load_monopolio_insights
             weights = (load_monopolio_insights() or {}).get("pillar_weights") or {}
@@ -98,7 +110,7 @@ def _pick_fresh_topic(state: Dict[str, Any]) -> str:
         except Exception:
             pass
         return unused[0]
-    return f"Investigación profunda: {candidates[0]}"
+    return f"Investigación profunda ({panel}): {candidates[0]}"
 
 
 def _activate_free_cloud_bypass() -> None:
@@ -191,40 +203,41 @@ def main() -> None:
     state = _load_state()
     is_short = args.mode == "short"
 
-    # Decisión adaptativa de cantidad diaria de Shorts (1 o 2 según tracción del Bot Analista)
-    run_count = 1
-    if is_short and not args.topic.strip():
-        if args.count.strip().lower() == "auto":
-            try:
-                from modules.monopolio_growth_analyst import load_monopolio_insights
-                ins = load_monopolio_insights() or {}
-                top_s = ins.get("top_shorts") or []
-                best_vpd = float(top_s[0].get("views_per_day", 0)) if top_s else 0.0
-                # Sube a 2 Shorts diarios si el canal está en impulso viral (>=150 vistas/día) o fase inicial (<5 videos)
-                run_count = 2 if (best_vpd >= 150.0 or int(ins.get("total_analyzed", 0)) < 5) else 1
-                logger.info("📈 [Auto-Cadencia] Bot Analista decidió producir %d Short(s) hoy (mejor velocidad=%.1f/día).", run_count, best_vpd)
-            except Exception:
-                run_count = 1
+    # Plan dual para Monopolio Cero (Finanzas & Poder + Ciencia & Misterios Sapiens):
+    # - Shorts diarios: 2 Shorts/día (1 Finanzas & Poder + 1 Ciencia & Misterios) salvo que se pida --count 1
+    # - Largos: Jueves = Ciencia & Misterios (sapiens) | Domingo = Finanzas & Poder (monopolio)
+    panels_to_run: List[str]
+    if is_short:
+        if args.topic.strip():
+            panels_to_run = ["monopolio"]
+        elif args.count.strip() == "1":
+            panels_to_run = ["monopolio"]
         else:
-            run_count = max(1, min(2, int(args.count)))
+            panels_to_run = ["monopolio", "sapiens"]
+            logger.info("📈 [Plan Dual Diario] Producirá 2 Shorts: 1 Finanzas & Poder + 1 Ciencia & Misterios (Sapiens).")
+    else:
+        # Jueves (weekday==3) -> Ciencia & Misterios (Sapiens); Domingo u otros -> Finanzas & Poder (Monopolio)
+        weekday = datetime.date.today().weekday()
+        panels_to_run = ["sapiens"] if weekday == 3 else ["monopolio"]
+        logger.info("🎬 [Plan Dual Largo] Panel del día: %s", panels_to_run[0].upper())
 
     es_dir = ROOT / "LISTOS_PARA_SUBIR" / "ES"
     es_dir.mkdir(parents=True, exist_ok=True)
 
-    for iter_idx in range(1, run_count + 1):
-        topic = args.topic.strip() or _pick_fresh_topic(state)
+    for iter_idx, panel in enumerate(panels_to_run, start=1):
+        topic = args.topic.strip() or _pick_fresh_topic(state, panel=panel)
         before_dirs = {p for p in es_dir.iterdir() if p.is_dir()}
-        logger.info("🎬 Iniciando MONOPOLIO CERO [%s %d/%d]: %s", args.mode.upper(), iter_idx, run_count, topic)
+        logger.info("🎬 Iniciando MONOPOLIO CERO [%s %d/%d | %s]: %s", args.mode.upper(), iter_idx, len(panels_to_run), panel.upper(), topic)
 
         out_folder: Optional[Path] = None
         if is_short:
             from modules.shorts import generate_independent_short
-            slug = f"short_{datetime.datetime.now().strftime('%Y%m%d_%H%M')}_{iter_idx}"
+            slug = f"short_{panel}_{datetime.datetime.now().strftime('%Y%m%d_%H%M')}_{iter_idx}"
             out_folder = es_dir / slug
             generate_independent_short(topic, out_folder, lang="es")
         else:
             import run as mc_run
-            ns = argparse.Namespace(tema=topic, idioma="es", solo_es=True, preview=False, estilo="monopolio")
+            ns = argparse.Namespace(tema=topic, idioma="es", solo_es=True, preview=False, estilo=panel)
             mc_run.cmd_largo(ns)
             out_folder = _find_latest_output_folder(before_dirs, is_short=False)
 
@@ -249,12 +262,13 @@ def main() -> None:
         state.setdefault("history", []).append({
             "date": datetime.datetime.now().isoformat(timespec="seconds"),
             "mode": args.mode,
+            "panel": panel,
             "topic": topic,
             "youtube": (yt_res or {}).get("url", ""),
         })
         _save_state(state)
 
-    logger.info("✨ Monopolio Cero completado (%d video(s)) en %.1fs", run_count, time.time() - t0)
+    logger.info("✨ Monopolio Cero completado (%d video(s)) en %.1fs", len(panels_to_run), time.time() - t0)
 
 
 if __name__ == "__main__":

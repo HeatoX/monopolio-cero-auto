@@ -33,6 +33,7 @@ POWER_PILLARS: Dict[str, List[str]] = {
     "tecnologia_semiconductores": ["asml", "nvidia", "tsmc", "chips", "silicio", "ia", "inteligencia artificial", "apple", "google"],
     "fraudes_colapsos": ["enron", "fraude", "colapso", "quiebra", "kodak", "boeing", "escándalo", "estafa"],
     "recursos_geopolitica": ["petróleo", "diamantes", "comida", "energía", "país", "guerra", "geopolítica", "oro"],
+    "ciencia_misterios_sapiens": ["misterio", "ciencia", "universo", "océano", "espacio", "cerebro", "enigma", "historia", "planeta", "sapiens"],
 }
 
 
