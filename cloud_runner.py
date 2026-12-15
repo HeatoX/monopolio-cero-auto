@@ -179,7 +179,8 @@ def _find_latest_output_folder(before_set: set[Path], is_short: bool) -> Optiona
 def main() -> None:
     parser = argparse.ArgumentParser(description="Monopolio Cero — Cloud Autonomous Runner ($0)")
     parser.add_argument("--mode", choices=["short", "largo"], default="short")
-    parser.add_argument("--count", type=str, default="auto", help="1, 2, o auto (el Bot Analista decide 1 o 2 Shorts)")
+    parser.add_argument("--panel", choices=["auto", "monopolio", "sapiens"], default="auto")
+    parser.add_argument("--count", type=str, default="1", help="1 o 2 Shorts")
     parser.add_argument("--topic", type=str, default="")
     parser.add_argument("--upload-youtube", action="store_true")
     parser.add_argument("--privacy", type=str, default=os.getenv("YOUTUBE_PRIVACY", "public"))
@@ -203,23 +204,15 @@ def main() -> None:
     state = _load_state()
     is_short = args.mode == "short"
 
-    # Plan dual para Monopolio Cero (Finanzas & Poder + Ciencia & Misterios Sapiens):
-    # - Shorts diarios: 2 Shorts/día (1 Finanzas & Poder + 1 Ciencia & Misterios) salvo que se pida --count 1
-    # - Largos: Jueves = Ciencia & Misterios (sapiens) | Domingo = Finanzas & Poder (monopolio)
     panels_to_run: List[str]
-    if is_short:
-        if args.topic.strip():
-            panels_to_run = ["monopolio"]
-        elif args.count.strip() == "1":
-            panels_to_run = ["monopolio"]
-        else:
-            panels_to_run = ["monopolio", "sapiens"]
-            logger.info("📈 [Plan Dual Diario] Producirá 2 Shorts: 1 Finanzas & Poder + 1 Ciencia & Misterios (Sapiens).")
+    if args.panel != "auto":
+        panels_to_run = [args.panel]
+    elif is_short:
+        panels_to_run = ["monopolio"] if (args.topic.strip() or args.count.strip() == "1") else ["monopolio", "sapiens"]
     else:
-        # Jueves (weekday==3) -> Ciencia & Misterios (Sapiens); Domingo u otros -> Finanzas & Poder (Monopolio)
         weekday = datetime.date.today().weekday()
         panels_to_run = ["sapiens"] if weekday == 3 else ["monopolio"]
-        logger.info("🎬 [Plan Dual Largo] Panel del día: %s", panels_to_run[0].upper())
+    logger.info("📈 [Monopolio Cero] Paneles a ejecutar hoy (%s): %s", args.mode.upper(), panels_to_run)
 
     es_dir = ROOT / "LISTOS_PARA_SUBIR" / "ES"
     es_dir.mkdir(parents=True, exist_ok=True)

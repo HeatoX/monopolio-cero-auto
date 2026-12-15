@@ -2,9 +2,11 @@ name: Monopolio Cero — Piloto Automático ($0)
 
 on:
   schedule:
-    # 1 Short TODOS los días a las 16:30 UTC (12:30 PM Venezuela/Miami - Mediodía)
+    # Short #1 (Finanzas & Poder): todos los días a las 12:30 PM hora local (16:30 UTC)
     - cron: "30 16 * * *"
-    # 1 Documental Largo (16:9) Jueves y Domingo a las 22:30 UTC (6:30 PM Venezuela/Miami)
+    # Short #2 (Ciencia & Misterios Sapiens): todos los días a las 8:05 PM hora local (00:05 UTC)
+    - cron: "5 0 * * *"
+    # Documental Largo (Jueves = Ciencia & Misterios | Domingo = Finanzas & Poder) a las 6:30 PM hora local (22:30 UTC)
     - cron: "30 22 * * 4,0"
   workflow_dispatch:
     inputs:
@@ -12,6 +14,10 @@ on:
         description: "Modo (short o largo)"
         required: false
         default: "short"
+      panel:
+        description: "Panel (auto, monopolio, sapiens)"
+        required: false
+        default: "auto"
       privacy:
         description: "Visibilidad en YouTube (public, unlisted, private)"
         required: false
@@ -64,8 +70,9 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           YOUTUBE_PRIVACY: ${{ github.event.inputs.privacy || secrets.YOUTUBE_PRIVACY || 'public' }}
           PIPELINE_MODE: ${{ github.event.schedule == '30 22 * * 4,0' && 'largo' || (github.event.inputs.mode || 'short') }}
+          PIPELINE_PANEL: ${{ github.event.schedule == '5 0 * * *' && 'sapiens' || (github.event.schedule == '30 16 * * *' && 'monopolio' || (github.event.inputs.panel || 'auto')) }}
         run: |
-          python cloud_runner.py --mode "$PIPELINE_MODE" --upload-youtube --privacy "$YOUTUBE_PRIVACY"
+          python cloud_runner.py --mode "$PIPELINE_MODE" --panel "$PIPELINE_PANEL" --count 1 --upload-youtube --privacy "$YOUTUBE_PRIVACY"
 
       - name: Save anti-repetition state
         run: |
