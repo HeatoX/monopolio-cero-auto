@@ -1,13 +1,6 @@
 name: Monopolio Cero — Piloto Automático ($0)
 
 on:
-  schedule:
-    # Short #1 (Finanzas & Poder): todos los días a las 12:30 PM hora local (16:30 UTC)
-    - cron: "30 16 * * *"
-    # Short #2 (Ciencia & Misterios Sapiens): todos los días a las 8:05 PM hora local (00:05 UTC)
-    - cron: "5 0 * * *"
-    # Documental Largo (Jueves = Ciencia & Misterios | Domingo = Finanzas & Poder) a las 6:30 PM hora local (22:30 UTC)
-    - cron: "30 22 * * 4,0"
   workflow_dispatch:
     inputs:
       mode:
