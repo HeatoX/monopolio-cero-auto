@@ -115,13 +115,14 @@ def _extract_tiktok_caption(folder: Path, fallback_topic: str) -> str:
     return f"{fallback_topic} 🔥 #MonopolioCero #Finanzas #Negocios #Curiosidades #AprendeEnTikTok"[:2150]
 
 
-def _upload_video_chunks(upload_url: str, video_path: Path, chunk_size: int) -> bool:
-    """Sube el MP4 a TikTok por bloques PUT con Content-Range."""
+def _upload_video_chunks(upload_url: str, video_path: Path, chunk_size: int, total_chunks: int) -> bool:
+    """Sube el MP4 a TikTok por bloques PUT con Content-Range (el último bloque absorbe el resto)."""
     total_size = video_path.stat().st_size
     sent = 0
     with open(video_path, "rb") as fh:
-        while sent < total_size:
-            chunk = fh.read(chunk_size)
+        for idx in range(total_chunks):
+            read_len = (total_size - sent) if (idx == total_chunks - 1) else chunk_size
+            chunk = fh.read(read_len)
             if not chunk:
                 break
             start = sent
@@ -155,9 +156,13 @@ def auto_publish_short_to_tiktok(
         return {"status": "error", "message": f"No se encontró SHORT.mp4 en {folder}"}
 
     video_size = video_path.stat().st_size
-    # TikTok permite chunks entre 5MB y 64MB (o archivo completo si <= 64MB)
-    chunk_size = min(video_size, 10 * 1024 * 1024)
-    total_chunks = max(1, math.ceil(video_size / chunk_size))
+    # Regla oficial TikTok v2: si <= 64MB enviar en 1 solo bloque; si > 64MB, total_chunk_count = floor(video_size / chunk_size)
+    if video_size <= 64 * 1024 * 1024:
+        chunk_size = video_size
+        total_chunks = 1
+    else:
+        chunk_size = 10 * 1024 * 1024
+        total_chunks = max(1, video_size // chunk_size)
 
     mode = (publish_mode or os.getenv("TIKTOK_PUBLISH_MODE", "inbox")).strip().lower()
     caption = _extract_tiktok_caption(folder, topic or folder.name)
@@ -211,7 +216,7 @@ def auto_publish_short_to_tiktok(
         if not upload_url:
             return {"status": "error", "message": f"TikTok no devolvió upload_url: {body}"}
 
-        ok = _upload_video_chunks(upload_url, video_path, chunk_size)
+        ok = _upload_video_chunks(upload_url, video_path, chunk_size, total_chunks)
         if not ok:
             return {"status": "error", "message": "Error transfiriendo MP4 a TikTok."}
 
