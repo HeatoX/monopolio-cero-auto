@@ -293,7 +293,7 @@ def _fit_vertical_motion(src: Path, dst: Path, duration: float) -> bool:
     if src_d <= 0.5:
         return False
     grade = ("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
-             "eq=contrast=1.08:brightness=-0.02:saturation=0.95")
+             "eq=contrast=1.11:brightness=-0.02:saturation=1.10,unsharp=5:5:0.70,vignette=PI/6")
     pre = []
     if src_d >= duration - 0.05:
         offset = min(1.2, max(0.0, (src_d - duration) * 0.25))
@@ -306,7 +306,7 @@ def _fit_vertical_motion(src: Path, dst: Path, duration: float) -> bool:
         if pad > 0.01:
             vf += f",tpad=stop_mode=clone:stop_duration={pad:.3f}"
     cmd = ["ffmpeg", "-y", *pre, "-i", str(src), "-vf", vf, "-t", f"{duration:.3f}",
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "24", "-an", str(dst)]
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(FPS), "-an", str(dst)]
     try:
         subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=max(45, int(duration * 15)))
     except Exception as _e:
@@ -891,7 +891,7 @@ def acquire_real_shorts_assets(topic_title: str, script_text: str, work_dir: Pat
                 all_tokens.add(tok.lower())
 
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        "User-Agent": "MonopolioCeroEditorialBot/2.0 (https://youtube.com/@MONOPOLIOCERO; editorial@monopoliocero.local) Python-Requests"
     }
 
     brand_Lock_photos = []
@@ -2971,28 +2971,28 @@ def render_vertical_cinematic_clip(image_path: Path, out_mp4: Path, duration: fl
     m_type = motion_idx % 4
     if m_type == 0:
         # Push-in dinámico
-        zp_expr = f"zoompan=z='min(zoom+0.0008,1.14)':x='iw/2-(iw/zoom/2)':y='ih*0.42-(ih/zoom*0.42)':d={frames}:s=1080x1920:fps=24"
+        zp_expr = f"zoompan=z='min(zoom+0.0008,1.14)':x='iw/2-(iw/zoom/2)':y='ih*0.42-(ih/zoom*0.42)':d={frames}:s=1080x1920:fps={FPS}"
     elif m_type == 1:
         # Pull-out revelador (empieza en 1.14x y abre a 1.0x)
-        zp_expr = f"zoompan=z='if(eq(on,1),1.14,max(1.0,zoom-0.0008))':x='iw/2-(iw/zoom/2)':y='ih*0.42-(ih/zoom*0.42)':d={frames}:s=1080x1920:fps=24"
+        zp_expr = f"zoompan=z='if(eq(on,1),1.14,max(1.0,zoom-0.0008))':x='iw/2-(iw/zoom/2)':y='ih*0.42-(ih/zoom*0.42)':d={frames}:s=1080x1920:fps={FPS}"
     elif m_type == 2:
         # Tilt-up vertical con zoom suave
-        zp_expr = f"zoompan=z='1.10':x='iw/2-(iw/zoom/2)':y='max(0,(ih-ih/zoom)*(1-on/{frames}))':d={frames}:s=1080x1920:fps=24"
+        zp_expr = f"zoompan=z='1.10':x='iw/2-(iw/zoom/2)':y='max(0,(ih-ih/zoom)*(1-on/{frames}))':d={frames}:s=1080x1920:fps={FPS}"
     else:
         # Pan lateral sutil con push-in
-        zp_expr = f"zoompan=z='min(zoom+0.0006,1.12)':x='(iw-iw/zoom)*(on/{frames})':y='ih*0.40-(ih/zoom*0.40)':d={frames}:s=1080x1920:fps=24"
+        zp_expr = f"zoompan=z='min(zoom+0.0006,1.12)':x='(iw-iw/zoom)*(on/{frames})':y='ih*0.40-(ih/zoom*0.40)':d={frames}:s=1080x1920:fps={FPS}"
 
     if is_horizontal_or_portrait_box:
         fc = (
             f"[0:v]split=2[bg_raw][fg_raw];"
             f"[bg_raw]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:5,eq=brightness=-0.26:contrast=1.12[bg];"
             f"[fg_raw]scale=1020:1280:force_original_aspect_ratio=decrease,pad=1028:ih+8:4:4:color=0xc8a951@0.75[fg];"
-            f"[bg][fg]overlay=(W-w)/2:(H-h)/2-40,{zp_expr}"
+            f"[bg][fg]overlay=(W-w)/2:(H-h)/2-40,{zp_expr},unsharp=5:5:0.65,vignette=PI/6"
         )
         cmd = [
             "ffmpeg", "-y", "-loop", "1", "-i", str(image_path),
             "-filter_complex", fc, "-t", str(duration),
-            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "19", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
             "-an", str(out_mp4)
         ]
     else:
@@ -3000,12 +3000,12 @@ def render_vertical_cinematic_clip(image_path: Path, out_mp4: Path, duration: fl
             f"scale=1080:1920:force_original_aspect_ratio=increase,"
             f"crop=1080:1920:(iw-1080)/2:(ih-1920)*0.20,"
             f"{zp_expr},"
-            f"eq=contrast=1.12:brightness=0.01:saturation=1.08"
+            f"eq=contrast=1.12:brightness=0.00:saturation=1.10,unsharp=5:5:0.65,vignette=PI/6"
         )
         cmd = [
             "ffmpeg", "-y", "-loop", "1", "-i", str(image_path),
             "-vf", vf, "-t", str(duration),
-            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "19", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
             "-an", str(out_mp4)
         ]
 

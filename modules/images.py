@@ -67,12 +67,78 @@ _EXTRA_FRAMINGS = [
 ]
 
 
+def _try_gemini_native_image(sanitized_prompt: str, output_path: Path, aspect_ratio: str = "16:9") -> bool:
+    """Capa 1 ($0): Generación fotográfica nativa con Gemini (rotando las 3 claves de gemini_pool)."""
+    try:
+        from google import genai
+        from google.genai import types
+        from modules.gemini_pool import get_active_gemini_key, rotate_to_next_key, get_all_gemini_keys
+        from PIL import Image
+        import io
+    except Exception:
+        return False
+
+    keys = get_all_gemini_keys()
+    if not keys:
+        return False
+
+    orient_hint = "vertical 9:16 portrait framing" if aspect_ratio == "9:16" else "widescreen 16:9 cinematic framing"
+    full_prompt = f"{sanitized_prompt}. Compose in {orient_hint}. Ultra-sharp photorealistic editorial photography, zero text, zero watermark."
+    models_to_try = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"]
+
+    for attempt in range(min(3, len(keys) + 1)):
+        if attempt > 0:
+            rotate_to_next_key(reason=f"image_gen retry #{attempt}")
+        key = get_active_gemini_key()
+        if not key:
+            continue
+        client = genai.Client(api_key=key, http_options=types.HttpOptions(api_version="v1beta"))
+        for model_id in models_to_try:
+            try:
+                resp = client.models.generate_content(
+                    model=model_id,
+                    contents=full_prompt,
+                    config=types.GenerateContentConfig(response_modalities=["IMAGE"]),
+                )
+                for cand in (resp.candidates or []):
+                    for part in (cand.content.parts or []):
+                        inline = getattr(part, "inline_data", None)
+                        if inline and getattr(inline, "data", None) and len(inline.data) > 12000:
+                            img = Image.open(io.BytesIO(inline.data)).convert("RGB")
+                            tw, th = (1080, 1920) if aspect_ratio == "9:16" else (1920, 1080)
+                            # Recorte inteligente al aspect ratio objetivo sin deformar
+                            src_ratio = img.width / max(1, img.height)
+                            tgt_ratio = tw / th
+                            if src_ratio > tgt_ratio:
+                                nw = int(img.height * tgt_ratio)
+                                left = (img.width - nw) // 2
+                                img = img.crop((left, 0, left + nw, img.height))
+                            else:
+                                nh = int(img.width / tgt_ratio)
+                                top = int((img.height - nh) * 0.25)
+                                img = img.crop((0, top, img.width, top + nh))
+                            img = img.resize((tw, th), Image.Resampling.LANCZOS)
+                            img.save(output_path, format="JPEG", quality=93, subsampling=0)
+                            return output_path.exists() and output_path.stat().st_size > 15000
+            except Exception as exc:
+                err_s = str(exc).lower()
+                if any(k in err_s for k in ("429", "quota", "resource_exhausted", "rate")):
+                    break  # Rotar a la siguiente clave Gemini
+                continue
+    return False
+
+
 def _generate_free_flux_or_fallback(sanitized_prompt: str, output_path: Path, aspect_ratio: str = "16:9") -> float:
-    """Generación 100% gratuita ($0): Pollinations AI Flux -> Pexels/Pixabay -> fondo cinemático PIL."""
+    """Generación 100% gratuita ($0): Gemini Native Image 8K -> Pollinations Flux -> Pexels HD -> PIL."""
     import random
     import re
     import urllib.parse
 
+    # Capa 1: Gemini Native Image Generation (fotorrealismo superior usando las 3 claves rotativas)
+    if _try_gemini_native_image(sanitized_prompt, output_path, aspect_ratio=aspect_ratio):
+        return 0.0
+
+    # Capa 2: Pollinations Flux HD
     w, h = (768, 1344) if aspect_ratio == "9:16" else (1344, 768)
     enc_p = urllib.parse.quote(sanitized_prompt[:380])
     for attempt in range(2):
