@@ -100,6 +100,14 @@ def _pick_fresh_topic(state: Dict[str, Any], panel: str = "monopolio") -> str:
             pass
 
     unused = [c for c in candidates if c.lower().strip() not in used]
+    # Filtrar también temas que colisionen con documentales previos en la BD brain/
+    try:
+        from modules.brain import check_topic_similarity
+        non_colliding = [c for c in unused if not check_topic_similarity(c)[0]]
+        if non_colliding:
+            unused = non_colliding
+    except Exception:
+        pass
     if unused:
         try:
             from modules.monopolio_growth_analyst import classify_power_pillar, load_monopolio_insights

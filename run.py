@@ -90,10 +90,14 @@ def cmd_largo(args):
     is_dup, match, score = check_topic_similarity(tema)
     if is_dup and not preview:
         print(f"⚠️ ALERTA: El tema colisiona con un documental existente: '{match}' (Similitud: {score:.2f}).")
-        confirm = input("¿Deseas continuar de todas formas? (s/N): ").strip().lower()
-        if confirm != "s":
-            print("Operación cancelada para evitar videos repetidos.")
-            return
+        is_headless = os.getenv("FREE_CLOUD_MODE", "").strip() in {"1", "true", "yes"} or not sys.stdin.isatty()
+        if is_headless:
+            print("☁️ Modo cloud no interactivo: continuando sin pedir confirmación por consola.")
+        else:
+            confirm = input("¿Deseas continuar de todas formas? (s/N): ").strip().lower()
+            if confirm != "s":
+                print("Operación cancelada para evitar videos repetidos.")
+                return
 
     # 2. Generación del paquete documental con Gemini Pro
     print("📝 Generando guion cinematográfico, shot list y prompts visuales...")
