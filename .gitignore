@@ -36,3 +36,6 @@ __pycache__/
 *.db-*
 assets/music/
 
+
+# TikTok OAuth token (never commit)
+brain/tiktok_token.json

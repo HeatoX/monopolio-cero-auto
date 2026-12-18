@@ -41,16 +41,20 @@ jobs:
         run: |
           pip install -q -r requirements.txt google-genai edge-tts pedalboard imageio-ffmpeg Pillow numpy requests pyyaml python-dotenv google-api-python-client google-auth-oauthlib
 
-      - name: Restore YouTube OAuth token (@MONOPOLIOCERO)
+      - name: Restore YouTube & TikTok OAuth tokens (@MONOPOLIOCERO)
         env:
           YOUTUBE_TOKEN_B64: ${{ secrets.YOUTUBE_TOKEN_B64 }}
+          TIKTOK_TOKEN_B64: ${{ secrets.TIKTOK_TOKEN_B64 }}
         run: |
           mkdir -p brain
           if [ -n "$YOUTUBE_TOKEN_B64" ]; then
             echo "$YOUTUBE_TOKEN_B64" | base64 -d > brain/youtube_token.json
           fi
+          if [ -n "$TIKTOK_TOKEN_B64" ]; then
+            echo "$TIKTOK_TOKEN_B64" | base64 -d > brain/tiktok_token.json
+          fi
 
-      - name: Produce & publish to YouTube + Telegram
+      - name: Produce & publish to YouTube + TikTok + Telegram
         env:
           FREE_CLOUD_MODE: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -61,6 +65,9 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_PUBLISH_MODE: ${{ secrets.TIKTOK_PUBLISH_MODE || 'inbox' }}
           YOUTUBE_PRIVACY: ${{ github.event.inputs.privacy || secrets.YOUTUBE_PRIVACY || 'public' }}
           PIPELINE_MODE: ${{ github.event.schedule == '30 22 * * 4,0' && 'largo' || (github.event.inputs.mode || 'short') }}
           PIPELINE_PANEL: ${{ github.event.schedule == '5 0 * * *' && 'sapiens' || (github.event.schedule == '30 16 * * *' && 'monopolio' || (github.event.inputs.panel || 'auto')) }}

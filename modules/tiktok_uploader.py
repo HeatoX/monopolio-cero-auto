@@ -1,0 +1,228 @@
+"""TikTok Official Content Posting API v2 — MONOPOLIO CERO ($0).
+
+Soporta los 2 modos oficiales de TikTok Developers (developers.tiktok.com):
+- `inbox` (por defecto mientras TikTok aprueba la auditoría): sube el Short directo a
+  Borradores/Bandeja de TikTok (1 toque para publicar, cero baneos).
+- `direct` (una vez aprobada la app con scope `video.publish`): publica 100% automático
+  en perfil público con título y hashtags de FICHA_TIKTOK.txt.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import math
+import os
+import re
+import time
+from pathlib import Path
+from typing import Any, Dict, Optional
+
+import requests
+
+logger = logging.getLogger("MonopolioCero.TikTokUploader")
+
+ROOT = Path(__file__).resolve().parents[1]
+BRAIN_DIR = ROOT / "brain"
+TOKEN_FILE = BRAIN_DIR / "tiktok_token.json"
+
+TIKTOK_TOKEN_URL = "https://open.tiktokapis.com/v2/oauth/token/"
+TIKTOK_INBOX_INIT_URL = "https://open.tiktokapis.com/v2/post/publish/inbox/video/init/"
+TIKTOK_DIRECT_INIT_URL = "https://open.tiktokapis.com/v2/post/publish/video/init/"
+
+
+def load_tiktok_token() -> Optional[Dict[str, Any]]:
+    if not TOKEN_FILE.is_file() or TOKEN_FILE.stat().st_size < 20:
+        return None
+    try:
+        return json.loads(TOKEN_FILE.read_text(encoding="utf-8"))
+    except Exception as exc:
+        logger.warning("[tiktok] Error leyendo %s: %s", TOKEN_FILE, exc)
+        return None
+
+
+def save_tiktok_token(data: Dict[str, Any]) -> None:
+    BRAIN_DIR.mkdir(parents=True, exist_ok=True)
+    TOKEN_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def get_valid_access_token() -> Optional[str]:
+    """Devuelve un access_token válido de TikTok, refrescando automáticamente si venció."""
+    tok = load_tiktok_token()
+    if not tok:
+        return None
+
+    access_token = str(tok.get("access_token") or "").strip()
+    refresh_token = str(tok.get("refresh_token") or "").strip()
+    expires_at = float(tok.get("expires_at") or 0)
+
+    if access_token and expires_at > time.time() + 120:
+        return access_token
+
+    if not refresh_token:
+        return access_token or None
+
+    client_key = os.getenv("TIKTOK_CLIENT_KEY", "").strip() or str(tok.get("client_key") or "").strip()
+    client_secret = os.getenv("TIKTOK_CLIENT_SECRET", "").strip() or str(tok.get("client_secret") or "").strip()
+    if not client_key or not client_secret:
+        logger.warning("[tiktok] Falta TIKTOK_CLIENT_KEY / TIKTOK_CLIENT_SECRET para refrescar token.")
+        return access_token or None
+
+    try:
+        resp = requests.post(
+            TIKTOK_TOKEN_URL,
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            data={
+                "client_key": client_key,
+                "client_secret": client_secret,
+                "grant_type": "refresh_token",
+                "refresh_token": refresh_token,
+            },
+            timeout=25,
+        )
+        data = resp.json()
+        if resp.status_code == 200 and data.get("access_token"):
+            tok.update({
+                "access_token": data["access_token"],
+                "refresh_token": data.get("refresh_token") or refresh_token,
+                "expires_in": data.get("expires_in", 86400),
+                "expires_at": time.time() + float(data.get("expires_in", 86400)),
+                "open_id": data.get("open_id") or tok.get("open_id", ""),
+                "scope": data.get("scope") or tok.get("scope", ""),
+                "client_key": client_key,
+                "client_secret": client_secret,
+            })
+            save_tiktok_token(tok)
+            logger.info("[tiktok] 🔄 Token OAuth de TikTok refrescado correctamente.")
+            return tok["access_token"]
+        logger.warning("[tiktok] Error refrescando token (%s): %s", resp.status_code, str(data)[:200])
+    except Exception as exc:
+        logger.warning("[tiktok] Excepción refrescando token: %s", exc)
+
+    return access_token or None
+
+
+def _extract_tiktok_caption(folder: Path, fallback_topic: str) -> str:
+    """Lee FICHA_TIKTOK.txt si existe y arma una descripción limpia (<= 2200 chars)."""
+    ficha = folder / "FICHA_TIKTOK.txt"
+    if ficha.is_file():
+        raw = ficha.read_text(encoding="utf-8", errors="ignore").strip()
+        lines = [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.strip().startswith("===")]
+        cleaned = " ".join(lines)
+        cleaned = re.sub(r"\s+", " ", cleaned).strip()
+        if len(cleaned) >= 15:
+            return cleaned[:2150]
+    return f"{fallback_topic} 🔥 #MonopolioCero #Finanzas #Negocios #Curiosidades #AprendeEnTikTok"[:2150]
+
+
+def _upload_video_chunks(upload_url: str, video_path: Path, chunk_size: int) -> bool:
+    """Sube el MP4 a TikTok por bloques PUT con Content-Range."""
+    total_size = video_path.stat().st_size
+    sent = 0
+    with open(video_path, "rb") as fh:
+        while sent < total_size:
+            chunk = fh.read(chunk_size)
+            if not chunk:
+                break
+            start = sent
+            end = sent + len(chunk) - 1
+            headers = {
+                "Content-Type": "video/mp4",
+                "Content-Length": str(len(chunk)),
+                "Content-Range": f"bytes {start}-{end}/{total_size}",
+            }
+            r = requests.put(upload_url, headers=headers, data=chunk, timeout=180)
+            if r.status_code not in (200, 201, 206):
+                logger.warning("[tiktok] Fallo subiendo chunk %d-%d: %s %s", start, end, r.status_code, r.text[:180])
+                return False
+            sent = end + 1
+    return True
+
+
+def auto_publish_short_to_tiktok(
+    folder_path: str | Path,
+    topic: str = "",
+    publish_mode: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Sube SHORT.mp4 de una carpeta de Monopolio Cero a TikTok vía Content Posting API v2."""
+    access_token = get_valid_access_token()
+    if not access_token:
+        return {"status": "skipped", "message": "Sin token OAuth de TikTok (brain/tiktok_token.json)."}
+
+    folder = Path(folder_path)
+    video_path = folder / "SHORT.mp4"
+    if not video_path.is_file():
+        return {"status": "error", "message": f"No se encontró SHORT.mp4 en {folder}"}
+
+    video_size = video_path.stat().st_size
+    # TikTok permite chunks entre 5MB y 64MB (o archivo completo si <= 64MB)
+    chunk_size = min(video_size, 10 * 1024 * 1024)
+    total_chunks = max(1, math.ceil(video_size / chunk_size))
+
+    mode = (publish_mode or os.getenv("TIKTOK_PUBLISH_MODE", "inbox")).strip().lower()
+    caption = _extract_tiktok_caption(folder, topic or folder.name)
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json; charset=UTF-8",
+    }
+
+    if mode == "direct":
+        init_url = TIKTOK_DIRECT_INIT_URL
+        payload = {
+            "post_info": {
+                "title": caption,
+                "privacy_level": os.getenv("TIKTOK_PRIVACY_LEVEL", "PUBLIC_TO_EVERYONE"),
+                "disable_duet": False,
+                "disable_comment": False,
+                "disable_stitch": False,
+            },
+            "source_info": {
+                "source": "FILE_UPLOAD",
+                "video_size": video_size,
+                "chunk_size": chunk_size,
+                "total_chunk_count": total_chunks,
+            },
+        }
+    else:
+        init_url = TIKTOK_INBOX_INIT_URL
+        payload = {
+            "source_info": {
+                "source": "FILE_UPLOAD",
+                "video_size": video_size,
+                "chunk_size": chunk_size,
+                "total_chunk_count": total_chunks,
+            }
+        }
+
+    try:
+        r_init = requests.post(init_url, headers=headers, json=payload, timeout=30)
+        body = r_init.json()
+        err = body.get("error") or {}
+        if r_init.status_code != 200 or (err.get("code") and err.get("code") != "ok"):
+            # Si 'direct' falla por falta de auditoría, degradar automáticamente a 'inbox' (Borradores)
+            if mode == "direct":
+                logger.warning("[tiktok] Modo direct no aprobado aún (%s); cambiando a Borradores (inbox)...", err.get("message") or r_init.status_code)
+                return auto_publish_short_to_tiktok(folder_path, topic=topic, publish_mode="inbox")
+            return {"status": "error", "message": f"TikTok init error: {err or body}"}
+
+        data = body.get("data") or {}
+        upload_url = data.get("upload_url")
+        publish_id = data.get("publish_id", "")
+        if not upload_url:
+            return {"status": "error", "message": f"TikTok no devolvió upload_url: {body}"}
+
+        ok = _upload_video_chunks(upload_url, video_path, chunk_size)
+        if not ok:
+            return {"status": "error", "message": "Error transfiriendo MP4 a TikTok."}
+
+        label = "Publicado directo en TikTok" if mode == "direct" else "Enviado a Borradores de TikTok (listo para 1 toque)"
+        logger.info("🎵 [TikTok] ✅ %s (publish_id=%s)", label, publish_id)
+        return {
+            "status": "ok",
+            "mode": mode,
+            "publish_id": publish_id,
+            "message": f"{label} (ID: {publish_id})",
+        }
+    except Exception as exc:
+        logger.warning("[tiktok] Excepción subiendo Short: %s", exc)
+        return {"status": "error", "message": str(exc)}

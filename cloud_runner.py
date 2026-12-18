@@ -135,7 +135,13 @@ def _activate_free_cloud_bypass() -> None:
             logger.debug("Bypass ElevenLabsQuotaManager omitido: %s", exc)
 
 
-def _notify_telegram(folder: Path, yt_result: Optional[Dict[str, Any]], topic: str, is_short: bool) -> None:
+def _notify_telegram(
+    folder: Path,
+    yt_result: Optional[Dict[str, Any]],
+    topic: str,
+    is_short: bool,
+    tiktok_result: Optional[Dict[str, Any]] = None,
+) -> None:
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
@@ -144,11 +150,13 @@ def _notify_telegram(folder: Path, yt_result: Optional[Dict[str, Any]], topic: s
     import requests
     video_file = (folder / "SHORT.mp4") if is_short else (folder / "VIDEO.mp4")
     yt_url = (yt_result or {}).get("url") or ""
+    tt_msg = (tiktok_result or {}).get("message") if (tiktok_result or {}).get("status") == "ok" else ""
     fmt = "SHORT 9:16" if is_short else "DOCUMENTAL 16:9"
     caption = (
         f"🎬 *MONOPOLIO CERO — {fmt}*\n\n"
         f"📌 *Tema:* {topic}\n"
         + (f"🚀 *YouTube:* {yt_url}\n" if yt_url else "")
+        + (f"🎵 *TikTok:* {tt_msg}\n" if tt_msg else "")
     )[:1000]
 
     api = f"https://api.telegram.org/bot{token}"
@@ -206,6 +214,14 @@ def main() -> None:
     except Exception:
         pass
 
+    # Bot Analista Semanal de TikTok (métricas reales Display API v2)
+    try:
+        from modules.tiktok_growth_analyst import run_tiktok_growth_analysis, should_run_weekly_tiktok_analysis
+        if args.upload_youtube and should_run_weekly_tiktok_analysis():
+            run_tiktok_growth_analysis(notify_telegram=True)
+    except Exception:
+        pass
+
     t0 = time.time()
     _activate_free_cloud_bypass()
 
@@ -259,7 +275,18 @@ def main() -> None:
         elif args.upload_youtube:
             logger.info("ℹ️ Sin token OAuth de @MONOPOLIOCERO aún: video enviado a Telegram listo para subir.")
 
-        _notify_telegram(out_folder, yt_res, topic, is_short=is_short)
+        # Publicación automática en TikTok (solo Shorts 9:16 si existe brain/tiktok_token.json)
+        tt_res: Optional[Dict[str, Any]] = None
+        if is_short and args.upload_youtube:
+            try:
+                from modules.tiktok_uploader import auto_publish_short_to_tiktok
+                tt_res = auto_publish_short_to_tiktok(out_folder, topic=topic)
+                if tt_res.get("status") != "skipped":
+                    logger.info("🎵 Resultado TikTok: %s", tt_res)
+            except Exception as tt_err:
+                logger.warning("TikTok omitido por error no bloqueante: %s", tt_err)
+
+        _notify_telegram(out_folder, yt_res, topic, is_short=is_short, tiktok_result=tt_res)
 
         state.setdefault("used_topics", []).append(topic)
         state.setdefault("history", []).append({
