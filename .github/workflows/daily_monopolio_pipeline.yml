@@ -72,4 +72,4 @@ jobs:
           git config user.name "MonopolioCero Bot"
           git config user.email "bot@monopoliocero.local"
           git add brain/cloud_rotation_state.json || true
-          git diff --staged --quiet || (git commit -m "chore: update rotation state" && git push)
+          git diff --staged --quiet || (git commit -m "chore: update rotation state" && git pull --rebase origin main && git push)
