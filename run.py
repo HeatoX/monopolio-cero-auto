@@ -241,34 +241,38 @@ def cmd_largo(args):
         }
         generate_long_form_block(out_final_dir / "SUBIR_A_YOUTUBE.md", yt_data, lang=lang)
 
-        # 9. Paquete de YouTube Shorts 9:16
-        print(f"📱 Extrayendo YouTube Shorts verticales en [{lang_upper}]...")
-        shorts_dir = out_final_dir / "shorts"
-        generate_shorts_pack(
-            master_video_path=final_video_file,
-            shorts_data=doc_pkg.get("shorts_extracts", []),
-            output_dir=shorts_dir,
-            related_long_title=yt_meta.get(f"titles_{lang}", [tema])[0] if yt_meta.get(f"titles_{lang}") else tema,
-            lang=lang
-        )
+        _is_cloud = os.getenv("FREE_CLOUD_MODE", "").strip() in {"1", "true", "yes"}
+
+        # 9. Paquete de YouTube Shorts 9:16 (en modo cloud los Shorts tienen su propio cron dedicado)
+        if not _is_cloud:
+            print(f"📱 Extrayendo YouTube Shorts verticales en [{lang_upper}]...")
+            shorts_dir = out_final_dir / "shorts"
+            generate_shorts_pack(
+                master_video_path=final_video_file,
+                shorts_data=doc_pkg.get("shorts_extracts", []),
+                output_dir=shorts_dir,
+                related_long_title=yt_meta.get(f"titles_{lang}", [tema])[0] if yt_meta.get(f"titles_{lang}") else tema,
+                lang=lang
+            )
 
         # Copiar subtítulos
         src_srt = srt_es if lang == "es" else srt_en
         if src_srt and Path(src_srt).exists():
             shutil.copy2(src_srt, out_final_dir / "SUBTITULOS.srt")
 
-        # 10. Enjambre Autónomo de Control de Calidad y Benchmarking Competitivo (9 Agentes)
-        try:
-            from modules.qa_swarm import run_full_qa_swarm
-            print(f"\n🐝 Desplegando Enjambre de Control de Calidad (9 Agentes) para [{lang_upper}]...")
-            run_full_qa_swarm(
-                work_dir=work_dir,
-                export_dir=out_final_dir,
-                topic_title=topic_data.get(f"title_{lang}", tema),
-                log_callback=print
-            )
-        except Exception as e_qa:
-            print(f"⚠️ QA Swarm error: {e_qa}")
+        # 10. Enjambre Autónomo de Control de Calidad (en modo cloud se omite para no exceder timeout de Actions)
+        if not _is_cloud:
+            try:
+                from modules.qa_swarm import run_full_qa_swarm
+                print(f"\n🐝 Desplegando Enjambre de Control de Calidad (9 Agentes) para [{lang_upper}]...")
+                run_full_qa_swarm(
+                    work_dir=work_dir,
+                    export_dir=out_final_dir,
+                    topic_title=topic_data.get(f"title_{lang}", tema),
+                    log_callback=print
+                )
+            except Exception as e_qa:
+                print(f"⚠️ QA Swarm error: {e_qa}")
 
         print(f"\n🎉 DOCUMENTAL LISTO PARA SUBIR [{lang_upper}]:")
         print(f"👉 Carpeta: {out_final_dir}")

@@ -787,7 +787,7 @@ def _synthesize_gemini_tts_chunk(chunk_text: str, out_wav: Path, voice_name: str
 
         try:
 
-            client = genai.Client(api_key=key)
+            client = genai.Client(api_key=key, http_options=types.HttpOptions(api_version="v1beta"))
 
             resp = client.models.generate_content(
 

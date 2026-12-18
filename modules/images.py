@@ -67,21 +67,72 @@ _EXTRA_FRAMINGS = [
 ]
 
 
+def _generate_free_flux_or_fallback(sanitized_prompt: str, output_path: Path, aspect_ratio: str = "16:9") -> float:
+    """Generación 100% gratuita ($0): Pollinations AI Flux -> Pexels/Pixabay -> fondo cinemático PIL."""
+    import random
+    import re
+    import urllib.parse
+
+    w, h = (768, 1344) if aspect_ratio == "9:16" else (1344, 768)
+    enc_p = urllib.parse.quote(sanitized_prompt[:380])
+    for attempt in range(2):
+        try:
+            seed = random.randint(1, 999999)
+            poll_url = f"https://image.pollinations.ai/prompt/{enc_p}?width={w}&height={h}&nologo=true&model=flux&seed={seed}"
+            p_resp = requests.get(poll_url, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+            if p_resp.status_code == 200 and len(p_resp.content) > 12000:
+                with open(output_path, "wb") as f:
+                    f.write(p_resp.content)
+                return 0.0
+        except Exception:
+            pass
+
+    # Fallback 2: Pexels photo HD si hay API key
+    pexels_key = os.getenv("PEXELS_API_KEY", "").strip()
+    if pexels_key:
+        try:
+            q_words = [w_ for w_ in re.findall(r"[A-Za-z]{4,}", sanitized_prompt) if w_.lower() not in {"ultra", "photorealistic", "cinematic", "vertical", "documentary", "film", "still", "dramatic", "lighting", "strictly", "text", "letters", "watermark", "anamorphic", "chiaroscuro", "fincher", "style", "sleek", "dark", "architectural", "environment"}][:4]
+            query = " ".join(q_words) or "dark finance skyscraper"
+            orient = "portrait" if aspect_ratio == "9:16" else "landscape"
+            r = requests.get(
+                "https://api.pexels.com/v1/search",
+                headers={"Authorization": pexels_key},
+                params={"query": query, "orientation": orient, "per_page": 5},
+                timeout=15,
+            )
+            photos = (r.json() or {}).get("photos") or [] if r.status_code == 200 else []
+            if photos:
+                src = photos[random.randint(0, len(photos) - 1)].get("src", {})
+                img_u = src.get("large2x") or src.get("large") or src.get("original")
+                if img_u:
+                    ir = requests.get(img_u, timeout=20)
+                    if ir.status_code == 200 and len(ir.content) > 12000:
+                        with open(output_path, "wb") as f:
+                            f.write(ir.content)
+                        return 0.0
+        except Exception:
+            pass
+
+    # Fallback 3 garantizado: fondo cinemático oscuro degradado con PIL (evita FileNotFoundError en FFmpeg)
+    from PIL import Image, ImageDraw
+    img = Image.new("RGB", (w, h), (12, 16, 26))
+    draw = ImageDraw.Draw(img)
+    for y in range(h):
+        ratio = y / max(1, h - 1)
+        r_c = int(10 + 18 * (1 - abs(ratio - 0.5) * 2))
+        g_c = int(14 + 22 * (1 - abs(ratio - 0.5) * 2))
+        b_c = int(26 + 38 * (1 - abs(ratio - 0.5) * 2))
+        draw.line([(0, y), (w, y)], fill=(r_c, g_c, b_c))
+    img.save(output_path, format="JPEG", quality=90)
+    return 0.0
+
+
 def generate_flux_image(prompt: str, output_path: Path, model_name: str = "black-forest-labs/flux-schnell", aspect_ratio: str = "16:9", raw_prompt: bool = False) -> float:
-    """Genera una imagen con Replicate y la guarda localmente. Retorna el costo estimado en USD."""
-    import replicate
-
-
-    api_token = os.getenv("REPLICATE_API_TOKEN")
-    if not api_token:
-        raise ValueError("REPLICATE_API_TOKEN no configurada en config/.env")
-
-
+    """Genera una imagen con Replicate (o Pollinations Flux $0 en modo cloud) y la guarda localmente."""
+    output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-
     import re
-
 
     # Sanitización estricta de prompts para evitar que Flux dibuje carpetas, periódicos o carteles con texto falso en inglés roto
     banned_terms = [
@@ -95,14 +146,10 @@ def generate_flux_image(prompt: str, output_path: Path, model_name: str = "black
         r"passports?", r"ledgers?", r"certificates?", r"contracts?", r"reports?", r"forms?", r"letterhead", r"diplomas?", r"licen[sc]e", r"ID\s*cards?", r"labeled", r"labels?", r"stamped", r"binders?", r"files?\s+on", r"papers?"
     ]
     sanitized_prompt = prompt
-    # Eliminar frases entre comillas que inducen a Flux a escribir texto corrupto
     sanitized_prompt = re.sub(r"[\x22\x27][^\x22\x27]{2,45}[\x22\x27]", "", sanitized_prompt)
     for bt in banned_terms:
         sanitized_prompt = re.sub(rf"\b{bt}\b", "sleek dark architectural environment", sanitized_prompt, flags=re.IGNORECASE)
 
-
-    # Usar descriptores puramente ópticos/fotográficos (evitar 'no text/no letters' que en T5 activa tokens de texto)
-    # Si es una miniatura (thumb_*), usar estética de póster viral ultra-vibrante y brillante en vez de pared oscura minimalista
     is_thumb = output_path.name.lower().startswith("thumb_") or "youtube thumbnail" in prompt.lower() or "movie poster" in prompt.lower()
     if raw_prompt:
         sanitized_prompt = sanitized_prompt.strip()
@@ -119,6 +166,16 @@ def generate_flux_image(prompt: str, output_path: Path, model_name: str = "black
             + ", 35mm anamorphic film still, photorealistic, minimalist blank metallic and glass surfaces, "
               "shallow depth of field, moody chiaroscuro lighting, Fincher style"
         )
+
+    api_token = os.getenv("REPLICATE_API_TOKEN", "").strip()
+    free_cloud = os.getenv("FREE_CLOUD_MODE", "").strip() in {"1", "true", "yes"}
+    if free_cloud or not api_token:
+        return _generate_free_flux_or_fallback(sanitized_prompt, output_path, aspect_ratio=aspect_ratio)
+
+    try:
+        import replicate
+    except ImportError:
+        return _generate_free_flux_or_fallback(sanitized_prompt, output_path, aspect_ratio=aspect_ratio)
 
     input_data = {
         "prompt": sanitized_prompt,

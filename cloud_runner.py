@@ -246,6 +246,8 @@ def main() -> None:
             from modules.youtube_uploader import auto_publish_from_folder
             yt_res = auto_publish_from_folder(str(out_folder), lang="es", privacy=args.privacy)
             logger.info("🚀 Resultado YouTube: %s", yt_res)
+            if not yt_res or not yt_res.get("url"):
+                raise RuntimeError(f"Fallo publicando en YouTube (@MONOPOLIOCERO): {yt_res}")
         elif args.upload_youtube:
             logger.info("ℹ️ Sin token OAuth de @MONOPOLIOCERO aún: video enviado a Telegram listo para subir.")
 

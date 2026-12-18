@@ -55,20 +55,15 @@ def _get_authenticated_service():
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
 
-    secrets_path = CLIENT_SECRETS if CLIENT_SECRETS.exists() else (ROOT / "config" / "client_secrets.json")
-    if not secrets_path.exists():
-        print(f"[youtube] ⚠️ No se encontró {CLIENT_SECRETS} ni config/client_secrets.json")
-        print("[youtube] Descarga client_secrets.json desde Google Cloud Console")
-        return None
-
     creds = None
     BRAIN_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Cargar token existente
+    # Cargar token existente primero (en GitHub Actions no existe client_secrets.json; el token ya trae client_id/secret/refresh_token)
     if TOKEN_FILE.exists():
         try:
             creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
-        except Exception:
+        except Exception as e:
+            print(f"[youtube] ⚠️ Error leyendo {TOKEN_FILE}: {e}")
             creds = None
 
     # Refrescar o crear nuevas credenciales
@@ -76,13 +71,18 @@ def _get_authenticated_service():
         if creds and creds.expired and creds.refresh_token:
             try:
                 creds.refresh(Request())
-            except Exception:
+            except Exception as e:
+                print(f"[youtube] ⚠️ Error refrescando token OAuth: {e}")
                 creds = None
         if not creds:
+            secrets_path = CLIENT_SECRETS if CLIENT_SECRETS.exists() else (ROOT / "config" / "client_secrets.json")
+            if not secrets_path.exists():
+                print(f"[youtube] ❌ Sin token válido y no se encontró {CLIENT_SECRETS} ni config/client_secrets.json")
+                return None
             flow = InstalledAppFlow.from_client_secrets_file(str(secrets_path), SCOPES)
             creds = flow.run_local_server(port=0)
-        # Guardar token
-        with open(TOKEN_FILE, "w") as f:
+        # Guardar token actualizado
+        with open(TOKEN_FILE, "w", encoding="utf-8") as f:
             f.write(creds.to_json())
 
     return build("youtube", "v3", credentials=creds)
