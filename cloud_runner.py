@@ -199,6 +199,7 @@ def main() -> None:
     parser.add_argument("--count", type=str, default="1", help="1 o 2 Shorts")
     parser.add_argument("--topic", type=str, default="")
     parser.add_argument("--upload-youtube", action="store_true")
+    parser.add_argument("--tiktok-only", action="store_true", help="Publicar solo en TikTok + Telegram (sin subir a YouTube)")
     parser.add_argument("--privacy", type=str, default=os.getenv("YOUTUBE_PRIVACY", "public"))
     parser.add_argument("--analyze-only", action="store_true")
     args = parser.parse_args()
@@ -266,7 +267,9 @@ def main() -> None:
 
         yt_res: Optional[Dict[str, Any]] = None
         tok_path = ROOT / "brain" / "youtube_token.json"
-        if args.upload_youtube and tok_path.is_file() and tok_path.stat().st_size > 20:
+        if args.tiktok_only:
+            logger.info("🎵 Modo --tiktok-only activo: omitiendo subida a YouTube.")
+        elif args.upload_youtube and tok_path.is_file() and tok_path.stat().st_size > 20:
             from modules.youtube_uploader import auto_publish_from_folder
             yt_res = auto_publish_from_folder(str(out_folder), lang="es", privacy=args.privacy, fallback_title=topic)
             logger.info("🚀 Resultado YouTube: %s", yt_res)
@@ -277,13 +280,17 @@ def main() -> None:
 
         # Publicación automática en TikTok (solo Shorts 9:16 si existe brain/tiktok_token.json)
         tt_res: Optional[Dict[str, Any]] = None
-        if is_short and args.upload_youtube:
+        if is_short and (args.upload_youtube or args.tiktok_only):
             try:
                 from modules.tiktok_uploader import auto_publish_short_to_tiktok
                 tt_res = auto_publish_short_to_tiktok(out_folder, topic=topic)
                 if tt_res.get("status") != "skipped":
                     logger.info("🎵 Resultado TikTok: %s", tt_res)
+                if args.tiktok_only and tt_res.get("status") != "ok":
+                    raise RuntimeError(f"Fallo publicando en TikTok (--tiktok-only): {tt_res}")
             except Exception as tt_err:
+                if args.tiktok_only:
+                    raise
                 logger.warning("TikTok omitido por error no bloqueante: %s", tt_err)
 
         _notify_telegram(out_folder, yt_res, topic, is_short=is_short, tiktok_result=tt_res)

@@ -15,6 +15,10 @@ on:
         description: "Visibilidad en YouTube (public, unlisted, private)"
         required: false
         default: "public"
+      target:
+        description: "Destino (all = YouTube+TikTok, tiktok_only = solo TikTok)"
+        required: false
+        default: "all"
 
 permissions:
   contents: write
@@ -71,8 +75,13 @@ jobs:
           YOUTUBE_PRIVACY: ${{ github.event.inputs.privacy || secrets.YOUTUBE_PRIVACY || 'public' }}
           PIPELINE_MODE: ${{ github.event.schedule == '30 22 * * 4,0' && 'largo' || (github.event.inputs.mode || 'short') }}
           PIPELINE_PANEL: ${{ github.event.schedule == '5 0 * * *' && 'sapiens' || (github.event.schedule == '30 16 * * *' && 'monopolio' || (github.event.inputs.panel || 'auto')) }}
+          PIPELINE_TARGET: ${{ github.event.inputs.target || 'all' }}
         run: |
-          python cloud_runner.py --mode "$PIPELINE_MODE" --panel "$PIPELINE_PANEL" --count 1 --upload-youtube --privacy "$YOUTUBE_PRIVACY"
+          if [ "$PIPELINE_TARGET" = "tiktok_only" ]; then
+            python cloud_runner.py --mode "$PIPELINE_MODE" --panel "$PIPELINE_PANEL" --count 1 --tiktok-only
+          else
+            python cloud_runner.py --mode "$PIPELINE_MODE" --panel "$PIPELINE_PANEL" --count 1 --upload-youtube --privacy "$YOUTUBE_PRIVACY"
+          fi
 
       - name: Save anti-repetition state
         run: |
