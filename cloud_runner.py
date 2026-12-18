@@ -151,12 +151,14 @@ def _notify_telegram(
     video_file = (folder / "SHORT.mp4") if is_short else (folder / "VIDEO.mp4")
     yt_url = (yt_result or {}).get("url") or ""
     tt_msg = (tiktok_result or {}).get("message") if (tiktok_result or {}).get("status") == "ok" else ""
+    tt_cap = (tiktok_result or {}).get("caption") or ""
     fmt = "SHORT 9:16" if is_short else "DOCUMENTAL 16:9"
     caption = (
         f"🎬 *MONOPOLIO CERO — {fmt}*\n\n"
         f"📌 *Tema:* {topic}\n"
         + (f"🚀 *YouTube:* {yt_url}\n" if yt_url else "")
         + (f"🎵 *TikTok:* {tt_msg}\n" if tt_msg else "")
+        + (f"\n📝 *Copy + Hashtags:*\n{tt_cap[:450]}\n" if tt_cap else "")
     )[:1000]
 
     api = f"https://api.telegram.org/bot{token}"

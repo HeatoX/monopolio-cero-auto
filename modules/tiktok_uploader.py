@@ -164,7 +164,8 @@ def auto_publish_short_to_tiktok(
         chunk_size = 10 * 1024 * 1024
         total_chunks = max(1, video_size // chunk_size)
 
-    mode = (publish_mode or os.getenv("TIKTOK_PUBLISH_MODE", "inbox")).strip().lower()
+    mode = (publish_mode or os.getenv("TIKTOK_PUBLISH_MODE", "direct")).strip().lower()
+    privacy_level = os.getenv("TIKTOK_PRIVACY_LEVEL", "PUBLIC_TO_EVERYONE").strip()
     caption = _extract_tiktok_caption(folder, topic or folder.name)
     headers = {
         "Authorization": f"Bearer {access_token}",
@@ -176,7 +177,7 @@ def auto_publish_short_to_tiktok(
         payload = {
             "post_info": {
                 "title": caption,
-                "privacy_level": os.getenv("TIKTOK_PRIVACY_LEVEL", "PUBLIC_TO_EVERYONE"),
+                "privacy_level": privacy_level,
                 "disable_duet": False,
                 "disable_comment": False,
                 "disable_stitch": False,
@@ -204,11 +205,22 @@ def auto_publish_short_to_tiktok(
         body = r_init.json()
         err = body.get("error") or {}
         if r_init.status_code != 200 or (err.get("code") and err.get("code") != "ok"):
-            # Si 'direct' falla por falta de auditoría, degradar automáticamente a 'inbox' (Borradores)
-            if mode == "direct":
-                logger.warning("[tiktok] Modo direct no aprobado aún (%s); cambiando a Borradores (inbox)...", err.get("message") or r_init.status_code)
-                return auto_publish_short_to_tiktok(folder_path, topic=topic, publish_mode="inbox")
-            return {"status": "error", "message": f"TikTok init error: {err or body}"}
+            err_code = str(err.get("code") or "")
+            # En Sandbox sin auditoría de Production, TikTok exige SELF_ONLY para Direct Post (con título + hashtags!)
+            if mode == "direct" and privacy_level != "SELF_ONLY" and (
+                "unaudited" in err_code.lower() or "private" in str(err.get("message") or "").lower() or "privacy" in str(err.get("message") or "").lower()
+            ):
+                logger.info("[tiktok] Sandbox requiere SELF_ONLY en Direct Post: reintentando con título y hashtags completos...")
+                payload["post_info"]["privacy_level"] = "SELF_ONLY"
+                privacy_level = "SELF_ONLY"
+                r_init = requests.post(init_url, headers=headers, json=payload, timeout=30)
+                body = r_init.json()
+                err = body.get("error") or {}
+            if r_init.status_code != 200 or (err.get("code") and err.get("code") != "ok"):
+                if mode == "direct":
+                    logger.warning("[tiktok] Modo direct rechazado (%s); cambiando a Borradores (inbox)...", err.get("message") or r_init.status_code)
+                    return auto_publish_short_to_tiktok(folder_path, topic=topic, publish_mode="inbox")
+                return {"status": "error", "message": f"TikTok init error: {err or body}"}
 
         data = body.get("data") or {}
         upload_url = data.get("upload_url")
@@ -220,12 +232,18 @@ def auto_publish_short_to_tiktok(
         if not ok:
             return {"status": "error", "message": "Error transfiriendo MP4 a TikTok."}
 
-        label = "Publicado directo en TikTok" if mode == "direct" else "Enviado a Borradores de TikTok (listo para 1 toque)"
+        if mode == "direct":
+            vis = "PÚBLICO" if privacy_level == "PUBLIC_TO_EVERYONE" else "PRIVADO (Sandbox, con título y hashtags)"
+            label = f"Publicado directo en TikTok [{vis}]"
+        else:
+            label = "Enviado a Borradores de TikTok (listo para 1 toque)"
         logger.info("🎵 [TikTok] ✅ %s (publish_id=%s)", label, publish_id)
         return {
             "status": "ok",
             "mode": mode,
+            "privacy_level": privacy_level if mode == "direct" else "inbox",
             "publish_id": publish_id,
+            "caption": caption,
             "message": f"{label} (ID: {publish_id})",
         }
     except Exception as exc:
