@@ -1,6 +1,7 @@
 {
   "used_topics": [
-    "El enigma científico del tiempo: por qué el universo no tiene un reloj único"
+    "El enigma científico del tiempo: por qué el universo no tiene un reloj único",
+    "Los océanos ocultos bajo el hielo del sistema solar que podrían albergar vida"
   ],
   "history": [
     {
@@ -8,6 +9,13 @@
       "mode": "short",
       "panel": "sapiens",
       "topic": "El enigma científico del tiempo: por qué el universo no tiene un reloj único",
+      "youtube": ""
+    },
+    {
+      "date": "2026-12-18T22:05:08",
+      "mode": "short",
+      "panel": "sapiens",
+      "topic": "Los océanos ocultos bajo el hielo del sistema solar que podrían albergar vida",
       "youtube": ""
     }
   ]
