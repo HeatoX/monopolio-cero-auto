@@ -49,7 +49,7 @@ SFX_DIR = ROOT / "assets" / "sfx"
 MUSIC_DIR = ROOT / "assets" / "music_library"
 
 W, H = 1080, 1920
-FPS = 24
+FPS = 30
 
 
 def _get_font(name: str, size: int) -> ImageFont.FreeTypeFont:
@@ -57,8 +57,11 @@ def _get_font(name: str, size: int) -> ImageFont.FreeTypeFont:
         FONTS_DIR / name,
         WIN_FONTS_DIR / name,
         FONTS_DIR / "Montserrat-Bold.ttf",
+        FONTS_DIR / "BebasNeue.ttf",
         FONTS_DIR / "Montserrat.ttf",
         FONTS_DIR / "Montserrat-Regular.ttf",
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
         WIN_FONTS_DIR / "arialbd.ttf",
         WIN_FONTS_DIR / "arial.ttf",
         WIN_FONTS_DIR / "segoeuib.ttf",

@@ -58,10 +58,10 @@ def _get_authenticated_service():
     creds = None
     BRAIN_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Cargar token existente primero (en GitHub Actions no existe client_secrets.json; el token ya trae client_id/secret/refresh_token)
+    # Cargar token existente primero (usar los scopes propios del token para evitar invalid_scope al refrescar)
     if TOKEN_FILE.exists():
         try:
-            creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+            creds = Credentials.from_authorized_user_file(str(TOKEN_FILE))
         except Exception as e:
             print(f"[youtube] ⚠️ Error leyendo {TOKEN_FILE}: {e}")
             creds = None
