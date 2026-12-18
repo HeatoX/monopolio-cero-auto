@@ -295,7 +295,8 @@ def get_video_analytics(video_id: str) -> dict | None:
 
 
 def auto_publish_from_folder(folder_path: str, lang: str = None,
-                             privacy: str = "public", publish_at: str = None) -> dict:
+                             privacy: str = "public", publish_at: str = None,
+                             fallback_title: str = "") -> dict:
     """Lee la ficha de YouTube de una carpeta (Short o Documental Largo) y sube automáticamente."""
     folder = Path(folder_path)
     if not folder.is_absolute():
@@ -318,14 +319,17 @@ def auto_publish_from_folder(folder_path: str, lang: str = None,
 
     txt = ficha.read_text(encoding="utf-8", errors="ignore")
 
-    # Extraer título (primera opción)
+    # Extraer título (soporta Opción A:, **Opción A:** `...`, Opción A (Principal):, [1] TÍTULOS, etc.)
     title_match = (
-        re.search(r"Opci[oó]n A:\s*(.+)", txt)
-        or re.search(r"Option A:\s*(.+)", txt)
+        re.search(r"Opci[oó]n\s+A(?:\s*\([^)]*\))?\*?\*?:\*?\*?\s*[`\"']?([^\n`\"']+)", txt, re.IGNORECASE)
+        or re.search(r"Option\s+A(?:\s*\([^)]*\))?\*?\*?:\*?\*?\s*[`\"']?([^\n`\"']+)", txt, re.IGNORECASE)
+        or re.search(r"\[1\][^\n]*\n+\s*(?:[-•*]|\d+[.)]|Opci[oó]n\s+[A-C][^:]*:)?\s*[`\"'*]*([^\n`\"']+)", txt, re.IGNORECASE)
         or re.search(r"1\.\s*\*\*(.+?)\*\*", txt)
-        or re.search(r"^#\s+(.+)", txt, re.MULTILINE)
     )
-    title = title_match.group(1).strip() if title_match else folder.name
+    raw_title = title_match.group(1).strip().strip("`*\"' ") if title_match else ""
+    if not raw_title or raw_title.lower().startswith("ficha de subida"):
+        raw_title = fallback_title.strip() or folder.name
+    title = raw_title[:98]
 
     # Extraer descripción
     desc_match = re.search(r"\[2\].*?:\s*\n(.+?)(?:\n-{5,}|\n\[)", txt, re.DOTALL)

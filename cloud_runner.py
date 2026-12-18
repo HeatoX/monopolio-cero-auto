@@ -268,7 +268,7 @@ def main() -> None:
         tok_path = ROOT / "brain" / "youtube_token.json"
         if args.upload_youtube and tok_path.is_file() and tok_path.stat().st_size > 20:
             from modules.youtube_uploader import auto_publish_from_folder
-            yt_res = auto_publish_from_folder(str(out_folder), lang="es", privacy=args.privacy)
+            yt_res = auto_publish_from_folder(str(out_folder), lang="es", privacy=args.privacy, fallback_title=topic)
             logger.info("🚀 Resultado YouTube: %s", yt_res)
             if not yt_res or not yt_res.get("url"):
                 raise RuntimeError(f"Fallo publicando en YouTube (@MONOPOLIOCERO): {yt_res}")
