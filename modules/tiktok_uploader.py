@@ -46,8 +46,12 @@ def save_tiktok_token(data: Dict[str, Any]) -> None:
     TOKEN_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def get_valid_access_token() -> Optional[str]:
-    """Devuelve un access_token válido de TikTok, refrescando automáticamente si venció."""
+_REFRESHED_THIS_PROCESS = False
+
+
+def get_valid_access_token(force_refresh: bool = False) -> Optional[str]:
+    """Devuelve un access_token válido de TikTok, refrescando automáticamente en cada run de GitHub Actions."""
+    global _REFRESHED_THIS_PROCESS
     tok = load_tiktok_token()
     if not tok:
         return None
@@ -56,7 +60,12 @@ def get_valid_access_token() -> Optional[str]:
     refresh_token = str(tok.get("refresh_token") or "").strip()
     expires_at = float(tok.get("expires_at") or 0)
 
-    if access_token and expires_at > time.time() + 120:
+    # En GitHub Actions el secreto TIKTOK_TOKEN_B64 guarda el access_token inicial (invalidado tras el 1er refresh),
+    # así que siempre refrescamos 1 vez por ejecución usando el refresh_token (válido 365 días).
+    in_ci = os.getenv("GITHUB_ACTIONS", "").lower() == "true"
+    need_refresh = force_refresh or (in_ci and not _REFRESHED_THIS_PROCESS) or (expires_at <= time.time() + 120)
+
+    if access_token and not need_refresh:
         return access_token
 
     if not refresh_token:
@@ -93,6 +102,7 @@ def get_valid_access_token() -> Optional[str]:
                 "client_secret": client_secret,
             })
             save_tiktok_token(tok)
+            _REFRESHED_THIS_PROCESS = True
             logger.info("[tiktok] 🔄 Token OAuth de TikTok refrescado correctamente.")
             return tok["access_token"]
         logger.warning("[tiktok] Error refrescando token (%s): %s", resp.status_code, str(data)[:200])
