@@ -2952,19 +2952,9 @@ def render_vertical_cinematic_clip(image_path: Path, out_mp4: Path, duration: fl
     try:
         with Image.open(image_path) as im:
             iw, ih = im.size
-            # Si no es vertical 9:16 (~0.5625), presentar como tarjeta flotante elegante con fondo difuminado (Estándar Warner)
-            if abs((iw / max(1, ih)) - 0.5625) > 0.08:
+            # Solo usar tarjeta centrada si la foto es claramente horizontal (paisaje); fotos verticales llenan 100% 1080x1920
+            if iw > ih * 1.15:
                 is_horizontal_or_portrait_box = True
-            else:
-                import cv2
-                if hasattr(cv2, "CascadeClassifier") and hasattr(cv2, "data"):
-                    g = cv2.cvtColor(np.array(im.convert("RGB")), cv2.COLOR_RGB2GRAY)
-                    cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-                    faces = cascade.detectMultiScale(g, 1.1, 3, minSize=(40, 40))
-                    if len(faces) > 0:
-                        _, fy, _, _ = max(faces, key=lambda b: b[2] * b[3])
-                        if fy < ih * 0.18:
-                            is_horizontal_or_portrait_box = True
     except Exception:
         pass
 
@@ -2986,7 +2976,7 @@ def render_vertical_cinematic_clip(image_path: Path, out_mp4: Path, duration: fl
         fc = (
             f"[0:v]split=2[bg_raw][fg_raw];"
             f"[bg_raw]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:5,eq=brightness=-0.26:contrast=1.12[bg];"
-            f"[fg_raw]scale=1020:1280:force_original_aspect_ratio=decrease,pad=1028:ih+8:4:4:color=0xc8a951@0.75[fg];"
+            f"[fg_raw]scale=1020:1280:force_original_aspect_ratio=decrease,pad=iw+8:ih+8:4:4:color=0xc8a951@0.75[fg];"
             f"[bg][fg]overlay=(W-w)/2:(H-h)/2-40,{zp_expr},unsharp=5:5:0.65,vignette=PI/6"
         )
         cmd = [

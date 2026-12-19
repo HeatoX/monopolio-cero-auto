@@ -103,15 +103,17 @@ def get_valid_access_token() -> Optional[str]:
 
 
 def _extract_tiktok_caption(folder: Path, fallback_topic: str) -> str:
-    """Lee FICHA_TIKTOK.txt si existe y arma una descripción limpia (<= 2200 chars)."""
+    """Extrae SOLO [1] CAPTION + [2] HASHTAGS limpios de FICHA_TIKTOK.txt (sin encabezados ni separadores)."""
     ficha = folder / "FICHA_TIKTOK.txt"
     if ficha.is_file():
         raw = ficha.read_text(encoding="utf-8", errors="ignore").strip()
-        lines = [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.strip().startswith("===")]
-        cleaned = " ".join(lines)
-        cleaned = re.sub(r"\s+", " ", cleaned).strip()
-        if len(cleaned) >= 15:
-            return cleaned[:2150]
+        cap_m = re.search(r"\[1\][^\n]*\n(.+?)(?:\n-{5,}|\n\[2\])", raw, re.DOTALL)
+        tag_m = re.search(r"\[2\][^\n]*\n(.+?)(?:\n-{5,}|\n\[3\]|\Z)", raw, re.DOTALL)
+        cap = re.sub(r"\s+", " ", cap_m.group(1)).strip() if cap_m else ""
+        tags = re.sub(r"\s+", " ", tag_m.group(1)).strip() if tag_m else ""
+        combined = f"{cap}\n\n{tags}".strip() if (cap or tags) else ""
+        if len(combined) >= 12:
+            return combined[:2150]
     return f"{fallback_topic} 🔥 #MonopolioCero #Finanzas #Negocios #Curiosidades #AprendeEnTikTok"[:2150]
 
 
