@@ -67,21 +67,43 @@ _EXTRA_FRAMINGS = [
 ]
 
 
+def _ensure_visible_image_luma(img_path: Path, min_luma: float = 36.0) -> None:
+    """Escudo Anti-Pantallas-Negras: si una imagen IA/stock sale demasiado oscura, eleva exposición automáticamente."""
+    try:
+        from PIL import Image, ImageEnhance, ImageStat
+        with Image.open(img_path) as im:
+            rgb = im.convert("RGB")
+            luma = float(ImageStat.Stat(rgb.convert("L")).mean[0])
+            if luma < min_luma:
+                factor = min(2.4, max(1.45, (min_luma + 18.0) / max(8.0, luma)))
+                rgb = ImageEnhance.Brightness(rgb).enhance(factor)
+                rgb = ImageEnhance.Contrast(rgb).enhance(1.10)
+                rgb.save(img_path, format="JPEG", quality=92)
+    except Exception:
+        pass
+
+
 def _generate_free_flux_or_fallback(sanitized_prompt: str, output_path: Path, aspect_ratio: str = "16:9") -> float:
-    """Generación 100% gratuita ($0) y fiel al guion: Pollinations AI -> Wikimedia real -> Pexels temático -> PIL."""
+    """Generación 100% gratuita ($0) y fiel al guion: Pollinations AI -> Pexels temático -> PIL."""
     import random
     import re
     import urllib.parse
 
     w, h = (768, 1344) if aspect_ratio == "9:16" else (1344, 768)
-    # Limpiar sufijos genéricos repetitivos para que la IA dibuje EXACTAMENTE la escena del guion
+    # Limpiar sufijos genéricos repetitivos y palabras que generan cuadros negros
     core_prompt = re.sub(
         r"Ultra-photorealistic\s+8k\s+vertical\s+9:16\s+(?:IMAX\s+science\s+)?documentary\s+(?:photograph|film\s+still)\s*:\s*",
         "",
         sanitized_prompt,
         flags=re.IGNORECASE,
     ).strip()
-    enc_p = urllib.parse.quote(core_prompt[:360])
+    core_prompt = re.sub(
+        r"\b(pitch[\s-]*black|total\s+darkness|completely\s+dark|pure\s+black|dark\s+void|black\s+screen)\b",
+        "dramatically illuminated with glowing amber and cyan volumetric light, clear visible details",
+        core_prompt,
+        flags=re.IGNORECASE,
+    )
+    enc_p = urllib.parse.quote((core_prompt[:340] + ", well-lit visible subject, never pure black"))
 
     # Capa 1: Pollinations AI (sin &model=flux para evitar 502 en cloud; 3 intentos con semillas distintas)
     for attempt in range(3):
@@ -92,6 +114,7 @@ def _generate_free_flux_or_fallback(sanitized_prompt: str, output_path: Path, as
             if p_resp.status_code == 200 and len(p_resp.content) > 15000 and "image" in (p_resp.headers.get("content-type") or "image").lower():
                 with open(output_path, "wb") as f:
                     f.write(p_resp.content)
+                _ensure_visible_image_luma(output_path)
                 return 0.0
         except Exception:
             pass

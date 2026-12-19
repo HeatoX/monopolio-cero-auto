@@ -2950,11 +2950,18 @@ def render_vertical_cinematic_clip(image_path: Path, out_mp4: Path, duration: fl
 
     is_horizontal_or_portrait_box = False
     try:
+        from PIL import ImageEnhance, ImageStat
         with Image.open(image_path) as im:
             iw, ih = im.size
             # Solo usar tarjeta centrada si la foto es claramente horizontal (paisaje); fotos verticales llenan 100% 1080x1920
             if iw > ih * 1.15:
                 is_horizontal_or_portrait_box = True
+            # Escudo Anti-Pantallas-Negras antes de animar Ken Burns
+            rgb = im.convert("RGB")
+            luma = float(ImageStat.Stat(rgb.convert("L")).mean[0])
+            if luma < 34.0:
+                factor = min(2.4, max(1.45, 52.0 / max(8.0, luma)))
+                ImageEnhance.Brightness(rgb).enhance(factor).save(image_path, format="JPEG", quality=92)
     except Exception:
         pass
 
