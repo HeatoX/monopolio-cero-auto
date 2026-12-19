@@ -83,8 +83,13 @@ jobs:
             python cloud_runner.py --mode "$PIPELINE_MODE" --panel "$PIPELINE_PANEL" --count 1 --upload-youtube --privacy "$YOUTUBE_PRIVACY"
           fi
 
-      - name: Save anti-repetition state
+      - name: Save anti-repetition state & rotated TikTok token
+        env:
+          GH_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT }}
         run: |
+          if [ -s brain/tiktok_token.json ] && [ -n "$GH_SECRETS_PAT" ]; then
+            GH_TOKEN="$GH_SECRETS_PAT" gh secret set TIKTOK_TOKEN_B64 --repo "${{ github.repository }}" --body "$(base64 -w0 brain/tiktok_token.json)" || true
+          fi
           git config user.name "MonopolioCero Bot"
           git config user.email "bot@monopoliocero.local"
           git add brain/cloud_rotation_state.json || true
