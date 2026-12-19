@@ -2,7 +2,8 @@
   "used_topics": [
     "El enigma científico del tiempo: por qué el universo no tiene un reloj único",
     "Los océanos ocultos bajo el hielo del sistema solar que podrían albergar vida",
-    "Investigación profunda (sapiens): El enigma científico del tiempo: por qué el universo no tiene un reloj único"
+    "Investigación profunda (sapiens): El enigma científico del tiempo: por qué el universo no tiene un reloj único",
+    "Cómo Nvidia pasó de tarjetas para videojuegos a controlar el futuro de la inteligencia artificial"
   ],
   "history": [
     {
@@ -25,6 +26,13 @@
       "panel": "sapiens",
       "topic": "Investigación profunda (sapiens): El enigma científico del tiempo: por qué el universo no tiene un reloj único",
       "youtube": "https://youtube.com/shorts/PMVlBHfPNBw"
+    },
+    {
+      "date": "2026-12-19T16:37:25",
+      "mode": "short",
+      "panel": "monopolio",
+      "topic": "Cómo Nvidia pasó de tarjetas para videojuegos a controlar el futuro de la inteligencia artificial",
+      "youtube": "https://youtube.com/shorts/SiMtc7sK-5A"
     }
   ],
   "analytics_insights": {
