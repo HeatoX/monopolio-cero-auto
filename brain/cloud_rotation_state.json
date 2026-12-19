@@ -1,7 +1,8 @@
 {
   "used_topics": [
     "El enigma científico del tiempo: por qué el universo no tiene un reloj único",
-    "Los océanos ocultos bajo el hielo del sistema solar que podrían albergar vida"
+    "Los océanos ocultos bajo el hielo del sistema solar que podrían albergar vida",
+    "Investigación profunda (sapiens): El enigma científico del tiempo: por qué el universo no tiene un reloj único"
   ],
   "history": [
     {
@@ -17,6 +18,110 @@
       "panel": "sapiens",
       "topic": "Los océanos ocultos bajo el hielo del sistema solar que podrían albergar vida",
       "youtube": ""
+    },
+    {
+      "date": "2026-12-19T00:05:31",
+      "mode": "short",
+      "panel": "sapiens",
+      "topic": "Investigación profunda (sapiens): El enigma científico del tiempo: por qué el universo no tiene un reloj único",
+      "youtube": "https://youtube.com/shorts/PMVlBHfPNBw"
     }
-  ]
+  ],
+  "analytics_insights": {
+    "updated_at": "2026-12-19T00:00:56",
+    "total_analyzed": 35,
+    "total_views": 12803,
+    "pillar_weights": {
+      "finanzas_bancos": 0.55,
+      "monopolios_corporativos": 0.55,
+      "tecnologia_semiconductores": 2.39,
+      "fraudes_colapsos": 1.23,
+      "recursos_geopolitica": 0.55,
+      "ciencia_misterios_sapiens": 1.72
+    },
+    "top_shorts": [
+      {
+        "id": "iKG7eAeykl8",
+        "title": "Cuando Las Células Vivas Aprenden A Jugar Videojuegos ⚡",
+        "pillar": "tecnologia_semiconductores",
+        "views": 1721,
+        "likes": 44,
+        "comments": 5,
+        "views_per_day": 220.22,
+        "score": 284.35
+      },
+      {
+        "id": "CKg6nfb4JlI",
+        "title": "El Primer Reloj Nuclear Que No Pierde El Tiempo ⏱️",
+        "pillar": "ciencia_misterios_sapiens",
+        "views": 1016,
+        "likes": 27,
+        "comments": 0,
+        "views_per_day": 155.3,
+        "score": 191.78
+      },
+      {
+        "id": "iH26HugSFA0",
+        "title": "El imperio del Aguacate: Tu Guacamole Financia organismo 🥑",
+        "pillar": "monopolios_corporativos",
+        "views": 998,
+        "likes": 16,
+        "comments": 3,
+        "views_per_day": 55.32,
+        "score": 69.85
+      },
+      {
+        "id": "E_hn2EjE-4E",
+        "title": "Anthropic: El Monopolio de $965.000M Detrás de la IA 🤖",
+        "pillar": "monopolios_corporativos",
+        "views": 1193,
+        "likes": 15,
+        "comments": 0,
+        "views_per_day": 57.96,
+        "score": 67.33
+      },
+      {
+        "id": "wi3IOfAifUo",
+        "title": "Por Qué Nadie Compró Las Computadoras Más Caras de Apple 🖥️",
+        "pillar": "tecnologia_semiconductores",
+        "views": 847,
+        "likes": 8,
+        "comments": 0,
+        "views_per_day": 54.98,
+        "score": 62.51
+      }
+    ],
+    "top_longs": [
+      {
+        "id": "4qgKfU7BJKI",
+        "title": "Por Qué perdiste el Teléfono de los Presidentes (BlackBerry)",
+        "pillar": "monopolios_corporativos",
+        "views": 91,
+        "likes": 2,
+        "comments": 1,
+        "views_per_day": 4.23,
+        "score": 8.35
+      },
+      {
+        "id": "NxLIir4xWNo",
+        "title": "Por Qué McDonald's Es Dueña de Casi Todo el Suelo Urbano que Ves (McDonald's)",
+        "pillar": "monopolios_corporativos",
+        "views": 179,
+        "likes": 1,
+        "comments": 0,
+        "views_per_day": 5.37,
+        "score": 8.21
+      },
+      {
+        "id": "S2CSZUDs9x0",
+        "title": "Por Qué China Es Dueña de Casi Todo lo que Miras en tu Teléfono (TikTok)",
+        "pillar": "monopolios_corporativos",
+        "views": 111,
+        "likes": 2,
+        "comments": 1,
+        "views_per_day": 2.78,
+        "score": 6.14
+      }
+    ]
+  }
 }
