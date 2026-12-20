@@ -75,11 +75,43 @@ def _extract_topic_title(item: Any) -> str:
     return str(item or "").strip()
 
 
+def _is_topic_duplicate(candidate: str, existing_list: List[str]) -> bool:
+    """Detecta duplicados exactos o semánticos (>=2 palabras clave significativas compartidas) contra YouTube y estado."""
+    import re as _re
+    import unicodedata as _ud
+    stop = {
+        "como", "para", "sobre", "desde", "hasta", "entre", "contra", "hacia", "segun", "donde",
+        "cuando", "porque", "quien", "cual", "este", "esta", "estos", "estas", "todo", "toda",
+        "todos", "mundo", "historia", "secreto", "secretos", "oculto", "oculta", "poder", "dinero",
+        "empresa", "empresas", "monopolio", "cero", "investigacion", "profunda", "sapiens", "anos",
+        "millones", "billones", "mas", "del", "las", "los", "una", "uno", "con", "sin", "por", "que",
+    }
+    def _tokens(s: str) -> set[str]:
+        norm = _ud.normalize("NFKD", (s or "").lower()).encode("ascii", "ignore").decode("ascii")
+        return {w for w in _re.findall(r"[a-z0-9]{4,}", norm) if w not in stop}
+
+    c_low = (candidate or "").lower().strip()
+    c_toks = _tokens(candidate)
+    for ex in existing_list:
+        e_low = (ex or "").lower().strip()
+        if not e_low:
+            continue
+        if c_low == e_low or c_low in e_low or e_low in c_low:
+            return True
+        e_toks = _tokens(ex)
+        if c_toks and e_toks:
+            shared = c_toks & e_toks
+            if len(shared) >= 2 and (len(shared) / min(len(c_toks), len(e_toks))) >= 0.45:
+                return True
+    return False
+
+
 def _pick_fresh_topic(state: Dict[str, Any], panel: str = "monopolio") -> str:
     """Elige un tema 100% inédito del panel 'monopolio' (224+ temas) o 'sapiens' (42+ temas) sin repetir jamás."""
     import random
     import re as _re
-    used = {t.lower().strip() for t in state.get("used_topics", [])}
+    all_existing = list(state.get("used_topics", [])) + list(state.get("published_youtube_titles", []))
+    used = {t.lower().strip() for t in all_existing}
     # También extraer núcleos de temas usados para bloquear variantes casi idénticas (ej. "Investigación profunda: ...")
     used_cores = {
         _re.sub(r"^investigaci[oó]n\s+profunda\s*\([^)]*\)\s*:\s*", "", u).strip()
@@ -111,7 +143,9 @@ def _pick_fresh_topic(state: Dict[str, Any], panel: str = "monopolio") -> str:
 
     unused = [
         c for c in candidates
-        if c.lower().strip() not in used and c.lower().strip() not in used_cores
+        if c.lower().strip() not in used
+        and c.lower().strip() not in used_cores
+        and not _is_topic_duplicate(c, all_existing)
     ]
     # Filtrar también temas que colisionen con documentales previos en la BD brain/
     try:
