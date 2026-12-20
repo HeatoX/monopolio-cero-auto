@@ -822,7 +822,7 @@ def fetch_entity_real_news(entity: str, topic_context: str = "", work_dir: Optio
         from google.genai import types
         api_key = os.getenv("GEMINI_API_KEY")
         if api_key:
-            client = genai.Client(api_key=api_key)
+            client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
             lang_instruction = "5. IDIOMA OBLIGATORIO: ESPAÑOL ESTRICTO. Todos los titulares ('headline'), fechas ('date') y resúmenes ('summary') DEBEN estar en perfecto español periodístico (ej: 'EE.UU. CIERRA LA INVESTIGACIÓN ANTIMONOPOLIO CONTRA LAS NAVIERAS', 'LA COMISIÓN EUROPEA ALLANA LAS SEDES DE LOS GIGANTES DEL TRANSPORTE'). CERO texto en inglés." if lang == "es" else "5. Language: English."
             prompt = f"""Eres un periodista de investigación senior y documentalista de archivo histórico.
 Necesito exactamente 8 a 10 TITULARES DE PRENSA 100% REALES, VERÍDICOS E HISTÓRICOS sobre la empresa o persona: '{entity_clean}'.

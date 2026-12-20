@@ -107,7 +107,7 @@ def _try_lyria(prompt: str, output_path: Path, log_callback=None) -> Path:
         if log_callback:
             log_callback("🎵 Lyria 3.5: componiendo banda sonora original (GRATIS)...")
 
-        client = genai.Client(api_key=api_key)
+        client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
 
         # Intentar modelos en orden de preferencia
         for model_name in ["lyria-3.5", "lyria-3-clip-preview", "lyria-3-pro-preview"]:
