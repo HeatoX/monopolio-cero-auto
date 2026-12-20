@@ -109,47 +109,53 @@ def generate_gemini_content(contents, system_instruction=None, json_mode=False, 
     num_keys = max(1, len(all_keys))
 
     last_exc = None
-    for model in models_to_try:
-        for key_try in range(num_keys):
-            client = get_active_gemini_client()
-            executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
-            try:
-                print(f"[script] Intentando {model} (clave {key_try+1}/{num_keys}, timeout={int(timeout)}s)...")
-                future = executor.submit(
-                    client.models.generate_content,
-                    model=model,
-                    contents=contents,
-                    config=cfg
-                )
-                resp = future.result(timeout=timeout)
-                executor.shutdown(wait=False)
-                return resp
-            except concurrent.futures.TimeoutError as te:
-                executor.shutdown(wait=False, cancel_futures=True)
-                last_exc = RuntimeError(f"Timeout de {int(timeout)}s excedido en {model} (clave {key_try+1}/{num_keys})")
-                print(f"[script] WARN Timeout de {int(timeout)}s en {model} con clave {key_try+1}. Conmutando inmediatamente a la siguiente clave...")
-                rotate_to_next_key(reason=f"Timeout {int(timeout)}s en {model}")
-                continue
-            except Exception as e:
-                executor.shutdown(wait=False, cancel_futures=True)
-                last_exc = e
-                err_msg = str(e) or type(e).__name__
-                is_quota = any(code in err_msg for code in ("429", "RESOURCE_EXHAUSTED", "quota"))
-                is_transient = is_quota or any(code in err_msg for code in ("503", "UNAVAILABLE", "overloaded"))
+    for round_idx in range(2):
+        for model in models_to_try:
+            for key_try in range(num_keys):
+                client = get_active_gemini_client()
+                executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+                try:
+                    print(f"[script] Intentando {model} (clave {key_try+1}/{num_keys}, ronda {round_idx+1}, timeout={int(timeout)}s)...")
+                    future = executor.submit(
+                        client.models.generate_content,
+                        model=model,
+                        contents=contents,
+                        config=cfg
+                    )
+                    resp = future.result(timeout=timeout)
+                    executor.shutdown(wait=False)
+                    return resp
+                except concurrent.futures.TimeoutError as te:
+                    executor.shutdown(wait=False, cancel_futures=True)
+                    last_exc = RuntimeError(f"Timeout de {int(timeout)}s excedido en {model} (clave {key_try+1}/{num_keys})")
+                    print(f"[script] WARN Timeout de {int(timeout)}s en {model} con clave {key_try+1}. Conmutando inmediatamente a la siguiente clave...")
+                    rotate_to_next_key(reason=f"Timeout {int(timeout)}s en {model}")
+                    continue
+                except Exception as e:
+                    executor.shutdown(wait=False, cancel_futures=True)
+                    last_exc = e
+                    err_msg = str(e) or type(e).__name__
+                    is_quota = any(code in err_msg for code in ("429", "RESOURCE_EXHAUSTED", "quota"))
+                    is_net = any(code in err_msg for code in ("503", "UNAVAILABLE", "overloaded", "SSL", "ReadError", "ConnectError", "ConnectionError", "RemoteProtocolError", "timed out"))
+                    is_transient = is_quota or is_net
 
-                if is_quota:
-                    print(f"[script] [ALERTA] Cuota agotada en esta clave ({err_msg[:70]}). Conmutando inmediatamente a la siguiente clave...")
-                    rotate_to_next_key(reason="429 cuota agotada")
-                    continue
-                elif is_transient and key_try < num_keys - 1:
-                    wait_s = 2.0 + (key_try * 1.5)
-                    print(f"[script] Error transitorio en {model} (503/sobrecarga). Esperando {wait_s:.1f}s y conmutando a siguiente clave...")
-                    rotate_to_next_key(reason=f"Error {err_msg[:50]}")
-                    _time.sleep(wait_s)
-                    continue
-                else:
-                    print(f"[script] {model} no disponible en las claves ({err_msg[:80]}): probando siguiente modelo.")
-                    break
+                    if is_quota:
+                        print(f"[script] [ALERTA] Cuota/RPM en esta clave ({err_msg[:70]}). Esperando 8s y conmutando...")
+                        rotate_to_next_key(reason="429 cuota/RPM")
+                        _time.sleep(8.0)
+                        continue
+                    elif is_transient:
+                        wait_s = 3.0 + (key_try * 2.0)
+                        print(f"[script] Error transitorio red/SSL/503 en {model} ({err_msg[:70]}). Esperando {wait_s:.1f}s y reintentando...")
+                        rotate_to_next_key(reason=f"Error red {err_msg[:40]}")
+                        _time.sleep(wait_s)
+                        continue
+                    else:
+                        print(f"[script] {model} no disponible en las claves ({err_msg[:80]}): probando siguiente modelo.")
+                        break
+        if round_idx == 0:
+            print("[script] ⏳ Esperando 15s antes de 2da ronda completa de respaldo Gemini...")
+            _time.sleep(15.0)
     err_detail = f"{type(last_exc).__name__}: {str(last_exc)}" if last_exc else "Sin respuesta de los modelos Gemini"
     raise RuntimeError(f"Fallo en Gemini AI tras probar todas las claves y modelos ({err_detail})")
 
