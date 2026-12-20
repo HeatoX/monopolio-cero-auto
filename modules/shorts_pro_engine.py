@@ -1232,9 +1232,23 @@ def generate_short_script_and_shotlist(topic_title: str, lang: str = "es", log_c
     from modules.channel_profiles import normalize_style, get_style_profile
     style = normalize_style(style)
     style_prof = get_style_profile(style)
+    _gb_block = ""
+    try:
+        _gb_p = Path(__file__).resolve().parents[1] / "brain" / "growth_brain.json"
+        if _gb_p.is_file():
+            _gb = json.loads(_gb_p.read_text(encoding="utf-8")).get("ai_recommendations") or {}
+            if _gb:
+                _gb_block = (
+                    "\nINTELIGENCIA DIARIA DE AUDIENCIA REAL (APLICAR EN TÍTULO Y GANCHO):\n"
+                    f"- Fórmulas ganadoras: {_gb.get('winning_title_formulas', [])}\n"
+                    f"- Ángulos a evitar: {_gb.get('angles_to_avoid', [])}\n"
+                )
+    except Exception:
+        pass
+
     if style == "sapiens":
         prompt = f"""Eres el DIRECTOR CREATIVO DE SHORTS CIENTÍFICOS Y DE TECNOLOGÍA IMPOSIBLE de 'MONOPOLIO CERO' (fusión de @Sapiens360-w4d, @Veritasium y @LEMMiNO).
-{ground_truth_dossier}
+{ground_truth_dossier}{_gb_block}
 Debes crear un YouTube Short VERTICAL MICRO-DOCUMENTAL (65 A 75 SEGUNDOS) sobre: '{topic_title}'.
 
 REGLAS SAGRADAS DE VIRALIDAD ESTILO SAPIENS 360° PRO (65–75 SEGUNDOS):

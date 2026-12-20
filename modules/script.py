@@ -304,9 +304,26 @@ REGLAS NARRATIVAS DE ORO (ESTILO VERITASIUM + LEMMINO + SAPIENS 360° PRO):
     - Estructura emocional: CRISIS → ORIGEN → ASCENSO → TRAICIÓN/ERROR → CAÍDA → CONSECUENCIAS → REFLEXIÓN.
     """
 
+    _gb_block = ""
+    try:
+        _gb_p = Path(__file__).resolve().parents[1] / "brain" / "growth_brain.json"
+        if _gb_p.is_file():
+            _gb = json.loads(_gb_p.read_text(encoding="utf-8")).get("ai_recommendations") or {}
+            if _gb:
+                _gb_block = (
+                    "\nINTELIGENCIA DIARIA DE AUDIENCIA REAL DEL CANAL (APLICAR EN TÍTULO, GANCHO Y MINIATURA):\n"
+                    f"- Fórmulas de título ganadoras: {_gb.get('winning_title_formulas', [])}\n"
+                    f"- Reglas de miniatura alto CTR: {_gb.get('thumbnail_guidelines', [])}\n"
+                    f"- Temas/ángulos a potenciar: {_gb.get('topics_to_double_down', [])}\n"
+                    f"- Ángulos débiles a evitar: {_gb.get('angles_to_avoid', [])}\n"
+                )
+    except Exception:
+        pass
+
     user_prompt = f"""Genera el paquete documental completo para el tema:
 TEMA: {topic_title}
 DURACIÓN OBJETIVO: {target_minutes} a 13 minutos ({'MODO PREVIEW: 12 escenas' if preview_only else f'{shots_count} escenas'}).
+{_gb_block}
 
 REGLAS DE OBLIGATORIO CUMPLIMIENTO:
 1. NARRATIVA CONTINUA PERIODÍSTICA CON MÁXIMA PASIÓN Y DRAMATISMO: El guion DEBE ser una prosa periodística cinematográfica continua, visceral, apasionada y envolvente. PROHIBIDO TERMINANTEMENTE incluir o escribir palabras como 'ACTO 1', 'ACTO 2', 'ACTO 3', 'Capítulo' o similares.
