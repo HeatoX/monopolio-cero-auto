@@ -65,41 +65,54 @@ def _save_state(state: Dict[str, Any]) -> None:
     STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def _extract_topic_title(item: Any) -> str:
+    if isinstance(item, dict):
+        for k in ("title_es", "title", "titulo", "topic"):
+            val = str(item.get(k) or "").strip()
+            if val:
+                return val
+        return ""
+    return str(item or "").strip()
+
+
 def _pick_fresh_topic(state: Dict[str, Any], panel: str = "monopolio") -> str:
-    """Elige un tema inédito del panel 'monopolio' (Finanzas & Poder) o 'sapiens' (Ciencia & Misterios)."""
+    """Elige un tema 100% inédito del panel 'monopolio' (224+ temas) o 'sapiens' (42+ temas) sin repetir jamás."""
     import random
+    import re as _re
     used = {t.lower().strip() for t in state.get("used_topics", [])}
+    # También extraer núcleos de temas usados para bloquear variantes casi idénticas (ej. "Investigación profunda: ...")
+    used_cores = {
+        _re.sub(r"^investigaci[oó]n\s+profunda\s*\([^)]*\)\s*:\s*", "", u).strip()
+        for u in used
+    }
     candidates: List[str] = []
 
     if panel == "sapiens":
         try:
             from modules.topic_catalog_sapiens import get_sapiens_catalog_topics
             for item in get_sapiens_catalog_topics():
-                t = item.get("title") or item.get("titulo") or item.get("topic") if isinstance(item, dict) else str(item)
-                if t and str(t) not in candidates:
-                    candidates.append(str(t))
-        except Exception:
-            pass
-        if not candidates:
-            candidates = [
-                "El enigma científico del tiempo: por qué el universo no tiene un reloj único",
-                "Los océanos ocultos bajo el hielo del sistema solar que podrían albergar vida",
-            ]
+                t = _extract_topic_title(item)
+                if t and t not in candidates:
+                    candidates.append(t)
+        except Exception as exc:
+            logger.warning("Error cargando catálogo sapiens: %s", exc)
     else:
-        candidates = list(SEED_TOPICS)
         try:
-            from modules import topic_catalog  # type: ignore
-            for attr in ("TOPICS", "TOPIC_CATALOG", "CATALOG", "ALL_TOPICS"):
-                raw = getattr(topic_catalog, attr, None)
-                if isinstance(raw, list):
-                    for item in raw:
-                        t = item.get("title") or item.get("titulo") or item.get("topic") if isinstance(item, dict) else str(item)
-                        if t and str(t) not in candidates:
-                            candidates.append(str(t))
-        except Exception:
-            pass
+            from modules.topic_catalog import get_all_catalog_topics
+            for item in get_all_catalog_topics():
+                t = _extract_topic_title(item)
+                if t and t not in candidates:
+                    candidates.append(t)
+        except Exception as exc:
+            logger.warning("Error cargando catálogo monopolio: %s", exc)
+        for seed_t in SEED_TOPICS:
+            if seed_t not in candidates:
+                candidates.append(seed_t)
 
-    unused = [c for c in candidates if c.lower().strip() not in used]
+    unused = [
+        c for c in candidates
+        if c.lower().strip() not in used and c.lower().strip() not in used_cores
+    ]
     # Filtrar también temas que colisionen con documentales previos en la BD brain/
     try:
         from modules.brain import check_topic_similarity
@@ -108,17 +121,37 @@ def _pick_fresh_topic(state: Dict[str, Any], panel: str = "monopolio") -> str:
             unused = non_colliding
     except Exception:
         pass
+
+    logger.info("📚 [Catálogo %s] Total: %d | Inéditos disponibles: %d", panel.upper(), len(candidates), len(unused))
     if unused:
         try:
             from modules.monopolio_growth_analyst import classify_power_pillar, load_monopolio_insights
             weights = (load_monopolio_insights() or {}).get("pillar_weights") or {}
             if weights:
-                w_list = [float(weights.get(classify_power_pillar(c), 1.0)) for c in unused[:40]]
-                return random.choices(unused[:40], weights=w_list, k=1)[0]
+                pool = unused[:60]
+                w_list = [float(weights.get(classify_power_pillar(c), 1.0)) for c in pool]
+                return random.choices(pool, weights=w_list, k=1)[0]
         except Exception:
             pass
-        return unused[0]
-    return f"Investigación profunda ({panel}): {candidates[0]}"
+        return random.choice(unused[:30])
+
+    # Si algún día se agotan todos los temas del catálogo, generar 1 tema 100% nuevo con Gemini (nunca repetir)
+    try:
+        from modules.script import generate_gemini_content
+        niche = "ciencia extrema, física, astronomía o misterios tecnológicos reales" if panel == "sapiens" else "monopolios ocultos, finanzas globales, poder corporativo o fraudes empresariales reales"
+        avoid = ", ".join(list(used)[-20:])
+        resp = generate_gemini_content(
+            contents=f"Propón 1 único título viral en español (máx 90 caracteres, sin comillas) sobre {niche}. NO repitas ninguno de estos temas ya publicados: {avoid}",
+            temperature=0.95,
+            timeout=30.0,
+        )
+        fresh = (getattr(resp, "text", "") or "").strip().splitlines()[0].strip("\"' -•*")
+        if len(fresh) >= 15 and fresh.lower() not in used:
+            return fresh
+    except Exception as exc:
+        logger.warning("Fallback generador dinámico Gemini falló: %s", exc)
+
+    return f"Secreto corporativo inédito ({panel}) #{len(used) + 1}"
 
 
 def _activate_free_cloud_bypass() -> None:
