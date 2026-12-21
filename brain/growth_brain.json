@@ -1,33 +1,33 @@
 {
-  "updated_at": "2026-12-20T17:06:26",
+  "updated_at": "2026-12-21T01:01:43",
   "channel": "MONOPOLIO CERO ",
   "subscribers": 81,
   "delta_subs": 0,
   "total_views": 35197,
   "delta_views": 0,
-  "video_count": 117,
+  "video_count": 119,
   "top_videos": [
     {
       "id": "AosPj2td50I",
       "title": "Einstein lo Cambió TODO: El Reloj del Universo es MENTIRA 🤯",
       "published": "2026-12-20",
-      "views": 1070,
+      "views": 1075,
       "likes": 17,
       "comments": 0,
-      "eng_pct": 1.59,
-      "vpd": 1070.0,
-      "score": 1662.4
+      "eng_pct": 1.58,
+      "vpd": 1075.0,
+      "score": 1669.8
     },
     {
       "id": "PMVlBHfPNBw",
       "title": "1905: El Año que Einstein hundió al Tiempo ⏳",
       "published": "2026-12-19",
-      "views": 1031,
+      "views": 1034,
       "likes": 14,
       "comments": 0,
-      "eng_pct": 1.36,
-      "vpd": 1031.0,
-      "score": 1593.9
+      "eng_pct": 1.35,
+      "vpd": 517.0,
+      "score": 822.9
     },
     {
       "id": "iKG7eAeykl8",
@@ -37,8 +37,8 @@
       "likes": 44,
       "comments": 5,
       "eng_pct": 3.43,
-      "vpd": 191.3,
-      "score": 472.7
+      "vpd": 172.2,
+      "score": 444.0
     },
     {
       "id": "CKg6nfb4JlI",
@@ -48,26 +48,48 @@
       "likes": 27,
       "comments": 0,
       "eng_pct": 2.66,
-      "vpd": 127.0,
-      "score": 282.1
+      "vpd": 112.9,
+      "score": 261.0
     },
     {
-      "id": "VFoZCOdCYus",
-      "title": "El imperio Secreto Que Redujo la Vida de Tus Bombillas 💡",
-      "published": "2026-12-18",
-      "views": 2,
+      "id": "niqac0TBmMU",
+      "title": "Agujeros Blancos: El Espejo Prohibido de Einstein 🌌",
+      "published": "2026-12-21",
+      "views": 164,
       "likes": 1,
       "comments": 0,
-      "eng_pct": 50.0,
-      "vpd": 1.0,
-      "score": 204.5
+      "eng_pct": 0.61,
+      "vpd": 164.0,
+      "score": 251.4
     }
   ],
   "weak_videos": [
     {
+      "id": "e4BasXJGoBU",
+      "title": "El Monopolio Oculto de El golpe financiero Industrial del Siglo (Caso Enercon): Cuand",
+      "published": "2026-12-21",
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 0.0,
+      "score": 0.0
+    },
+    {
       "id": "sedlsez3uy0",
       "title": "¿Cómo la CIA Espió a 120 Países en Secreto Durante 50 Años?",
       "published": "2026-11-05",
+      "views": 11,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 0.2,
+      "score": 0.3
+    },
+    {
+      "id": "9eVYI3JO5EY",
+      "title": "ldcoin Paga con Cripto a Cambio de Escanear Tus Ojos 👁️",
+      "published": "2026-11-07",
       "views": 11,
       "likes": 0,
       "comments": 0,
@@ -96,35 +118,13 @@
       "eng_pct": 0.0,
       "vpd": 0.3,
       "score": 0.4
-    },
-    {
-      "id": "9eVYI3JO5EY",
-      "title": "ldcoin Paga con Cripto a Cambio de Escanear Tus Ojos 👁️",
-      "published": "2026-11-07",
-      "views": 11,
-      "likes": 0,
-      "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 0.3,
-      "score": 0.4
-    },
-    {
-      "id": "ozbDPpi_3ms",
-      "title": "Por Qué WeWork No Es Una Inmobiliaria: Es el Mayor Espejismo Financiero de Wall Stree",
-      "published": "2026-11-13",
-      "views": 10,
-      "likes": 0,
-      "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 0.3,
-      "score": 0.4
     }
   ],
   "top_tags": [
     "monopolio cero",
     "shorts",
-    "documental",
     "ciencia",
+    "documental",
     "inteligencia artificial",
     "tecnologia",
     "curiosidades",
@@ -140,31 +140,33 @@
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Científico/Figura] lo Cambió TODO: [Creencia Universal] es MENTIRA 🤯",
-      "[Año/Momento Clave]: El Día que [Sujeto] Destruyó [Concepto Cotidiano] ⏳",
-      "Cuando [Elemento Biológico/Inusual] Aprende a [Acción Humana o Imposible] ⚡"
+      "[Genio/Figura] lo Cambió TODO: [Concepto Universal] es [MENTIRA/PROHIBIDO] 🤯",
+      "Cuando [Sujeto Biológico/Inusual] Aprende A [Acción Tecnológica Absurda] ⚡",
+      "[Año Clave]: El Momento que [Científico/Invento] Destruyó [Concepto Cotidiano] ⏳"
     ],
     "thumbnail_guidelines": [
-      "Contraste extremo con rostro icónico o anomalía científica en primer plano con iluminación dramática.",
-      "Texto de máximo 3 palabras en alta saturación que induzca shock cognitivo (ej. 'ES MENTIRA', 'COLAPSÓ').",
-      "Composición limpia sin ruido visual centrada en un único elemento imposible que desafíe el sentido común."
+      "Retrato de alto contraste (rostro icónico con distorsión o mirada directa) contra fondo oscuro y minimalista",
+      "Máximo 3 palabras de texto de impacto con tipografía bold y colores complementarios (amarillo/cian)",
+      "Elemento visual anómalo central (reloj derretido, cerebro con circuitos, anomalía cósmica) que genere duda inmediata"
     ],
     "recommended_hashtags": [
-      "#Ciencia",
-      "#Curiosidades",
-      "#Fisica",
-      "#Shorts",
-      "#Tecnologia"
+      "#ciencia",
+      "#fisica",
+      "#misterios",
+      "#tecnologia",
+      "#curiosidades"
     ],
     "topics_to_double_down": [
-      "Paradojas temporales, física relativista y misterios del universo vinculados a Einstein.",
-      "Biotecnología extrema e interfaces biológicas revolucionarias (células jugando videojuegos, biología sintética).",
-      "Cárteles y secretos industriales que alteran objetos cotidianos (obsolescencia programada, bombillas, monopolios oscuros)."
+      "Física disruptiva, relatividad y paradojas temporales vinculadas a Einstein y el cosmos",
+      "Experimentos biológicos bizarros e híbridos entre células vivas y tecnología digital",
+      "Avances de precisión e ingeniería extrema que rompen las leyes establecidas (relojes nucleares, agujeros blancos)"
     ],
     "angles_to_avoid": [
-      "Análisis geopolítico denso y rutas comerciales de infraestructura (cables submarinos, estrechos marítimos).",
-      "Exposiciones financieras abstractas tipo Wall Street o quiebras corporativas sin elemento de ciencia o misterio."
+      "Geopolítica e infraestructura comercial abstracta (cables marinos, estrechos navales) sin personaje ni misterio",
+      "Casos corporativos densos con jerga financiera y títulos técnicos kilométricos (ej. Caso Enercon)"
     ],
-    "daily_action_summary": "Pivote aplicado: priorizar paradojas científicas y bio-tecnología con ganchos de shock sobre geopolítica abstracta."
+    "estimated_monetization_date": "Oct–Dic 2027",
+    "estimated_monthly_usd": "$350–$900 USD/mes",
+    "daily_action_summary": "Pivote urgente a ciencia misteriosa y paradojas temporales; eliminadas temáticas de geopolítica fría para maximizar CTR."
   }
 }
