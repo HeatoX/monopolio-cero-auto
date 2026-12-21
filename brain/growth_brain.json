@@ -1,33 +1,44 @@
 {
-  "updated_at": "2026-12-21T01:01:43",
+  "updated_at": "2026-12-21T05:13:01",
   "channel": "MONOPOLIO CERO ",
-  "subscribers": 81,
-  "delta_subs": 0,
-  "total_views": 35197,
-  "delta_views": 0,
+  "subscribers": 84,
+  "delta_subs": 3,
+  "total_views": 35249,
+  "delta_views": 52,
   "video_count": 119,
   "top_videos": [
     {
       "id": "AosPj2td50I",
       "title": "Einstein lo Cambió TODO: El Reloj del Universo es MENTIRA 🤯",
       "published": "2026-12-20",
-      "views": 1075,
+      "views": 1076,
       "likes": 17,
       "comments": 0,
       "eng_pct": 1.58,
-      "vpd": 1075.0,
-      "score": 1669.8
+      "vpd": 1076.0,
+      "score": 1671.3
+    },
+    {
+      "id": "niqac0TBmMU",
+      "title": "Agujeros Blancos: El Espejo Prohibido de Einstein 🌌",
+      "published": "2026-12-21",
+      "views": 874,
+      "likes": 17,
+      "comments": 2,
+      "eng_pct": 2.63,
+      "vpd": 874.0,
+      "score": 1388.5
     },
     {
       "id": "PMVlBHfPNBw",
       "title": "1905: El Año que Einstein hundió al Tiempo ⏳",
       "published": "2026-12-19",
-      "views": 1034,
+      "views": 1035,
       "likes": 14,
       "comments": 0,
       "eng_pct": 1.35,
-      "vpd": 517.0,
-      "score": 822.9
+      "vpd": 517.5,
+      "score": 823.6
     },
     {
       "id": "iKG7eAeykl8",
@@ -50,31 +61,9 @@
       "eng_pct": 2.66,
       "vpd": 112.9,
       "score": 261.0
-    },
-    {
-      "id": "niqac0TBmMU",
-      "title": "Agujeros Blancos: El Espejo Prohibido de Einstein 🌌",
-      "published": "2026-12-21",
-      "views": 164,
-      "likes": 1,
-      "comments": 0,
-      "eng_pct": 0.61,
-      "vpd": 164.0,
-      "score": 251.4
     }
   ],
   "weak_videos": [
-    {
-      "id": "e4BasXJGoBU",
-      "title": "El Monopolio Oculto de El golpe financiero Industrial del Siglo (Caso Enercon): Cuand",
-      "published": "2026-12-21",
-      "views": 0,
-      "likes": 0,
-      "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 0.0,
-      "score": 0.0
-    },
     {
       "id": "sedlsez3uy0",
       "title": "¿Cómo la CIA Espió a 120 Países en Secreto Durante 50 Años?",
@@ -118,6 +107,17 @@
       "eng_pct": 0.0,
       "vpd": 0.3,
       "score": 0.4
+    },
+    {
+      "id": "ozbDPpi_3ms",
+      "title": "Por Qué WeWork No Es Una Inmobiliaria: Es el Mayor Espejismo Financiero de Wall Stree",
+      "published": "2026-11-13",
+      "views": 10,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 0.3,
+      "score": 0.4
     }
   ],
   "top_tags": [
@@ -127,8 +127,8 @@
     "documental",
     "inteligencia artificial",
     "tecnologia",
-    "curiosidades",
-    "ingenieria"
+    "albert einstein",
+    "economía"
   ],
   "analytics_v2": {
     "available": false,
@@ -140,33 +140,33 @@
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Genio/Figura] lo Cambió TODO: [Concepto Universal] es [MENTIRA/PROHIBIDO] 🤯",
-      "Cuando [Sujeto Biológico/Inusual] Aprende A [Acción Tecnológica Absurda] ⚡",
-      "[Año Clave]: El Momento que [Científico/Invento] Destruyó [Concepto Cotidiano] ⏳"
+      "[Científico Legendario] lo Cambió TODO: El [Concepto Universal] es MENTIRA 🤯",
+      "[Fenómeno Extremo]: El [Metáfora Prohibida/Oculta] de [Figura o Teoría] 🌌",
+      "Cuando [Elemento Biológico/Inerte] Aprende a [Acción Tecnológica Imposible] ⚡"
     ],
     "thumbnail_guidelines": [
-      "Retrato de alto contraste (rostro icónico con distorsión o mirada directa) contra fondo oscuro y minimalista",
-      "Máximo 3 palabras de texto de impacto con tipografía bold y colores complementarios (amarillo/cian)",
-      "Elemento visual anómalo central (reloj derretido, cerebro con circuitos, anomalía cósmica) que genere duda inmediata"
+      "Rostro icónico de alto contraste (ej. Einstein) con iluminación dramática sobre fondo cósmico o laboratorio oscuro.",
+      "Texto ultra conciso de máximo 2 a 3 palabras de quiebre cognitivo (ej. '¿ES MENTIRA?', 'PROHIBIDO') en tipografía bold amarilla o blanca.",
+      "Un único elemento visual anómalo en el punto focal (reloj colapsando, sinapsis bioluminiscente) sin saturación ni ruido visual de fondo."
     ],
     "recommended_hashtags": [
-      "#ciencia",
-      "#fisica",
-      "#misterios",
-      "#tecnologia",
-      "#curiosidades"
+      "#Ciencia",
+      "#Einstein",
+      "#FisicaCuantica",
+      "#MisteriosDelUniverso",
+      "#Shorts"
     ],
     "topics_to_double_down": [
-      "Física disruptiva, relatividad y paradojas temporales vinculadas a Einstein y el cosmos",
-      "Experimentos biológicos bizarros e híbridos entre células vivas y tecnología digital",
-      "Avances de precisión e ingeniería extrema que rompen las leyes establecidas (relojes nucleares, agujeros blancos)"
+      "Paradojas temporales, relatividad y anomalías cósmicas ancladas a Albert Einstein.",
+      "Biotecnología disruptiva y bio-computación (neuronas y células vivas operando tecnología).",
+      "Física teórica extrema y misterios de la realidad explicados con narrativa de revelación oculta."
     ],
     "angles_to_avoid": [
-      "Geopolítica e infraestructura comercial abstracta (cables marinos, estrechos navales) sin personaje ni misterio",
-      "Casos corporativos densos con jerga financiera y títulos técnicos kilométricos (ej. Caso Enercon)"
+      "Geopolítica fría de infraestructura y rutas marítimas (cables submarinos, canales comerciales) que carece de tracción inicial.",
+      "Crónicas financieras abstractas de quiebras corporativas o cripto (WeWork, Worldcoin) sin gancho misterioso o existencial."
     ],
-    "estimated_monetization_date": "Oct–Dic 2027",
+    "estimated_monetization_date": "Agosto – Octubre 2027",
     "estimated_monthly_usd": "$350–$900 USD/mes",
-    "daily_action_summary": "Pivote urgente a ciencia misteriosa y paradojas temporales; eliminadas temáticas de geopolítica fría para maximizar CTR."
+    "daily_action_summary": "Pivote total de geopolítica fría hacia paradojas de física teórica y misterios de Einstein para disparar el CTR y la retención."
   }
 }
