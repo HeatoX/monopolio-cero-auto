@@ -10,7 +10,8 @@
     "Los Cristales de Tiempo: Materia Real Que Se Mueve Sin Gastar Energía 💎",
     "El golpe financiero Industrial del Siglo (Caso Enercon): Cuando una Red de Espionaje Robó Patentes para un Rival",
     "Qué Pasaría Si Entras a Un Agujero Blanco: La Teoría Inversa del Cosmos 🌌",
-    "Palantir: La Inteligencia Artificial Militar que Todo lo Sabe"
+    "Palantir: La Inteligencia Artificial Militar que Todo lo Sabe",
+    "Uber y Greyball: El Algoritmo que Hackeaba a la Policía"
   ],
   "history": [
     {
@@ -89,6 +90,13 @@
       "panel": "monopolio",
       "topic": "Palantir: La Inteligencia Artificial Militar que Todo lo Sabe",
       "youtube": ""
+    },
+    {
+      "date": "2026-12-21T16:39:09",
+      "mode": "short",
+      "panel": "monopolio",
+      "topic": "Uber y Greyball: El Algoritmo que Hackeaba a la Policía",
+      "youtube": "https://youtube.com/shorts/hvcX7zsyoxw"
     }
   ],
   "analytics_insights": {
