@@ -167,6 +167,19 @@ def _pick_fresh_topic(state: Dict[str, Any], panel: str = "monopolio") -> str:
                 return random.choices(pool, weights=w_list, k=1)[0]
         except Exception:
             pass
+        try:
+            _gb_p = ROOT / "brain" / "growth_brain.json"
+            if _gb_p.is_file():
+                _rec = json.loads(_gb_p.read_text(encoding="utf-8")).get("ai_recommendations") or {}
+                _win = {w.lower() for s in (_rec.get("topics_to_double_down") or []) for w in _re.findall(r"[a-zA-Záéíóúñ]{4,}", str(s))}
+                _bad = {w.lower() for s in (_rec.get("angles_to_avoid") or []) for w in _re.findall(r"[a-zA-Záéíóúñ]{4,}", str(s))}
+                if _win or _bad:
+                    scored = [(max(0.2, 1.0 + 2.2 * len({w.lower() for w in _re.findall(r"[a-zA-Záéíóúñ]{4,}", t)} & _win) - 0.8 * len({w.lower() for w in _re.findall(r"[a-zA-Záéíóúñ]{4,}", t)} & _bad)), t) for t in unused]
+                    scored.sort(key=lambda x: x[0], reverse=True)
+                    top = scored[:8]
+                    return random.choices([x[1] for x in top], weights=[x[0] for x in top], k=1)[0]
+        except Exception:
+            pass
         return random.choice(unused[:30])
 
     # Si algún día se agotan todos los temas del catálogo, generar 1 tema 100% nuevo con Gemini (nunca repetir)
