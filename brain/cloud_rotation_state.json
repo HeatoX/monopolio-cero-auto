@@ -13,7 +13,8 @@
     "Palantir: La Inteligencia Artificial Militar que Todo lo Sabe",
     "Uber y Greyball: El Algoritmo que Hackeaba a la Policía",
     "El Material Tan Negro Que Tu Cerebro No Puede Ver Sus Bordes Ni Relieves ⬛",
-    "La Máquina en Francia Que Arde a 150 Millones de Grados: 10 Veces Más Que El Sol ☀️"
+    "La Máquina en Francia Que Arde a 150 Millones de Grados: 10 Veces Más Que El Sol ☀️",
+    "Proyecto Azorian: El Barco Minero Falso de Howard Hughes que la CIA Usó para Robar un Submarino Soviético"
   ],
   "history": [
     {
@@ -113,6 +114,13 @@
       "panel": "sapiens",
       "topic": "La Máquina en Francia Que Arde a 150 Millones de Grados: 10 Veces Más Que El Sol ☀️",
       "youtube": "https://youtube.com/shorts/NMHXyh6XQpI"
+    },
+    {
+      "date": "2026-12-22T13:07:25",
+      "mode": "short",
+      "panel": "monopolio",
+      "topic": "Proyecto Azorian: El Barco Minero Falso de Howard Hughes que la CIA Usó para Robar un Submarino Soviético",
+      "youtube": ""
     }
   ],
   "analytics_insights": {
