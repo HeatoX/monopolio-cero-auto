@@ -1,12 +1,23 @@
 {
-  "updated_at": "2026-12-21T05:13:01",
+  "updated_at": "2026-12-22T01:01:22",
   "channel": "MONOPOLIO CERO ",
   "subscribers": 84,
-  "delta_subs": 3,
-  "total_views": 35249,
-  "delta_views": 52,
-  "video_count": 119,
+  "delta_subs": 0,
+  "total_views": 36144,
+  "delta_views": 895,
+  "video_count": 121,
   "top_videos": [
+    {
+      "id": "niqac0TBmMU",
+      "title": "Agujeros Blancos: El Espejo Prohibido de Einstein 🌌",
+      "published": "2026-12-21",
+      "views": 882,
+      "likes": 23,
+      "comments": 2,
+      "eng_pct": 3.29,
+      "vpd": 882.0,
+      "score": 1421.2
+    },
     {
       "id": "AosPj2td50I",
       "title": "Einstein lo Cambió TODO: El Reloj del Universo es MENTIRA 🤯",
@@ -15,30 +26,19 @@
       "likes": 17,
       "comments": 0,
       "eng_pct": 1.58,
-      "vpd": 1076.0,
-      "score": 1671.3
-    },
-    {
-      "id": "niqac0TBmMU",
-      "title": "Agujeros Blancos: El Espejo Prohibido de Einstein 🌌",
-      "published": "2026-12-21",
-      "views": 874,
-      "likes": 17,
-      "comments": 2,
-      "eng_pct": 2.63,
-      "vpd": 874.0,
-      "score": 1388.5
+      "vpd": 538.0,
+      "score": 864.3
     },
     {
       "id": "PMVlBHfPNBw",
       "title": "1905: El Año que Einstein hundió al Tiempo ⏳",
       "published": "2026-12-19",
-      "views": 1035,
+      "views": 1039,
       "likes": 14,
       "comments": 0,
       "eng_pct": 1.35,
-      "vpd": 517.5,
-      "score": 823.6
+      "vpd": 346.3,
+      "score": 566.9
     },
     {
       "id": "iKG7eAeykl8",
@@ -48,8 +48,8 @@
       "likes": 44,
       "comments": 5,
       "eng_pct": 3.43,
-      "vpd": 172.2,
-      "score": 444.0
+      "vpd": 156.5,
+      "score": 420.5
     },
     {
       "id": "CKg6nfb4JlI",
@@ -59,8 +59,8 @@
       "likes": 27,
       "comments": 0,
       "eng_pct": 2.66,
-      "vpd": 112.9,
-      "score": 261.0
+      "vpd": 101.6,
+      "score": 244.0
     }
   ],
   "weak_videos": [
@@ -140,33 +140,33 @@
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Científico Legendario] lo Cambió TODO: El [Concepto Universal] es MENTIRA 🤯",
-      "[Fenómeno Extremo]: El [Metáfora Prohibida/Oculta] de [Figura o Teoría] 🌌",
-      "Cuando [Elemento Biológico/Inerte] Aprende a [Acción Tecnológica Imposible] ⚡"
+      "[Concepto de Física/Frontera]: El Secreto Prohibido de [Científico/Einstein] + [Emoji]",
+      "[Figura Clave] lo Cambió TODO: Por Qué [Paradigma Común] es MENTIRA + [Emoji]",
+      "El [Invento/Fenómeno Científico] que Rompió las Reglas del [Tiempo/Universo] + [Emoji]"
     ],
     "thumbnail_guidelines": [
-      "Rostro icónico de alto contraste (ej. Einstein) con iluminación dramática sobre fondo cósmico o laboratorio oscuro.",
-      "Texto ultra conciso de máximo 2 a 3 palabras de quiebre cognitivo (ej. '¿ES MENTIRA?', 'PROHIBIDO') en tipografía bold amarilla o blanca.",
-      "Un único elemento visual anómalo en el punto focal (reloj colapsando, sinapsis bioluminiscente) sin saturación ni ruido visual de fondo."
+      "Foco en paradojas científicas: fondo espacial u oscuro con elemento brillante en contraste (agujero blanco, reloj cuántico) en tercio derecho.",
+      "Rostro icónico en alta expresividad o silueta reconocible (ej. Einstein) con iluminación de contorno (rim light) neón cian/magenta.",
+      "Texto ultra corto de máximo 3 palabras en negrita sans-serif con gancho de negación o misterio (ej. 'TIEMPO FALSO', 'PROHIBIDO')."
     ],
     "recommended_hashtags": [
-      "#Ciencia",
-      "#Einstein",
-      "#FisicaCuantica",
-      "#MisteriosDelUniverso",
-      "#Shorts"
+      "#fisicaquantica",
+      "#einstein",
+      "#ciencia",
+      "#misteriosdeluniverso",
+      "#curiosidadescientificas"
     ],
     "topics_to_double_down": [
-      "Paradojas temporales, relatividad y anomalías cósmicas ancladas a Albert Einstein.",
-      "Biotecnología disruptiva y bio-computación (neuronas y células vivas operando tecnología).",
-      "Física teórica extrema y misterios de la realidad explicados con narrativa de revelación oculta."
+      "Paradojas temporales, relatividad y teorías extremas de Einstein (agujeros blancos, dilatación del tiempo).",
+      "Biotecnología radical e interfaces biológicas no convencionales (células vivas jugando videojuegos, computación biológica).",
+      "Física aplicada límite y tecnología cuántica/nuclear (relojes nucleares, medición extrema del tiempo)."
     ],
     "angles_to_avoid": [
-      "Geopolítica fría de infraestructura y rutas marítimas (cables submarinos, canales comerciales) que carece de tracción inicial.",
-      "Crónicas financieras abstractas de quiebras corporativas o cripto (WeWork, Worldcoin) sin gancho misterioso o existencial."
+      "Geopolítica fría y rutas de comercio internacional (estrechos marítimos, canales, espionaje CIA sin gancho científico/tecnológico inmediato).",
+      "Análisis financiero corporativo denso y tradicional de empresas fallidas (WeWork, escándalos de Wall Street sin enfoque disruptivo)."
     ],
-    "estimated_monetization_date": "Agosto – Octubre 2027",
-    "estimated_monthly_usd": "$350–$900 USD/mes",
-    "daily_action_summary": "Pivote total de geopolítica fría hacia paradojas de física teórica y misterios de Einstein para disparar el CTR y la retención."
+    "estimated_monetization_date": "Nov–Dic 2027",
+    "estimated_monthly_usd": "$250–$650 USD/mes",
+    "daily_action_summary": "Pivote total a ciencia de frontera y paradojas de Einstein; descartadas finanzas geopolíticas densas por bajo CTR."
   }
 }
