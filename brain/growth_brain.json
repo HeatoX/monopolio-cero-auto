@@ -1,33 +1,33 @@
 {
-  "updated_at": "2026-12-22T01:01:22",
+  "updated_at": "2026-12-22T02:10:28",
   "channel": "MONOPOLIO CERO ",
   "subscribers": 84,
   "delta_subs": 0,
   "total_views": 36144,
-  "delta_views": 895,
+  "delta_views": 0,
   "video_count": 121,
   "top_videos": [
     {
       "id": "niqac0TBmMU",
       "title": "Agujeros Blancos: El Espejo Prohibido de Einstein 🌌",
       "published": "2026-12-21",
-      "views": 882,
-      "likes": 23,
+      "views": 884,
+      "likes": 21,
       "comments": 2,
-      "eng_pct": 3.29,
-      "vpd": 882.0,
-      "score": 1421.2
+      "eng_pct": 3.05,
+      "vpd": 884.0,
+      "score": 1417.2
     },
     {
       "id": "AosPj2td50I",
       "title": "Einstein lo Cambió TODO: El Reloj del Universo es MENTIRA 🤯",
       "published": "2026-12-20",
-      "views": 1076,
+      "views": 1077,
       "likes": 17,
       "comments": 0,
       "eng_pct": 1.58,
-      "vpd": 538.0,
-      "score": 864.3
+      "vpd": 538.5,
+      "score": 865.1
     },
     {
       "id": "PMVlBHfPNBw",
@@ -52,15 +52,15 @@
       "score": 420.5
     },
     {
-      "id": "CKg6nfb4JlI",
-      "title": "El Primer Reloj Nuclear Que No Pierde El Tiempo ⏱️",
-      "published": "2026-12-12",
-      "views": 1016,
-      "likes": 27,
+      "id": "NMHXyh6XQpI",
+      "title": "ITER: La Máquina de $22.000M que Crea un SOL en Francia ☀️",
+      "published": "2026-12-22",
+      "views": 192,
+      "likes": 5,
       "comments": 0,
-      "eng_pct": 2.66,
-      "vpd": 101.6,
-      "score": 244.0
+      "eng_pct": 2.6,
+      "vpd": 192.0,
+      "score": 313.4
     }
   ],
   "weak_videos": [
@@ -127,8 +127,8 @@
     "documental",
     "inteligencia artificial",
     "tecnologia",
-    "albert einstein",
-    "economía"
+    "economía",
+    "albert einstein"
   ],
   "analytics_v2": {
     "available": false,
@@ -140,33 +140,33 @@
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Concepto de Física/Frontera]: El Secreto Prohibido de [Científico/Einstein] + [Emoji]",
-      "[Figura Clave] lo Cambió TODO: Por Qué [Paradigma Común] es MENTIRA + [Emoji]",
-      "El [Invento/Fenómeno Científico] que Rompió las Reglas del [Tiempo/Universo] + [Emoji]"
+      "[Fenómeno Científico Imposible]: El [Sustantivo Provocador / Prohibido] de [Figura Histórica / Entidad]",
+      "[Figura / Descubrimiento] lo Cambió TODO: Por Qué [Creencia Universal / Dogma] es MENTIRA",
+      "Cuando [Elemento Biológico / Científico] Hace lo Impensable: El Experimento de [Concepto Impactante]"
     ],
     "thumbnail_guidelines": [
-      "Foco en paradojas científicas: fondo espacial u oscuro con elemento brillante en contraste (agujero blanco, reloj cuántico) en tercio derecho.",
-      "Rostro icónico en alta expresividad o silueta reconocible (ej. Einstein) con iluminación de contorno (rim light) neón cian/magenta.",
-      "Texto ultra corto de máximo 3 palabras en negrita sans-serif con gancho de negación o misterio (ej. 'TIEMPO FALSO', 'PROHIBIDO')."
+      "Usar contrastes extremos de luz cósmica o bioluminiscencia (azul eléctrico, ámbar fuego) sobre fondo negro puro para maximizar el CTR en móvil.",
+      "Presentar un objeto central anómalo e imposible (ej. un agujero blanco cegador o un cerebro cibernético) sin texto redundante, solo 1 a 3 palabras clave de shock en mayúsculas.",
+      "Incorporar una silueta o mirada icónica (estilo Einstein mirando fijamente al espectador) con alta carga gestual y saturación en expresiones de duda o revelación."
     ],
     "recommended_hashtags": [
-      "#fisicaquantica",
-      "#einstein",
-      "#ciencia",
-      "#misteriosdeluniverso",
-      "#curiosidadescientificas"
+      "#Ciencia",
+      "#MisteriosDelUniverso",
+      "#FisicaCuantica",
+      "#Einstein",
+      "#TecnologiaAvanzada"
     ],
     "topics_to_double_down": [
-      "Paradojas temporales, relatividad y teorías extremas de Einstein (agujeros blancos, dilatación del tiempo).",
-      "Biotecnología radical e interfaces biológicas no convencionales (células vivas jugando videojuegos, computación biológica).",
-      "Física aplicada límite y tecnología cuántica/nuclear (relojes nucleares, medición extrema del tiempo)."
+      "Física teórica y paradojas temporales con figuras reconocibles (Einstein, agujeros negros/blancos, colapso de la realidad).",
+      "Bioingeniería de vanguardia y experimentos biotecnológicos bizarros (células vivas con chips, IA sintética).",
+      "Megaproyectos científicos descomunales con cifras astronómicas y ambición extrema (fusión nuclear ITER, colisionadores)."
     ],
     "angles_to_avoid": [
-      "Geopolítica fría y rutas de comercio internacional (estrechos marítimos, canales, espionaje CIA sin gancho científico/tecnológico inmediato).",
-      "Análisis financiero corporativo denso y tradicional de empresas fallidas (WeWork, escándalos de Wall Street sin enfoque disruptivo)."
+      "Enfoques periodísticos geopolíticos fríos estilo enciclopedia (geopolítica de estrechos, espionaje CIA tradicional).",
+      "Análisis puramente corporativos o inmobiliarios sin componente de ciencia ficción/asombro (fraudes de Wall Street como WeWork)."
     ],
-    "estimated_monetization_date": "Nov–Dic 2027",
-    "estimated_monthly_usd": "$250–$650 USD/mes",
-    "daily_action_summary": "Pivote total a ciencia de frontera y paradojas de Einstein; descartadas finanzas geopolíticas densas por bajo CTR."
+    "estimated_monetization_date": "Dic 2028 – Feb 2029",
+    "estimated_monthly_usd": "$720 – $1,450 USD/mes",
+    "daily_action_summary": "Pivote total hacia ciencia radical y paradojas: descartamos microeconomía para triplicar retención y clics algorítmicos."
   }
 }
