@@ -21,7 +21,8 @@
     "OpenAI: La Guerra Secreta por la Inteligencia General",
     "El Zar Invisible del Uranio: La Llave Maestra de Kazajistán",
     "Una IA Inventó En Segundos Un Antídoto Contra el Veneno de Cobra 🐍",
-    "Por Qué La NASA Construye Piezas Espaciales Que Parecen Huesos Alienígenas 🦴"
+    "Por Qué La NASA Construye Piezas Espaciales Que Parecen Huesos Alienígenas 🦴",
+    "El Ascenso y Caída de WeWork: La jugada oculta de Humo de 47.000 Millones"
   ],
   "history": [
     {
@@ -177,6 +178,13 @@
       "panel": "sapiens",
       "topic": "Por Qué La NASA Construye Piezas Espaciales Que Parecen Huesos Alienígenas 🦴",
       "youtube": "https://youtube.com/shorts/3gi5kvk3HAA"
+    },
+    {
+      "date": "2026-12-24T13:06:27",
+      "mode": "short",
+      "panel": "monopolio",
+      "topic": "El Ascenso y Caída de WeWork: La jugada oculta de Humo de 47.000 Millones",
+      "youtube": ""
     }
   ],
   "analytics_insights": {
