@@ -1,79 +1,79 @@
 {
-  "updated_at": "2026-12-23T01:00:59",
+  "updated_at": "2026-12-24T01:05:21",
   "channel": "MONOPOLIO CERO ",
   "subscribers": 85,
-  "delta_subs": 1,
-  "total_views": 37573,
-  "delta_views": 1429,
-  "video_count": 123,
+  "delta_subs": 0,
+  "total_views": 38389,
+  "delta_views": 816,
+  "video_count": 125,
   "top_videos": [
+    {
+      "id": "Pv2qd9VK6co",
+      "title": "El James Webb HALLÓ Galaxias que No Deberían EXISTIR 🔭",
+      "published": "2026-12-23",
+      "views": 862,
+      "likes": 12,
+      "comments": 0,
+      "eng_pct": 1.39,
+      "vpd": 862.0,
+      "score": 1334.6
+    },
     {
       "id": "NMHXyh6XQpI",
       "title": "ITER: La Máquina de $22.000M que Crea un SOL en Francia ☀️",
       "published": "2026-12-22",
-      "views": 1272,
+      "views": 1294,
       "likes": 26,
       "comments": 0,
-      "eng_pct": 2.04,
-      "vpd": 1272.0,
-      "score": 1994.2
+      "eng_pct": 2.01,
+      "vpd": 647.0,
+      "score": 1056.5
+    },
+    {
+      "id": "guZPGHegDTc",
+      "title": "40% del URANIO Mundial: El SECRETO de Kazatomprom ☢️",
+      "published": "2026-12-23",
+      "views": 666,
+      "likes": 14,
+      "comments": 0,
+      "eng_pct": 2.1,
+      "vpd": 666.0,
+      "score": 1049.4
     },
     {
       "id": "niqac0TBmMU",
       "title": "Agujeros Blancos: El Espejo Prohibido de Einstein 🌌",
       "published": "2026-12-21",
-      "views": 1068,
+      "views": 1071,
       "likes": 20,
       "comments": 2,
       "eng_pct": 2.43,
-      "vpd": 534.0,
-      "score": 886.7
+      "vpd": 357.0,
+      "score": 621.2
     },
     {
       "id": "AosPj2td50I",
       "title": "Einstein lo Cambió TODO: El Reloj del Universo es MENTIRA 🤯",
       "published": "2026-12-20",
-      "views": 1077,
-      "likes": 17,
+      "views": 1083,
+      "likes": 18,
       "comments": 0,
-      "eng_pct": 1.58,
-      "vpd": 359.0,
-      "score": 595.8
-    },
-    {
-      "id": "PMVlBHfPNBw",
-      "title": "1905: El Año que Einstein hundió al Tiempo ⏳",
-      "published": "2026-12-19",
-      "views": 1039,
-      "likes": 14,
-      "comments": 0,
-      "eng_pct": 1.35,
-      "vpd": 259.8,
-      "score": 437.1
-    },
-    {
-      "id": "iKG7eAeykl8",
-      "title": "Cuando Las Células Vivas Aprenden A Jugar Videojuegos ⚡",
-      "published": "2026-12-11",
-      "views": 1722,
-      "likes": 44,
-      "comments": 5,
-      "eng_pct": 3.43,
-      "vpd": 143.5,
-      "score": 401.0
+      "eng_pct": 1.66,
+      "vpd": 270.8,
+      "score": 466.8
     }
   ],
   "weak_videos": [
     {
-      "id": "sedlsez3uy0",
-      "title": "¿Cómo la CIA Espió a 120 Países en Secreto Durante 50 Años?",
-      "published": "2026-11-05",
-      "views": 11,
+      "id": "3gi5kvk3HAA",
+      "title": "NASA ahorra MILLONES con HUESOS de Metal 🦴",
+      "published": "2026-12-24",
+      "views": 0,
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
-      "vpd": 0.2,
-      "score": 0.3
+      "vpd": 0.0,
+      "score": 0.0
     },
     {
       "id": "9eVYI3JO5EY",
@@ -140,33 +140,33 @@
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "La Máquina/Proyecto de $[Costo] que [Acción asombrosa] en [Lugar] ☀️",
-      "[Nombre de Ciencia/Figura] lo Cambió TODO: El [Concepto] es MENTIRA 🤯",
-      "[Fenómeno/Objeto]: El Espejo Prohibido de [Científico/Teoría] 🌌"
+      "[Sujeto Científico/Genio]: La Verdad Revelada sobre [Concepto Clave] es MENTIRA / No Debería EXISTIR [Emoji]",
+      "[Megaproyecto]: La Máquina de $[Cifra Masiva]M que [Hazaña Imposible / Desafío a la Física] [Emoji]",
+      "[Porcentaje]% del [Recurso Crítico] Mundial: El SECRETO de [Monopolio / Entidad Oculta] [Emoji]"
     ],
     "thumbnail_guidelines": [
-      "Usar colores contrastantes de alto impacto como amarillo brillante sobre fondos oscuros espaciales o tecnológicos.",
-      "Incluir un elemento visual central gigante (como un sol artificial, un ojo o un reloj distorsionado) que genere misterio instantáneo.",
-      "Añadir texto corto y provocador en la miniatura que complemente el título sin repetirlo palabra por palabra."
+      "Sujeto central a gran escala (65% del lienzo) con iluminación volumétrica de alto contraste y fondo oscuro.",
+      "Máximo 3 palabras de impacto con tipografía sans-serif gruesa y bordes negros para legibilidad móvil.",
+      "Contraste visual de escala o misterio explícito (comparativa de tamaño extremo o brillo de energía/espacio)."
     ],
     "recommended_hashtags": [
-      "#monopoliocero",
-      "#ciencia",
-      "#documental",
-      "#fisica",
-      "#misterios"
+      "#Ciencia",
+      "#MisteriosDelUniverso",
+      "#Megaproyectos",
+      "#MonopolioCero",
+      "#AprendeConShorts"
     ],
     "topics_to_double_down": [
-      "Megaproyectos científicos de coste multimillonario y tecnología extrema (ej. ITER, aceleradores, energía nuclear).",
-      "Física moderna, misterios del universo, agujeros blancos y teorías de Einstein explicadas de forma disruptiva.",
-      "Biología futurista y experimentos de frontera (como células vivas y tecnología)."
+      "Física teórica extrema, paradojas de Einstein y hallazgos anómalos del James Webb.",
+      "Megaproyectos tecnológicos de presupuestos descomunales (fusión nuclear, reactores, aceleradores).",
+      "Monopolios geopolíticos de materias primas críticas y energía nuclear oculta."
     ],
     "angles_to_avoid": [
-      "Casos de espionaje corporativo o corporaciones financieras oscuras con baja tracción inicial.",
-      "Títulos centrados puramente en negocios tradicionales o inmobiliarias sin un gancho de misterio científico."
+      "Análisis de startups tradicionales o casos de quiebras corporativas trilladas (estilo WeWork).",
+      "Títulos largos, descriptivos y explicativos sin una tensión dramática o paradoja inmediata."
     ],
     "estimated_monetization_date": "Dic 2028 – Ene 2029",
-    "estimated_monthly_usd": "$750 – $1,500 USD/mes",
-    "daily_action_summary": "Enfoque total en replicar los ganchos virales de ciencia extrema e ITER para escalar las visualizaciones diarias."
+    "estimated_monthly_usd": "$770 – $1,540 USD/mes",
+    "daily_action_summary": "Priorizamos misterios cósmicos y megaproyectos billonarios, descartando casos corporativos densos y acortando títulos."
   }
 }
