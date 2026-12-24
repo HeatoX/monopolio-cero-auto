@@ -736,6 +736,7 @@ def _synthesize_gemini_tts_chunk(chunk_text: str, out_wav: Path, voice_name: str
 
     Rota entre las 3 claves API y aplica espera inteligente ante límites RPM para garantizar 100% voz humana."""
 
+    import re as _re_tts
     import time
 
     from google import genai
@@ -743,6 +744,42 @@ def _synthesize_gemini_tts_chunk(chunk_text: str, out_wav: Path, voice_name: str
     from google.genai import types
 
     from modules.gemini_pool import get_active_gemini_key, rotate_to_next_key, get_all_gemini_keys
+
+    # FIX DE RAÍZ: Gemini 2.5 Flash Preview TTS corta diálogos largos (>240 chars) a mitad de frase.
+    # Dividir automáticamente por oraciones en bloques <=230 chars y unir sin cortes garantiza 100% del guion hablado.
+    txt_clean = str(chunk_text or "").strip()
+    if len(txt_clean) > 240:
+        sents = [s.strip() for s in _re_tts.split(r"(?<=[.!?…])\s+", txt_clean) if s.strip()]
+        sub_chunks, cur = [], ""
+        for s in sents:
+            if cur and len(cur) + 1 + len(s) > 230:
+                sub_chunks.append(cur)
+                cur = s
+            else:
+                cur = f"{cur} {s}".strip() if cur else s
+        if cur:
+            sub_chunks.append(cur)
+        if len(sub_chunks) > 1:
+            part_wavs = []
+            for si, sc in enumerate(sub_chunks):
+                pw = out_wav.with_name(f"{out_wav.stem}_p{si:02d}.wav")
+                ok_part = _synthesize_gemini_tts_chunk(sc, pw, voice_name=voice_name, lang=lang, is_short=is_short)
+                if not ok_part or not pw.exists():
+                    for p in part_wavs:
+                        p.unlink(missing_ok=True)
+                    return False
+                part_wavs.append(pw)
+            concat_txt = out_wav.with_suffix(".concat.txt")
+            concat_txt.write_text("\n".join(f"file '{p.resolve().as_posix()}'" for p in part_wavs), encoding="utf-8")
+            subprocess.run(
+                ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat_txt),
+                 "-af", "loudnorm=I=-14:TP=-1.5:LRA=7", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav)],
+                check=False,
+            )
+            concat_txt.unlink(missing_ok=True)
+            for p in part_wavs:
+                p.unlink(missing_ok=True)
+            return out_wav.exists() and out_wav.stat().st_size > 2000
 
 
 
@@ -839,7 +876,7 @@ def _synthesize_gemini_tts_chunk(chunk_text: str, out_wav: Path, voice_name: str
 
                 "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(raw_pcm),
 
-                "-af", "silenceremove=start_periods=1:start_silence=0.10:start_threshold=-42dB:stop_periods=-1:stop_duration=0.65:stop_threshold=-42dB,loudnorm=I=-14:TP=-1.5:LRA=7", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le",
+                "-af", "silenceremove=start_periods=1:start_silence=0.06:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_silence=0.10:start_threshold=-50dB,areverse,loudnorm=I=-14:TP=-1.5:LRA=7", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le",
 
                 str(out_wav),
 
@@ -850,8 +887,14 @@ def _synthesize_gemini_tts_chunk(chunk_text: str, out_wav: Path, voice_name: str
             raw_pcm.unlink(missing_ok=True)
 
             if out_wav.exists() and out_wav.stat().st_size > 2000:
-
-                return True
+                # Guardián anti-corte: verificar que Gemini leyó TODA la frase (duración mínima proporcional a palabras)
+                n_words = max(1, len(txt_clean.split()))
+                min_sec = max(0.65, n_words * 0.21)
+                dur_sec = max(0.0, (out_wav.stat().st_size - 44) / (48000 * 2 * 2))
+                if dur_sec >= min_sec:
+                    return True
+                out_wav.unlink(missing_ok=True)
+                continue
 
         except Exception as e_gtts:
 
