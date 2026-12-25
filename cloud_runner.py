@@ -234,27 +234,32 @@ def _notify_telegram(
     tt_cap = (tiktok_result or {}).get("caption") or ""
     fmt = "SHORT 9:16" if is_short else "DOCUMENTAL 16:9"
     caption = (
-        f"🎬 *MONOPOLIO CERO — {fmt}*\n\n"
-        f"📌 *Tema:* {topic}\n"
-        + (f"🚀 *YouTube:* {yt_url}\n" if yt_url else "")
-        + (f"🎵 *TikTok:* {tt_msg}\n" if tt_msg else "")
-        + (f"\n📝 *Copy + Hashtags:*\n{tt_cap[:450]}\n" if tt_cap else "")
+        f"🎬 MONOPOLIO CERO — {fmt}\n\n"
+        f"📌 Tema: {topic}\n"
+        + (f"🚀 YouTube: {yt_url}\n" if yt_url else "")
+        + (f"🎵 TikTok: {tt_msg}\n" if tt_msg else "")
+        + (f"\n📝 Copy + Hashtags:\n{tt_cap[:550]}\n" if tt_cap else "")
     )[:1000]
 
     api = f"https://api.telegram.org/bot{token}"
     try:
+        sent_video = False
         if video_file.is_file() and (video_file.stat().st_size / (1024 * 1024)) <= 49.0:
-            with open(video_file, "rb") as vf:
-                requests.post(
-                    f"{api}/sendVideo",
-                    data={"chat_id": chat_id, "caption": caption, "parse_mode": "Markdown", "supports_streaming": "true"},
-                    files={"video": (video_file.name, vf, "video/mp4")},
-                    timeout=180,
-                ).raise_for_status()
-        else:
+            try:
+                with open(video_file, "rb") as vf:
+                    requests.post(
+                        f"{api}/sendVideo",
+                        data={"chat_id": chat_id, "caption": caption, "supports_streaming": "true"},
+                        files={"video": (video_file.name, vf, "video/mp4")},
+                        timeout=180,
+                    ).raise_for_status()
+                sent_video = True
+            except Exception as v_exc:
+                logger.warning("sendVideo falló (%s), enviando respaldo por sendMessage...", v_exc)
+        if not sent_video:
             requests.post(
                 f"{api}/sendMessage",
-                json={"chat_id": chat_id, "text": caption, "parse_mode": "Markdown"},
+                json={"chat_id": chat_id, "text": caption},
                 timeout=30,
             ).raise_for_status()
         logger.info("✅ Notificación enviada a Telegram.")
