@@ -25,7 +25,8 @@
     "El Ascenso y Caída de WeWork: La jugada oculta de Humo de 47.000 Millones",
     "Apple vs Microsoft: La Traición que Creó la Computación Moderna",
     "Los Informes Desclasificados de la Oficina Ovni del Pentágono (AARO) 📂",
-    "Si Hay Miles de Millones de Planetas... ¿Por Qué El Universo Está En Silencio? 🌌"
+    "Si Hay Miles de Millones de Planetas... ¿Por Qué El Universo Está En Silencio? 🌌",
+    "El Lugar del Planeta Donde Caen Hasta 28 Rayos Por Minuto Casi Todas Las Noches ⚡"
   ],
   "history": [
     {
@@ -209,70 +210,77 @@
       "panel": "sapiens",
       "topic": "Si Hay Miles de Millones de Planetas... ¿Por Qué El Universo Está En Silencio? 🌌",
       "youtube": "https://youtu.be/Qt36oVvdEgA"
+    },
+    {
+      "date": "2026-12-25T00:06:50",
+      "mode": "short",
+      "panel": "sapiens",
+      "topic": "El Lugar del Planeta Donde Caen Hasta 28 Rayos Por Minuto Casi Todas Las Noches ⚡",
+      "youtube": "https://youtube.com/shorts/gwviYTT7LcM"
     }
   ],
   "analytics_insights": {
-    "updated_at": "2026-12-19T00:00:56",
+    "updated_at": "2026-12-25T00:01:01",
     "total_analyzed": 35,
-    "total_views": 12803,
+    "total_views": 15740,
     "pillar_weights": {
-      "finanzas_bancos": 0.55,
-      "monopolios_corporativos": 0.55,
-      "tecnologia_semiconductores": 2.39,
-      "fraudes_colapsos": 1.23,
+      "finanzas_bancos": 2.16,
+      "monopolios_corporativos": 0.63,
+      "tecnologia_semiconductores": 0.64,
+      "fraudes_colapsos": 0.55,
       "recursos_geopolitica": 0.55,
-      "ciencia_misterios_sapiens": 1.72
+      "ciencia_misterios_sapiens": 2.05
     },
     "top_shorts": [
       {
-        "id": "iKG7eAeykl8",
-        "title": "Cuando Las Células Vivas Aprenden A Jugar Videojuegos ⚡",
-        "pillar": "tecnologia_semiconductores",
-        "views": 1721,
-        "likes": 44,
-        "comments": 5,
-        "views_per_day": 220.22,
-        "score": 284.35
-      },
-      {
-        "id": "CKg6nfb4JlI",
-        "title": "El Primer Reloj Nuclear Que No Pierde El Tiempo ⏱️",
-        "pillar": "ciencia_misterios_sapiens",
-        "views": 1016,
-        "likes": 27,
-        "comments": 0,
-        "views_per_day": 155.3,
-        "score": 191.78
-      },
-      {
-        "id": "iH26HugSFA0",
-        "title": "El imperio del Aguacate: Tu Guacamole Financia organismo 🥑",
+        "id": "guZPGHegDTc",
+        "title": "40% del URANIO Mundial: El SECRETO de Kazatomprom ☢️",
         "pillar": "monopolios_corporativos",
-        "views": 998,
+        "views": 925,
         "likes": 16,
-        "comments": 3,
-        "views_per_day": 55.32,
-        "score": 69.85
+        "comments": 0,
+        "views_per_day": 706.25,
+        "score": 807.4
       },
       {
-        "id": "E_hn2EjE-4E",
-        "title": "Anthropic: El Monopolio de $965.000M Detrás de la IA 🤖",
-        "pillar": "monopolios_corporativos",
-        "views": 1193,
-        "likes": 15,
+        "id": "Pv2qd9VK6co",
+        "title": "El James Webb HALLÓ Galaxias que No Deberían EXISTIR 🔭",
+        "pillar": "ciencia_misterios_sapiens",
+        "views": 1000,
+        "likes": 14,
         "comments": 0,
-        "views_per_day": 57.96,
-        "score": 67.33
+        "views_per_day": 500.94,
+        "score": 560.5
       },
       {
-        "id": "wi3IOfAifUo",
-        "title": "Por Qué Nadie Compró Las Computadoras Más Caras de Apple 🖥️",
-        "pillar": "tecnologia_semiconductores",
-        "views": 847,
-        "likes": 8,
+        "id": "NMHXyh6XQpI",
+        "title": "ITER: La Máquina de $22.000M que Crea un SOL en Francia ☀️",
+        "pillar": "finanzas_bancos",
+        "views": 1301,
+        "likes": 26,
         "comments": 0,
-        "views_per_day": 54.98,
-        "score": 62.51
+        "views_per_day": 434.18,
+        "score": 507.18
+      },
+      {
+        "id": "niqac0TBmMU",
+        "title": "Agujeros Blancos: El Espejo Prohibido de Einstein 🌌",
+        "pillar": "ciencia_misterios_sapiens",
+        "views": 1072,
+        "likes": 20,
+        "comments": 2,
+        "views_per_day": 268.36,
+        "score": 323.92
+      },
+      {
+        "id": "AosPj2td50I",
+        "title": "Einstein lo Cambió TODO: El Reloj del Universo es MENTIRA 🤯",
+        "pillar": "ciencia_misterios_sapiens",
+        "views": 1084,
+        "likes": 18,
+        "comments": 0,
+        "views_per_day": 217.05,
+        "score": 249.37
       }
     ],
     "top_longs": [
@@ -283,28 +291,28 @@
         "views": 91,
         "likes": 2,
         "comments": 1,
-        "views_per_day": 4.23,
-        "score": 8.35
+        "views_per_day": 3.31,
+        "score": 7.02
       },
       {
-        "id": "NxLIir4xWNo",
-        "title": "Por Qué McDonald's Es Dueña de Casi Todo el Suelo Urbano que Ves (McDonald's)",
+        "id": "UQhDobtRXYw",
+        "title": "ASML: la única empresa en la Tierra capaz de fabricar los chips más avanzados",
         "pillar": "monopolios_corporativos",
-        "views": 179,
-        "likes": 1,
+        "views": 18,
+        "likes": 0,
         "comments": 0,
-        "views_per_day": 5.37,
-        "score": 8.21
+        "views_per_day": 2.88,
+        "score": 4.36
       },
       {
-        "id": "S2CSZUDs9x0",
-        "title": "Por Qué China Es Dueña de Casi Todo lo que Miras en tu Teléfono (TikTok)",
+        "id": "gfky5ezysDQ",
+        "title": "Por Qué Kodak No Quiere que Sepas Quién Inventó la Cámara Digital (Eastman Kodak)",
         "pillar": "monopolios_corporativos",
-        "views": 111,
-        "likes": 2,
-        "comments": 1,
-        "views_per_day": 2.78,
-        "score": 6.14
+        "views": 39,
+        "likes": 0,
+        "comments": 0,
+        "views_per_day": 1.61,
+        "score": 3.45
       }
     ]
   },
