@@ -1,73 +1,73 @@
 {
-  "updated_at": "2026-12-24T01:05:21",
+  "updated_at": "2026-12-25T01:03:46",
   "channel": "MONOPOLIO CERO ",
-  "subscribers": 85,
-  "delta_subs": 0,
-  "total_views": 38389,
-  "delta_views": 816,
-  "video_count": 125,
+  "subscribers": 87,
+  "delta_subs": 2,
+  "total_views": 39571,
+  "delta_views": 1182,
+  "video_count": 128,
   "top_videos": [
     {
       "id": "Pv2qd9VK6co",
       "title": "El James Webb HALLÓ Galaxias que No Deberían EXISTIR 🔭",
       "published": "2026-12-23",
-      "views": 862,
-      "likes": 12,
+      "views": 1000,
+      "likes": 14,
       "comments": 0,
-      "eng_pct": 1.39,
-      "vpd": 862.0,
-      "score": 1334.6
-    },
-    {
-      "id": "NMHXyh6XQpI",
-      "title": "ITER: La Máquina de $22.000M que Crea un SOL en Francia ☀️",
-      "published": "2026-12-22",
-      "views": 1294,
-      "likes": 26,
-      "comments": 0,
-      "eng_pct": 2.01,
-      "vpd": 647.0,
-      "score": 1056.5
+      "eng_pct": 1.4,
+      "vpd": 500.0,
+      "score": 797.6
     },
     {
       "id": "guZPGHegDTc",
       "title": "40% del URANIO Mundial: El SECRETO de Kazatomprom ☢️",
       "published": "2026-12-23",
-      "views": 666,
-      "likes": 14,
+      "views": 925,
+      "likes": 16,
       "comments": 0,
-      "eng_pct": 2.1,
-      "vpd": 666.0,
-      "score": 1049.4
+      "eng_pct": 1.73,
+      "vpd": 462.5,
+      "score": 748.7
+    },
+    {
+      "id": "NMHXyh6XQpI",
+      "title": "ITER: La Máquina de $22.000M que Crea un SOL en Francia ☀️",
+      "published": "2026-12-22",
+      "views": 1301,
+      "likes": 26,
+      "comments": 0,
+      "eng_pct": 2.0,
+      "vpd": 433.7,
+      "score": 736.5
     },
     {
       "id": "niqac0TBmMU",
       "title": "Agujeros Blancos: El Espejo Prohibido de Einstein 🌌",
       "published": "2026-12-21",
-      "views": 1071,
+      "views": 1072,
       "likes": 20,
       "comments": 2,
       "eng_pct": 2.43,
-      "vpd": 357.0,
-      "score": 621.2
+      "vpd": 268.0,
+      "score": 487.7
     },
     {
       "id": "AosPj2td50I",
       "title": "Einstein lo Cambió TODO: El Reloj del Universo es MENTIRA 🤯",
       "published": "2026-12-20",
-      "views": 1083,
+      "views": 1084,
       "likes": 18,
       "comments": 0,
       "eng_pct": 1.66,
-      "vpd": 270.8,
-      "score": 466.8
+      "vpd": 216.8,
+      "score": 385.8
     }
   ],
   "weak_videos": [
     {
-      "id": "3gi5kvk3HAA",
-      "title": "NASA ahorra MILLONES con HUESOS de Metal 🦴",
-      "published": "2026-12-24",
+      "id": "Qt36oVvdEgA",
+      "title": "El Monopolio Oculto de Si Hay Miles de Millones de Planetas... ¿Por Qué El Universo E",
+      "published": "2026-12-25",
       "views": 0,
       "likes": 0,
       "comments": 0,
@@ -90,7 +90,7 @@
       "id": "tRDI_Ic6A7Q",
       "title": "Google Controla el 99% del Internet del Mar 🌊",
       "published": "2026-11-08",
-      "views": 10,
+      "views": 11,
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
@@ -140,33 +140,33 @@
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Sujeto Científico/Genio]: La Verdad Revelada sobre [Concepto Clave] es MENTIRA / No Debería EXISTIR [Emoji]",
-      "[Megaproyecto]: La Máquina de $[Cifra Masiva]M que [Hazaña Imposible / Desafío a la Física] [Emoji]",
-      "[Porcentaje]% del [Recurso Crítico] Mundial: El SECRETO de [Monopolio / Entidad Oculta] [Emoji]"
+      "[Cifra de Impacto / Porcentaje] + [Entidad / Proyecto] + [Palabra de Misterio: SECRETO / MENTIRA / NO DEBERÍA EXISTIR] 💥",
+      "[Nombre de Autoridad / Telescopio / Gigante] + [Verbo Disruptivo: HALLÓ / CAMBIÓ TODO] + [Contradicción Científica o Realidad Prohibida]",
+      "[Megaproyecto / Tecnología]: La Máquina de $[Monto Brutal] que [Propósito Imposible o Amenazante]"
     ],
     "thumbnail_guidelines": [
-      "Sujeto central a gran escala (65% del lienzo) con iluminación volumétrica de alto contraste y fondo oscuro.",
-      "Máximo 3 palabras de impacto con tipografía sans-serif gruesa y bordes negros para legibilidad móvil.",
-      "Contraste visual de escala o misterio explícito (comparativa de tamaño extremo o brillo de energía/espacio)."
+      "Composición de alto contraste (fondo oscuro/espacial vs. elementos hiperiluminados en amarillo radiactivo o cian) centrada en un objeto colosal.",
+      "Micro-texto en miniatura de máximo 3 palabras en negrita de alto impacto (ej. '¿ES ILEGAL?', 'NO ENCAJA', 'ROMPEN TODO').",
+      "Presencia de escala visual dramática: comparar el tamaño del megaproyecto/objeto cósmico frente a la Tierra o la silueta de una persona."
     ],
     "recommended_hashtags": [
-      "#Ciencia",
-      "#MisteriosDelUniverso",
+      "#CienciaOculta",
       "#Megaproyectos",
-      "#MonopolioCero",
-      "#AprendeConShorts"
+      "#Geopolitica",
+      "#MisteriosDelUniverso",
+      "#MonopolioCero"
     ],
     "topics_to_double_down": [
-      "Física teórica extrema, paradojas de Einstein y hallazgos anómalos del James Webb.",
-      "Megaproyectos tecnológicos de presupuestos descomunales (fusión nuclear, reactores, aceleradores).",
-      "Monopolios geopolíticos de materias primas críticas y energía nuclear oculta."
+      "Megaproyectos energéticos y científicos multimillonarios con implicaciones geopolíticas (fusión nuclear, uranio, aceleradores).",
+      "Física extrema y contradicciones cosmológicas respaldadas por Einstein o el telescopio James Webb.",
+      "Monopolios de recursos estratégicos críticos (tierras raras, minerales nucleares) con enfoque de intriga internacional."
     ],
     "angles_to_avoid": [
-      "Análisis de startups tradicionales o casos de quiebras corporativas trilladas (estilo WeWork).",
-      "Títulos largos, descriptivos y explicativos sin una tensión dramática o paradoja inmediata."
+      "Análisis puramente corporativos/inmobiliarios sin escala colosal ni elemento de ciencia ficción (ej. casos estilo WeWork o Worldcoin).",
+      "Títulos explicativos o con preguntas excesivamente largas y académicas que carecen de una palabra gatillo de misterio."
     ],
-    "estimated_monetization_date": "Dic 2028 – Ene 2029",
-    "estimated_monthly_usd": "$770 – $1,540 USD/mes",
-    "daily_action_summary": "Priorizamos misterios cósmicos y megaproyectos billonarios, descartando casos corporativos densos y acortando títulos."
+    "estimated_monetization_date": "Nov 2028 – Ene 2029",
+    "estimated_monthly_usd": "$790 – $1,580 USD/mes",
+    "daily_action_summary": "Reorientados los guiones hacia megaproyectos y ciencia extrema con ganchos de contradicción para duplicar el VPD promedio."
   }
 }
