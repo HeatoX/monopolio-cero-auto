@@ -1,44 +1,55 @@
 {
-  "updated_at": "2026-12-25T01:03:46",
+  "updated_at": "2026-12-26T01:00:46",
   "channel": "MONOPOLIO CERO ",
-  "subscribers": 87,
-  "delta_subs": 2,
-  "total_views": 39571,
-  "delta_views": 1182,
-  "video_count": 128,
+  "subscribers": 86,
+  "delta_subs": -1,
+  "total_views": 40886,
+  "delta_views": 1315,
+  "video_count": 130,
   "top_videos": [
     {
-      "id": "Pv2qd9VK6co",
-      "title": "El James Webb HALLÓ Galaxias que No Deberían EXISTIR 🔭",
-      "published": "2026-12-23",
-      "views": 1000,
-      "likes": 14,
+      "id": "gwviYTT7LcM",
+      "title": "250 RAYOS por km2: El SECRETO del Catatumbo ⚡",
+      "published": "2026-12-25",
+      "views": 1060,
+      "likes": 16,
       "comments": 0,
-      "eng_pct": 1.4,
-      "vpd": 500.0,
-      "score": 797.6
+      "eng_pct": 1.51,
+      "vpd": 1060.0,
+      "score": 1644.0
     },
     {
       "id": "guZPGHegDTc",
       "title": "40% del URANIO Mundial: El SECRETO de Kazatomprom ☢️",
       "published": "2026-12-23",
-      "views": 925,
-      "likes": 16,
+      "views": 1044,
+      "likes": 17,
       "comments": 0,
-      "eng_pct": 1.73,
-      "vpd": 462.5,
-      "score": 748.7
+      "eng_pct": 1.63,
+      "vpd": 348.0,
+      "score": 579.5
     },
     {
       "id": "NMHXyh6XQpI",
       "title": "ITER: La Máquina de $22.000M que Crea un SOL en Francia ☀️",
       "published": "2026-12-22",
-      "views": 1301,
+      "views": 1306,
       "likes": 26,
       "comments": 0,
-      "eng_pct": 2.0,
-      "vpd": 433.7,
-      "score": 736.5
+      "eng_pct": 1.99,
+      "vpd": 326.5,
+      "score": 575.7
+    },
+    {
+      "id": "Pv2qd9VK6co",
+      "title": "El James Webb HALLÓ Galaxias que No Deberían EXISTIR 🔭",
+      "published": "2026-12-23",
+      "views": 1002,
+      "likes": 14,
+      "comments": 0,
+      "eng_pct": 1.4,
+      "vpd": 334.0,
+      "score": 548.6
     },
     {
       "id": "niqac0TBmMU",
@@ -48,19 +59,8 @@
       "likes": 20,
       "comments": 2,
       "eng_pct": 2.43,
-      "vpd": 268.0,
-      "score": 487.7
-    },
-    {
-      "id": "AosPj2td50I",
-      "title": "Einstein lo Cambió TODO: El Reloj del Universo es MENTIRA 🤯",
-      "published": "2026-12-20",
-      "views": 1084,
-      "likes": 18,
-      "comments": 0,
-      "eng_pct": 1.66,
-      "vpd": 216.8,
-      "score": 385.8
+      "vpd": 214.4,
+      "score": 407.3
     }
   ],
   "weak_videos": [
@@ -76,26 +76,26 @@
       "score": 0.0
     },
     {
-      "id": "9eVYI3JO5EY",
-      "title": "ldcoin Paga con Cripto a Cambio de Escanear Tus Ojos 👁️",
-      "published": "2026-11-07",
-      "views": 11,
+      "id": "BJSZ_apSMc8",
+      "title": "1.000 HORAS: El Pacto de Philips para que TODO se Rompa 💡",
+      "published": "2026-12-25",
+      "views": 0,
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
-      "vpd": 0.2,
-      "score": 0.3
+      "vpd": 0.0,
+      "score": 0.0
     },
     {
-      "id": "tRDI_Ic6A7Q",
-      "title": "Google Controla el 99% del Internet del Mar 🌊",
-      "published": "2026-11-08",
-      "views": 11,
+      "id": "tcDtn0QUfzg",
+      "title": "2.000 Años de ANTIGÜEDAD: La COMPUTADORA de Antikythera ⚙️",
+      "published": "2026-12-26",
+      "views": 0,
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
-      "vpd": 0.2,
-      "score": 0.3
+      "vpd": 0.0,
+      "score": 0.0
     },
     {
       "id": "ozbDPpi_3ms",
@@ -128,7 +128,7 @@
     "economía",
     "inteligencia artificial",
     "tecnologia",
-    "albert einstein"
+    "finanzas"
   ],
   "analytics_v2": {
     "available": false,
@@ -140,33 +140,33 @@
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Cifra de Impacto / Porcentaje] + [Entidad / Proyecto] + [Palabra de Misterio: SECRETO / MENTIRA / NO DEBERÍA EXISTIR] 💥",
-      "[Nombre de Autoridad / Telescopio / Gigante] + [Verbo Disruptivo: HALLÓ / CAMBIÓ TODO] + [Contradicción Científica o Realidad Prohibida]",
-      "[Megaproyecto / Tecnología]: La Máquina de $[Monto Brutal] que [Propósito Imposible o Amenazante]"
+      "[Cifra Extrema] [Unidad/Métrica] + El Secreto de [Entidad/Fenómeno] + [Emoji disruptivo]",
+      "[Tecnología/Proyecto Gigante]: La Máquina de [$X Millones] que [Promesa Impactante] + [Emoji]",
+      "[Pregunta/Paradoja Científica o Financiera]: El Espejo Prohibido de [Nombre Famoso/Concepto] + [Emoji]"
     ],
     "thumbnail_guidelines": [
-      "Composición de alto contraste (fondo oscuro/espacial vs. elementos hiperiluminados en amarillo radiactivo o cian) centrada en un objeto colosal.",
-      "Micro-texto en miniatura de máximo 3 palabras en negrita de alto impacto (ej. '¿ES ILEGAL?', 'NO ENCAJA', 'ROMPEN TODO').",
-      "Presencia de escala visual dramática: comparar el tamaño del megaproyecto/objeto cósmico frente a la Tierra o la silueta de una persona."
+      "Usar un fondo de alto contraste (oscuro con acentos de color neón como amarillo eléctrico o azul cian).",
+      "Incluir un elemento visual central masivo o en primer plano (mapa, relámpago, máquina o anomalía espacial).",
+      "Incorporar una tipografía minimalista y gruesa con máximo 3-4 palabras clave que complementen el título sin repetirlo."
     ],
     "recommended_hashtags": [
-      "#CienciaOculta",
-      "#Megaproyectos",
-      "#Geopolitica",
-      "#MisteriosDelUniverso",
-      "#MonopolioCero"
+      "#monopoliocero",
+      "#ciencia",
+      "#finanzas",
+      "#documental",
+      "#tecnologia"
     ],
     "topics_to_double_down": [
-      "Megaproyectos energéticos y científicos multimillonarios con implicaciones geopolíticas (fusión nuclear, uranio, aceleradores).",
-      "Física extrema y contradicciones cosmológicas respaldadas por Einstein o el telescopio James Webb.",
-      "Monopolios de recursos estratégicos críticos (tierras raras, minerales nucleares) con enfoque de intriga internacional."
+      "Fenómenos naturales extremos y secretos geográficos con alta densidad métrica (ej. Catatumbo, Uranio).",
+      " megaproyectos científicos y tecnológicos de coste ultra elevado (ej. ITER, telescopios espaciales).",
+      "Historia oculta de monopolios industriales y patentes tecnológicas rompedoras."
     ],
     "angles_to_avoid": [
-      "Análisis puramente corporativos/inmobiliarios sin escala colosal ni elemento de ciencia ficción (ej. casos estilo WeWork o Worldcoin).",
-      "Títulos explicativos o con preguntas excesivamente largas y académicas que carecen de una palabra gatillo de misterio."
+      "Títulos excesivamente largos que se cortan en dispositivos móviles y generan confusión en el feed.",
+      "Enfoques puramente corporativos sin una narrativa visual impactante o un misterio central claro."
     ],
     "estimated_monetization_date": "Nov 2028 – Ene 2029",
-    "estimated_monthly_usd": "$790 – $1,580 USD/mes",
-    "daily_action_summary": "Reorientados los guiones hacia megaproyectos y ciencia extrema con ganchos de contradicción para duplicar el VPD promedio."
+    "estimated_monthly_usd": "$820 – $1,640 USD/mes",
+    "daily_action_summary": "Estandaricé los títulos exitosos usando ganchos numéricos y ajusté la distribución temática al nicho de ciencia y poder."
   }
 }
