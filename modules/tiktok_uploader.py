@@ -31,6 +31,33 @@ TIKTOK_INBOX_INIT_URL = "https://open.tiktokapis.com/v2/post/publish/inbox/video
 TIKTOK_DIRECT_INIT_URL = "https://open.tiktokapis.com/v2/post/publish/video/init/"
 
 
+def _req_retry(method: str, url: str, retries: int = 3, base_wait: float = 3.0, **kwargs) -> requests.Response:
+    """Reintenta errores transitorios SSL/conexión/timeout y 5xx forzando un nuevo handshake TLS."""
+    last_exc: Optional[Exception] = None
+    for attempt in range(1, retries + 1):
+        call_kw = dict(kwargs)
+        if attempt > 1:
+            hdrs = dict(call_kw.get("headers") or {})
+            hdrs["Connection"] = "close"
+            call_kw["headers"] = hdrs
+        try:
+            resp = requests.request(method, url, **call_kw)
+            if resp.status_code in (500, 502, 503, 504) and attempt < retries:
+                wait_s = base_wait * (2 ** (attempt - 1))
+                logger.warning("[tiktok] HTTP %d transitorio (%s); reintentando en %.1fs (%d/%d)...", resp.status_code, url, wait_s, attempt, retries)
+                time.sleep(wait_s)
+                continue
+            return resp
+        except (requests.exceptions.SSLError, requests.exceptions.ConnectionError, requests.exceptions.Timeout) as exc:
+            last_exc = exc
+            if attempt >= retries:
+                raise
+            wait_s = base_wait * (2 ** (attempt - 1))
+            logger.warning("[tiktok] Error red/SSL transitorio (%d/%d): %s — reintentando en %.1fs...", attempt, retries, str(exc)[:110], wait_s)
+            time.sleep(wait_s)
+    raise last_exc or RuntimeError(f"Fallo petición {method} {url}")
+
+
 def load_tiktok_token() -> Optional[Dict[str, Any]]:
     if not TOKEN_FILE.is_file() or TOKEN_FILE.stat().st_size < 20:
         return None
@@ -78,7 +105,8 @@ def get_valid_access_token(force_refresh: bool = False) -> Optional[str]:
         return access_token or None
 
     try:
-        resp = requests.post(
+        resp = _req_retry(
+            "POST",
             TIKTOK_TOKEN_URL,
             headers={"Content-Type": "application/x-www-form-urlencoded"},
             data={
@@ -144,7 +172,7 @@ def _upload_video_chunks(upload_url: str, video_path: Path, chunk_size: int, tot
                 "Content-Length": str(len(chunk)),
                 "Content-Range": f"bytes {start}-{end}/{total_size}",
             }
-            r = requests.put(upload_url, headers=headers, data=chunk, timeout=180)
+            r = _req_retry("PUT", upload_url, headers=headers, data=chunk, timeout=180)
             if r.status_code not in (200, 201, 206):
                 logger.warning("[tiktok] Fallo subiendo chunk %d-%d: %s %s", start, end, r.status_code, r.text[:180])
                 return False
@@ -213,7 +241,7 @@ def auto_publish_short_to_tiktok(
         }
 
     try:
-        r_init = requests.post(init_url, headers=headers, json=payload, timeout=30)
+        r_init = _req_retry("POST", init_url, headers=headers, json=payload, timeout=30)
         body = r_init.json()
         err = body.get("error") or {}
         if r_init.status_code != 200 or (err.get("code") and err.get("code") != "ok"):
@@ -225,7 +253,7 @@ def auto_publish_short_to_tiktok(
                 logger.info("[tiktok] Sandbox requiere SELF_ONLY en Direct Post: reintentando con título y hashtags completos...")
                 payload["post_info"]["privacy_level"] = "SELF_ONLY"
                 privacy_level = "SELF_ONLY"
-                r_init = requests.post(init_url, headers=headers, json=payload, timeout=30)
+                r_init = _req_retry("POST", init_url, headers=headers, json=payload, timeout=30)
                 body = r_init.json()
                 err = body.get("error") or {}
             if r_init.status_code != 200 or (err.get("code") and err.get("code") != "ok"):
