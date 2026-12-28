@@ -1,73 +1,73 @@
 {
-  "updated_at": "2026-12-26T01:00:46",
+  "updated_at": "2026-12-28T01:00:49",
   "channel": "MONOPOLIO CERO ",
-  "subscribers": 86,
-  "delta_subs": -1,
-  "total_views": 40886,
-  "delta_views": 1315,
-  "video_count": 130,
+  "subscribers": 87,
+  "delta_subs": 1,
+  "total_views": 42271,
+  "delta_views": 1385,
+  "video_count": 140,
   "top_videos": [
     {
-      "id": "gwviYTT7LcM",
-      "title": "250 RAYOS por km2: El SECRETO del Catatumbo ⚡",
-      "published": "2026-12-25",
-      "views": 1060,
-      "likes": 16,
+      "id": "mZV-lSLlmEo",
+      "title": "1.800 GRADOS: El SECRETO de los Robots de ACERO 🔥",
+      "published": "2026-12-27",
+      "views": 1115,
+      "likes": 10,
       "comments": 0,
-      "eng_pct": 1.51,
-      "vpd": 1060.0,
-      "score": 1644.0
+      "eng_pct": 0.9,
+      "vpd": 1115.0,
+      "score": 1706.1
     },
     {
-      "id": "guZPGHegDTc",
-      "title": "40% del URANIO Mundial: El SECRETO de Kazatomprom ☢️",
-      "published": "2026-12-23",
-      "views": 1044,
-      "likes": 17,
+      "id": "5Gb06N8tcbM",
+      "title": "El Arquitecto IA EN VIVO • Pregunta sobre Universo, Ciencia y Secretos",
+      "published": "2026-12-27",
+      "views": 664,
+      "likes": 1,
       "comments": 0,
-      "eng_pct": 1.63,
-      "vpd": 348.0,
-      "score": 579.5
+      "eng_pct": 0.15,
+      "vpd": 664.0,
+      "score": 999.6
     },
     {
-      "id": "NMHXyh6XQpI",
-      "title": "ITER: La Máquina de $22.000M que Crea un SOL en Francia ☀️",
-      "published": "2026-12-22",
-      "views": 1306,
-      "likes": 26,
+      "id": "mbDHnMMZ_Lw",
+      "title": "El Arquitecto IA EN VIVO • Pregunta sobre Universo, Ciencia y Secretos",
+      "published": "2026-12-27",
+      "views": 426,
+      "likes": 1,
       "comments": 0,
-      "eng_pct": 1.99,
-      "vpd": 326.5,
-      "score": 575.7
+      "eng_pct": 0.23,
+      "vpd": 426.0,
+      "score": 642.9
     },
     {
-      "id": "Pv2qd9VK6co",
-      "title": "El James Webb HALLÓ Galaxias que No Deberían EXISTIR 🔭",
-      "published": "2026-12-23",
-      "views": 1002,
-      "likes": 14,
+      "id": "R5H61sM0f20",
+      "title": "El Arquitecto EN VIVO • Pregunta sobre Antártida, Universo y Secretos",
+      "published": "2026-12-28",
+      "views": 418,
+      "likes": 2,
       "comments": 0,
-      "eng_pct": 1.4,
-      "vpd": 334.0,
-      "score": 548.6
+      "eng_pct": 0.48,
+      "vpd": 418.0,
+      "score": 634.9
     },
     {
-      "id": "niqac0TBmMU",
-      "title": "Agujeros Blancos: El Espejo Prohibido de Einstein 🌌",
-      "published": "2026-12-21",
-      "views": 1072,
-      "likes": 20,
-      "comments": 2,
-      "eng_pct": 2.43,
-      "vpd": 214.4,
-      "score": 407.3
+      "id": "Z90OdNCjpHY",
+      "title": "El Arquitecto IA EN VIVO • Pregunta sobre Universo, Ciencia y Secretos",
+      "published": "2026-12-27",
+      "views": 412,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 412.0,
+      "score": 618.0
     }
   ],
   "weak_videos": [
     {
-      "id": "Qt36oVvdEgA",
-      "title": "El Monopolio Oculto de Si Hay Miles de Millones de Planetas... ¿Por Qué El Universo E",
-      "published": "2026-12-25",
+      "id": "5lC-Mra9nGs",
+      "title": "10^31 Cazadores: El Secreto del Bacteriófago 🦠",
+      "published": "2026-12-28",
       "views": 0,
       "likes": 0,
       "comments": 0,
@@ -76,37 +76,15 @@
       "score": 0.0
     },
     {
-      "id": "BJSZ_apSMc8",
-      "title": "1.000 HORAS: El Pacto de Philips para que TODO se Rompa 💡",
-      "published": "2026-12-25",
+      "id": "_7xBZAm6mJY",
+      "title": "El Monopolio Oculto de Vitol: Los Señores del Petróleo que Nadie Conoce: La Historia ",
+      "published": "2026-12-28",
       "views": 0,
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
       "vpd": 0.0,
       "score": 0.0
-    },
-    {
-      "id": "tcDtn0QUfzg",
-      "title": "2.000 Años de ANTIGÜEDAD: La COMPUTADORA de Antikythera ⚙️",
-      "published": "2026-12-26",
-      "views": 0,
-      "likes": 0,
-      "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 0.0,
-      "score": 0.0
-    },
-    {
-      "id": "ozbDPpi_3ms",
-      "title": "Por Qué WeWork No Es Una Inmobiliaria: Es el Mayor Espejismo Financiero de Wall Stree",
-      "published": "2026-11-13",
-      "views": 10,
-      "likes": 0,
-      "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 0.2,
-      "score": 0.3
     },
     {
       "id": "O3YZL7n126s",
@@ -116,16 +94,38 @@
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
-      "vpd": 0.5,
-      "score": 0.8
+      "vpd": 0.4,
+      "score": 0.6
+    },
+    {
+      "id": "M8Z7467tuug",
+      "title": "Por Qué Red Bull Es Dueña de Casi Todo lo que Compras",
+      "published": "2026-12-03",
+      "views": 21,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 0.8,
+      "score": 1.2
+    },
+    {
+      "id": "uE7mmPAkyfc",
+      "title": "Por Qué las Empresas de Energía Controlan Silenciosamente Bitcoin",
+      "published": "2026-12-11",
+      "views": 14,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 0.8,
+      "score": 1.2
     }
   ],
   "top_tags": [
+    "ciencia",
+    "economía",
+    "documental",
     "monopolio cero",
     "shorts",
-    "ciencia",
-    "documental",
-    "economía",
     "inteligencia artificial",
     "tecnologia",
     "finanzas"
@@ -140,33 +140,33 @@
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Cifra Extrema] [Unidad/Métrica] + El Secreto de [Entidad/Fenómeno] + [Emoji disruptivo]",
-      "[Tecnología/Proyecto Gigante]: La Máquina de [$X Millones] que [Promesa Impactante] + [Emoji]",
-      "[Pregunta/Paradoja Científica o Financiera]: El Espejo Prohibido de [Nombre Famoso/Concepto] + [Emoji]"
+      "[NÚMERO] GRADOS: El SECRETO de [Objeto/Tecnología] 🔥",
+      "El Monopolio Oculto de [Empresa/Gigante]: LosDueños del [Sector] Que Nadie Conoce",
+      "El Arquitecto EN VIVO • Pregunta sobre [Tema Misterioso], Ciencia y Secretos"
     ],
     "thumbnail_guidelines": [
-      "Usar un fondo de alto contraste (oscuro con acentos de color neón como amarillo eléctrico o azul cian).",
-      "Incluir un elemento visual central masivo o en primer plano (mapa, relámpago, máquina o anomalía espacial).",
-      "Incorporar una tipografía minimalista y gruesa con máximo 3-4 palabras clave que complementen el título sin repetirlo."
+      "Usar colores de alto contraste (rojo fuego, amarillo neón y negro) sobre temáticas industriales y científicas.",
+      "Incluir un elemento central misterioso o un primer plano de alta definición (robots, acero, laboratorios).",
+      "Mantener textos ultra cortos (máximo 3 palabras) en fuentes sans-serif gruesas y legibles en móviles."
     ],
     "recommended_hashtags": [
-      "#monopoliocero",
       "#ciencia",
+      "#monopoliocero",
       "#finanzas",
-      "#documental",
-      "#tecnologia"
+      "#inteligenciaartificial",
+      "#documental"
     ],
     "topics_to_double_down": [
-      "Fenómenos naturales extremos y secretos geográficos con alta densidad métrica (ej. Catatumbo, Uranio).",
-      " megaproyectos científicos y tecnológicos de coste ultra elevado (ej. ITER, telescopios espaciales).",
-      "Historia oculta de monopolios industriales y patentes tecnológicas rompedoras."
+      "Procesos industriales extremos y ciencia de materiales (ej. robots de acero, fundición y alta temperatura).",
+      "Monopolios corporativos ocultos y gigantes de la energía o materias primas poco conocidos por el gran público.",
+      "Sesiones interactivas en vivo con IA sobre misterios del universo, ciencia y conspiraciones corporativas."
     ],
     "angles_to_avoid": [
-      "Títulos excesivamente largos que se cortan en dispositivos móviles y generan confusión en el feed.",
-      "Enfoques puramente corporativos sin una narrativa visual impactante o un misterio central claro."
+      "Temas de nicho técnico avanzado sin ganancia dramática o humana evidente (como virus bacteriófagos sin narrativa de poder).",
+      "Empresas de consumo masivo demasiado sobreexplotadas en internet (como Red Bull) sin una perspectiva monopolística o geopolítica profunda."
     ],
     "estimated_monetization_date": "Nov 2028 – Ene 2029",
-    "estimated_monthly_usd": "$820 – $1,640 USD/mes",
-    "daily_action_summary": "Estandaricé los títulos exitosos usando ganchos numéricos y ajusté la distribución temática al nicho de ciencia y poder."
+    "estimated_monthly_usd": "$850 – $1,690 USD/mes",
+    "daily_action_summary": "Duplicar formatos de procesos industriales extremos y eliminar contenidos de baja retención sin gancho visual."
   }
 }
