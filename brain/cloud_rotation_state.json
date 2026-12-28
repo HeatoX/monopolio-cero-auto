@@ -38,7 +38,8 @@
     "Tesla: La Apuesta Más Arriesgada del Siglo XXI",
     "Bernie Madoff: El Esquema Ponzi de 65.000 Millones de Dólares",
     "El Motor de Cohete Alienígena que Diseñó una IA Ya Funciona 🚀",
-    "El Virus Geométrico Que Caza Bacterias Mortales Como Un Dron Microscópico 🦠"
+    "El Virus Geométrico Que Caza Bacterias Mortales Como Un Dron Microscópico 🦠",
+    "Microsoft vs Netscape: La Primera Guerra Sucia de Internet"
   ],
   "history": [
     {
@@ -313,6 +314,13 @@
       "panel": "sapiens",
       "topic": "El Virus Geométrico Que Caza Bacterias Mortales Como Un Dron Microscópico 🦠",
       "youtube": "https://youtube.com/shorts/5lC-Mra9nGs"
+    },
+    {
+      "date": "2026-12-28T13:09:50",
+      "mode": "short",
+      "panel": "monopolio",
+      "topic": "Microsoft vs Netscape: La Primera Guerra Sucia de Internet",
+      "youtube": ""
     }
   ],
   "analytics_insights": {
