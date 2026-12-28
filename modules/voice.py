@@ -945,7 +945,7 @@ def generate_voice_studio_fallback(
 
     - Capa 1 (Prioritaria): Gemini 2.5 Flash Generative Human TTS (Voz 'Orus', 100% humana con respiración y cadencia real, $0.00).
 
-    - Capa 2 (Emergencia Offline/Cuota): Edge-TTS AlvaroNeural Studio Mastered."""
+    - Capa 2 (Emergencia Offline/Cuota): Edge-TTS JorgeNeural Studio Mastered."""
 
     import asyncio, json
 
@@ -963,7 +963,7 @@ def generate_voice_studio_fallback(
 
     if not voice_name:
 
-        voice_name = "es-ES-AlvaroNeural" if is_es else "en-US-ChristopherNeural"
+        voice_name = "es-MX-JorgeNeural" if is_es else "en-US-ChristopherNeural"
 
 
 
@@ -1581,7 +1581,7 @@ def generate_voice_elevenlabs(text: str, output_path: Path, voice_id: str = None
 
             try:
 
-                log_callback("🎙️ [ElevenLabs Contingencia]: Créditos agotados o en pausa. Activando voz oficial de estudio afinada acústicamente (AlvaroNeural Studio Mastered) sin costo...")
+                log_callback("🎙️ [ElevenLabs Contingencia]: Créditos agotados o en pausa. Activando voz oficial de estudio afinada acústicamente (JorgeNeural Studio Mastered) sin costo...")
 
             except Exception:
 
@@ -2425,7 +2425,7 @@ if __name__ == "__main__":
 
         is_exc = ElevenLabsQuotaManager.is_quota_exceeded()
 
-        mode = "RESPALDO DE ESTUDIO GRATUITO (es-ES-AlvaroNeural + Studio EQ)" if is_exc else "ELEVENLABS OFICIAL (N2HSRirbsHTZ8DE2WqjB)"
+        mode = "RESPALDO DE ESTUDIO GRATUITO (es-MX-JorgeNeural + Studio EQ)" if is_exc else "ELEVENLABS OFICIAL (N2HSRirbsHTZ8DE2WqjB)"
 
         print("=" * 60)
 

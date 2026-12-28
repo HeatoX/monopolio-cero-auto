@@ -62,7 +62,7 @@ if OFFICIAL_VOICE_ID == "ziigB5Dny14v5lDIHo0x":
 ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "")
 USE_ELEVENLABS = False  # False = ir directo a Gemini 2.5 Flash TTS (Orus) sin errores 401
 AUTO_CLEANUP_WORK = True  # Limpiar temporales pesados en work/ tras verificar VIDEO.mp4 / SHORT.mp4
-EDGE_TTS_VOICE_ES = "es-ES-AlvaroNeural"
+EDGE_TTS_VOICE_ES = "es-MX-JorgeNeural"
 EDGE_TTS_VOICE_EN = "en-US-GuyNeural"
 
 # Parámetros de emoción dinámica para ElevenLabs

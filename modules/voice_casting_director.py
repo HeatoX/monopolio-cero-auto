@@ -41,7 +41,7 @@ VOICE_CASTING_ROSTER = {
             "style": 0.15,
             "speed": 1.01
         },
-        "edge_fallback": "es-ES-AlvaroNeural",
+        "edge_fallback": "es-MX-JorgeNeural",
         "edge_rate": "+1%",
         "keywords": [],
         "vibe_description": "Voz oficial sobria, profesional y de gran autoridad narrativa para documentales."
@@ -57,7 +57,7 @@ VOICE_CASTING_ROSTER = {
             "style": 0.15,
             "speed": 1.02
         },
-        "edge_fallback": "es-ES-ElviraNeural",
+        "edge_fallback": "es-MX-DaliaNeural",
         "edge_rate": "+2%",
         "keywords": [
             "mujer", "femenina", "prestigio", "lujo", "joyas", "rolex", "hermès", "moda"

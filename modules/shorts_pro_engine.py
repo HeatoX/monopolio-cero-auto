@@ -1790,7 +1790,7 @@ def _generate_emotional_voice(clean_text: str, out_voice: Path, voice_id: str, l
     try:
         import asyncio, edge_tts
         is_es = lang.lower().startswith("es")
-        fallback_voice = "es-ES-AlvaroNeural" if is_es else "en-US-ChristopherNeural"
+        fallback_voice = "es-MX-JorgeNeural" if is_es else "en-US-ChristopherNeural"
         _log(log_callback, f"  🎙️ [Respaldo Acústico Oficial]: Generando 3 segmentos emocionales con {fallback_voice}...")
 
         fb_segments = [
