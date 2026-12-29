@@ -88,6 +88,27 @@ def _get_authenticated_service():
     return build("youtube", "v3", credentials=creds)
 
 
+def _append_affiliate_block(description: str, lang: str = "es") -> str:
+    """Añade el enlace permanente de referido de Binance con aviso legal (idempotente)."""
+    if "binance.com/register?ref=" in (description or ""):
+        return description
+    if lang == "en":
+        block = (
+            "💰 Trade & manage crypto on Binance (official referral link):\n"
+            "👉 https://www.binance.com/register?ref=62934241\n\n"
+            "⚠️ Disclosure: This description contains affiliate links (no extra cost to you). "
+            "Informational content only, not financial advice."
+        )
+    else:
+        block = (
+            "💰 Crea tu cuenta en Binance y empieza en cripto (enlace oficial de referido):\n"
+            "👉 https://www.binance.com/register?ref=62934241\n\n"
+            "⚠️ Aviso: Este video incluye enlaces de afiliado y podríamos recibir una comisión sin costo adicional para ti. "
+            "Contenido informativo, no constituye asesoría financiera."
+        )
+    return (description.strip() + "\n\n" + block).strip()
+
+
 def upload_short(video_path: str, title: str, description: str, tags: list,
                  thumbnail_path: str = None, lang: str = "es",
                  privacy: str = "public", publish_at: str = None) -> str | None:
@@ -115,6 +136,8 @@ def upload_short(video_path: str, title: str, description: str, tags: list,
     if not video_file.exists():
         print(f"[youtube] ❌ Video no encontrado: {video_path}")
         return None
+
+    description = _append_affiliate_block(description, lang)
 
     if "#shorts" not in title.lower() and "#shorts" not in description.lower():
         description = (description.strip() + "\n#Shorts").strip()
@@ -185,6 +208,8 @@ def upload_documentary(video_path: str, title: str, description: str, tags: list
     Returns:
         video_id si se subió correctamente, None si falló
     """
+    description = _append_affiliate_block(description, lang)
+
     # Añadir capítulos a la descripción si los hay
     if chapters:
         chapter_text = "\n\n📑 CAPÍTULOS:\n"
