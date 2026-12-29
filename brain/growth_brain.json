@@ -1,91 +1,69 @@
 {
-  "updated_at": "2026-12-28T01:00:49",
+  "updated_at": "2026-12-29T01:00:40",
   "channel": "MONOPOLIO CERO ",
-  "subscribers": 87,
+  "subscribers": 88,
   "delta_subs": 1,
-  "total_views": 42271,
-  "delta_views": 1385,
-  "video_count": 140,
+  "total_views": 44690,
+  "delta_views": 2419,
+  "video_count": 144,
   "top_videos": [
+    {
+      "id": "1LKcJ9lnOFY",
+      "title": "El Misterio del Vuelo MH370: Qué Ocurrió Realmente en la Cabina ✈️",
+      "published": "2026-12-28",
+      "views": 1053,
+      "likes": 13,
+      "comments": 0,
+      "eng_pct": 1.23,
+      "vpd": 1053.0,
+      "score": 1623.4
+    },
     {
       "id": "mZV-lSLlmEo",
       "title": "1.800 GRADOS: El SECRETO de los Robots de ACERO 🔥",
       "published": "2026-12-27",
-      "views": 1115,
+      "views": 1126,
       "likes": 10,
       "comments": 0,
-      "eng_pct": 0.9,
-      "vpd": 1115.0,
-      "score": 1706.1
-    },
-    {
-      "id": "5Gb06N8tcbM",
-      "title": "El Arquitecto IA EN VIVO • Pregunta sobre Universo, Ciencia y Secretos",
-      "published": "2026-12-27",
-      "views": 664,
-      "likes": 1,
-      "comments": 0,
-      "eng_pct": 0.15,
-      "vpd": 664.0,
-      "score": 999.6
-    },
-    {
-      "id": "mbDHnMMZ_Lw",
-      "title": "El Arquitecto IA EN VIVO • Pregunta sobre Universo, Ciencia y Secretos",
-      "published": "2026-12-27",
-      "views": 426,
-      "likes": 1,
-      "comments": 0,
-      "eng_pct": 0.23,
-      "vpd": 426.0,
-      "score": 642.9
+      "eng_pct": 0.89,
+      "vpd": 563.0,
+      "score": 878.1
     },
     {
       "id": "R5H61sM0f20",
       "title": "El Arquitecto EN VIVO • Pregunta sobre Antártida, Universo y Secretos",
       "published": "2026-12-28",
-      "views": 418,
+      "views": 459,
       "likes": 2,
       "comments": 0,
-      "eng_pct": 0.48,
-      "vpd": 418.0,
-      "score": 634.9
+      "eng_pct": 0.44,
+      "vpd": 459.0,
+      "score": 696.3
     },
     {
-      "id": "Z90OdNCjpHY",
+      "id": "5Gb06N8tcbM",
       "title": "El Arquitecto IA EN VIVO • Pregunta sobre Universo, Ciencia y Secretos",
       "published": "2026-12-27",
-      "views": 412,
-      "likes": 0,
+      "views": 674,
+      "likes": 1,
       "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 412.0,
-      "score": 618.0
+      "eng_pct": 0.15,
+      "vpd": 337.0,
+      "score": 509.1
+    },
+    {
+      "id": "gwviYTT7LcM",
+      "title": "250 RAYOS por km2: El SECRETO del Catatumbo ⚡",
+      "published": "2026-12-25",
+      "views": 1073,
+      "likes": 16,
+      "comments": 0,
+      "eng_pct": 1.49,
+      "vpd": 268.2,
+      "score": 456.3
     }
   ],
   "weak_videos": [
-    {
-      "id": "5lC-Mra9nGs",
-      "title": "10^31 Cazadores: El Secreto del Bacteriófago 🦠",
-      "published": "2026-12-28",
-      "views": 0,
-      "likes": 0,
-      "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 0.0,
-      "score": 0.0
-    },
-    {
-      "id": "_7xBZAm6mJY",
-      "title": "El Monopolio Oculto de Vitol: Los Señores del Petróleo que Nadie Conoce: La Historia ",
-      "published": "2026-12-28",
-      "views": 0,
-      "likes": 0,
-      "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 0.0,
-      "score": 0.0
-    },
     {
       "id": "O3YZL7n126s",
       "title": "El Monopolio Oculto Detrás del Robot Quirúrgico Da Vinci 🤖",
@@ -96,6 +74,17 @@
       "eng_pct": 0.0,
       "vpd": 0.4,
       "score": 0.6
+    },
+    {
+      "id": "3gi5kvk3HAA",
+      "title": "NASA ahorra MILLONES con HUESOS de Metal 🦴",
+      "published": "2026-12-24",
+      "views": 3,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 0.6,
+      "score": 0.9
     },
     {
       "id": "M8Z7467tuug",
@@ -113,6 +102,17 @@
       "title": "Por Qué las Empresas de Energía Controlan Silenciosamente Bitcoin",
       "published": "2026-12-11",
       "views": 14,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 0.8,
+      "score": 1.2
+    },
+    {
+      "id": "BJSZ_apSMc8",
+      "title": "1.000 HORAS: El Pacto de Philips para que TODO se Rompa 💡",
+      "published": "2026-12-25",
+      "views": 3,
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
@@ -140,33 +140,33 @@
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[NÚMERO] GRADOS: El SECRETO de [Objeto/Tecnología] 🔥",
-      "El Monopolio Oculto de [Empresa/Gigante]: LosDueños del [Sector] Que Nadie Conoce",
-      "El Arquitecto EN VIVO • Pregunta sobre [Tema Misterioso], Ciencia y Secretos"
+      "[MAGNITUD EXTREMA]: El SECRETO de [OBJETO/FENÓMENO] 🔥",
+      "El Misterio de [CASO FAMOSO]: Qué Ocurrió Realmente en [LUGAR/SITUACIÓN] ✈️",
+      "El Monopolio Oculto Detrás de [DISPOSITIVO/EMPRESA GIGANTE] 🤖"
     ],
     "thumbnail_guidelines": [
-      "Usar colores de alto contraste (rojo fuego, amarillo neón y negro) sobre temáticas industriales y científicas.",
-      "Incluir un elemento central misterioso o un primer plano de alta definición (robots, acero, laboratorios).",
-      "Mantener textos ultra cortos (máximo 3 palabras) en fuentes sans-serif gruesas y legibles en móviles."
+      "Usar contraste alto con colores llamativos (amarillo/rojo sobre fondo oscuro) para destacar en móviles.",
+      "Incluir un elemento central misterioso o roto con una flecha sutil que guíe la mirada del espectador.",
+      "Limitar el texto en la miniatura a un máximo de 3 palabras en tipografía gruesa y legible."
     ],
     "recommended_hashtags": [
-      "#ciencia",
       "#monopoliocero",
+      "#documental",
       "#finanzas",
-      "#inteligenciaartificial",
-      "#documental"
+      "#ciencia",
+      "#misterios"
     ],
     "topics_to_double_down": [
-      "Procesos industriales extremos y ciencia de materiales (ej. robots de acero, fundición y alta temperatura).",
-      "Monopolios corporativos ocultos y gigantes de la energía o materias primas poco conocidos por el gran público.",
-      "Sesiones interactivas en vivo con IA sobre misterios del universo, ciencia y conspiraciones corporativas."
+      "Catástrofes aéreas y misterios de la aviación con análisis técnico.",
+      "Fenómenos naturales extremos combinados con ciencia y datos curiosos.",
+      "Ingeniería avanzada y secretos industriales de alta temperatura o precisión."
     ],
     "angles_to_avoid": [
-      "Temas de nicho técnico avanzado sin ganancia dramática o humana evidente (como virus bacteriófagos sin narrativa de poder).",
-      "Empresas de consumo masivo demasiado sobreexplotadas en internet (como Red Bull) sin una perspectiva monopolística o geopolítica profunda."
+      "Transmisiones en vivo largas sin edición dinámica previa.",
+      "Monopolios corporativos abstractos o técnicos sin un gancho visual potente e inmediato."
     ],
     "estimated_monetization_date": "Nov 2028 – Ene 2029",
-    "estimated_monthly_usd": "$850 – $1,690 USD/mes",
-    "daily_action_summary": "Duplicar formatos de procesos industriales extremos y eliminar contenidos de baja retención sin gancho visual."
+    "estimated_monthly_usd": "$890 – $1,790 USD/mes",
+    "daily_action_summary": "Enfocar los próximos 3 contenidos en misterios de la ciencia y catástrofes con formato ultradinámico."
   }
 }
