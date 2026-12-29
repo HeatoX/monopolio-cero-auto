@@ -242,29 +242,75 @@ def _notify_telegram(
     )[:1000]
 
     api = f"https://api.telegram.org/bot{token}"
+    tmp_compressed: Optional[Path] = None
     try:
-        sent_video = False
-        if video_file.is_file() and (video_file.stat().st_size / (1024 * 1024)) <= 49.0:
+        import subprocess, time as _t
+        upload_file = video_file
+        if video_file.is_file() and (video_file.stat().st_size / (1024 * 1024)) > 30.0:
+            tmp_compressed = folder / "_tg_upload.mp4"
             try:
-                with open(video_file, "rb") as vf:
-                    requests.post(
-                        f"{api}/sendVideo",
-                        data={"chat_id": chat_id, "caption": caption, "supports_streaming": "true"},
-                        files={"video": (video_file.name, vf, "video/mp4")},
-                        timeout=180,
-                    ).raise_for_status()
-                sent_video = True
-            except Exception as v_exc:
-                logger.warning("sendVideo falló (%s), enviando respaldo por sendMessage...", v_exc)
+                subprocess.run(
+                    [
+                        "ffmpeg", "-y", "-loglevel", "error", "-i", str(video_file),
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
+                        "-maxrate", "3200k", "-bufsize", "6400k",
+                        "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
+                        str(tmp_compressed),
+                    ],
+                    check=True, timeout=180,
+                )
+                if tmp_compressed.is_file() and tmp_compressed.stat().st_size > 20000:
+                    upload_file = tmp_compressed
+            except Exception as c_exc:
+                logger.warning("Compresión rápida para Telegram omitida (%s), usando original...", c_exc)
+                upload_file = video_file
+
+        sent_video = False
+        if upload_file.is_file() and (upload_file.stat().st_size / (1024 * 1024)) <= 49.0:
+            for att, wait_s in enumerate((0, 4, 8), start=1):
+                if wait_s:
+                    _t.sleep(wait_s)
+                try:
+                    with open(upload_file, "rb") as vf:
+                        requests.post(
+                            f"{api}/sendVideo",
+                            data={"chat_id": chat_id, "caption": caption, "supports_streaming": "true"},
+                            files={"video": (video_file.name, vf, "video/mp4")},
+                            headers={"Connection": "close"},
+                            timeout=(20, 180),
+                        ).raise_for_status()
+                    sent_video = True
+                    break
+                except Exception as v_exc:
+                    logger.warning("sendVideo intento %d/3 falló (%s)", att, v_exc)
+
         if not sent_video:
-            requests.post(
-                f"{api}/sendMessage",
-                json={"chat_id": chat_id, "text": caption},
-                timeout=30,
-            ).raise_for_status()
-        logger.info("✅ Notificación enviada a Telegram.")
+            for att, wait_s in enumerate((0, 3, 6), start=1):
+                if wait_s:
+                    _t.sleep(wait_s)
+                try:
+                    requests.post(
+                        f"{api}/sendMessage",
+                        json={"chat_id": chat_id, "text": caption},
+                        headers={"Connection": "close"},
+                        timeout=(15, 30),
+                    ).raise_for_status()
+                    sent_video = True
+                    break
+                except Exception as m_exc:
+                    logger.warning("sendMessage intento %d/3 falló (%s)", att, m_exc)
+        if sent_video:
+            logger.info("✅ Notificación enviada a Telegram.")
+        else:
+            logger.warning("Error enviando notificación a Telegram tras 3 intentos.")
     except Exception as exc:
         logger.warning("Error enviando notificación a Telegram: %s", exc)
+    finally:
+        if tmp_compressed and tmp_compressed.is_file():
+            try:
+                tmp_compressed.unlink(missing_ok=True)
+            except Exception:
+                pass
 
 
 def _find_latest_output_folder(before_set: set[Path], is_short: bool) -> Optional[Path]:
