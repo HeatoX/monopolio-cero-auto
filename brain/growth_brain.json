@@ -1,66 +1,66 @@
 {
-  "updated_at": "2026-12-29T01:00:40",
+  "updated_at": "2026-12-30T01:00:36",
   "channel": "MONOPOLIO CERO ",
-  "subscribers": 88,
-  "delta_subs": 1,
-  "total_views": 44690,
-  "delta_views": 2419,
-  "video_count": 144,
+  "subscribers": 91,
+  "delta_subs": 3,
+  "total_views": 46950,
+  "delta_views": 2260,
+  "video_count": 147,
   "top_videos": [
+    {
+      "id": "c_3cA41D1iM",
+      "title": "Google Sycamore: 10 Cuatrillones de Años en 5 Minutos ⚛️",
+      "published": "2026-12-29",
+      "views": 1118,
+      "likes": 16,
+      "comments": 0,
+      "eng_pct": 1.43,
+      "vpd": 1118.0,
+      "score": 1730.7
+    },
     {
       "id": "1LKcJ9lnOFY",
       "title": "El Misterio del Vuelo MH370: Qué Ocurrió Realmente en la Cabina ✈️",
       "published": "2026-12-28",
-      "views": 1053,
+      "views": 1127,
       "likes": 13,
       "comments": 0,
-      "eng_pct": 1.23,
-      "vpd": 1053.0,
-      "score": 1623.4
+      "eng_pct": 1.15,
+      "vpd": 563.5,
+      "score": 888.9
     },
     {
       "id": "mZV-lSLlmEo",
       "title": "1.800 GRADOS: El SECRETO de los Robots de ACERO 🔥",
       "published": "2026-12-27",
-      "views": 1126,
+      "views": 1140,
       "likes": 10,
       "comments": 0,
-      "eng_pct": 0.89,
-      "vpd": 563.0,
-      "score": 878.1
-    },
-    {
-      "id": "R5H61sM0f20",
-      "title": "El Arquitecto EN VIVO • Pregunta sobre Antártida, Universo y Secretos",
-      "published": "2026-12-28",
-      "views": 459,
-      "likes": 2,
-      "comments": 0,
-      "eng_pct": 0.44,
-      "vpd": 459.0,
-      "score": 696.3
-    },
-    {
-      "id": "5Gb06N8tcbM",
-      "title": "El Arquitecto IA EN VIVO • Pregunta sobre Universo, Ciencia y Secretos",
-      "published": "2026-12-27",
-      "views": 674,
-      "likes": 1,
-      "comments": 0,
-      "eng_pct": 0.15,
-      "vpd": 337.0,
-      "score": 509.1
+      "eng_pct": 0.88,
+      "vpd": 380.0,
+      "score": 603.5
     },
     {
       "id": "gwviYTT7LcM",
       "title": "250 RAYOS por km2: El SECRETO del Catatumbo ⚡",
       "published": "2026-12-25",
-      "views": 1073,
+      "views": 1076,
       "likes": 16,
       "comments": 0,
       "eng_pct": 1.49,
-      "vpd": 268.2,
-      "score": 456.3
+      "vpd": 215.2,
+      "score": 376.8
+    },
+    {
+      "id": "R5H61sM0f20",
+      "title": "El Arquitecto EN VIVO • Pregunta sobre Antártida, Universo y Secretos",
+      "published": "2026-12-28",
+      "views": 470,
+      "likes": 2,
+      "comments": 0,
+      "eng_pct": 0.43,
+      "vpd": 235.0,
+      "score": 360.2
     }
   ],
   "weak_videos": [
@@ -76,37 +76,15 @@
       "score": 0.6
     },
     {
-      "id": "3gi5kvk3HAA",
-      "title": "NASA ahorra MILLONES con HUESOS de Metal 🦴",
-      "published": "2026-12-24",
-      "views": 3,
+      "id": "5lC-Mra9nGs",
+      "title": "10^31 Cazadores: El Secreto del Bacteriófago 🦠",
+      "published": "2026-12-28",
+      "views": 1,
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
-      "vpd": 0.6,
-      "score": 0.9
-    },
-    {
-      "id": "M8Z7467tuug",
-      "title": "Por Qué Red Bull Es Dueña de Casi Todo lo que Compras",
-      "published": "2026-12-03",
-      "views": 21,
-      "likes": 0,
-      "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 0.8,
-      "score": 1.2
-    },
-    {
-      "id": "uE7mmPAkyfc",
-      "title": "Por Qué las Empresas de Energía Controlan Silenciosamente Bitcoin",
-      "published": "2026-12-11",
-      "views": 14,
-      "likes": 0,
-      "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 0.8,
-      "score": 1.2
+      "vpd": 0.5,
+      "score": 0.8
     },
     {
       "id": "BJSZ_apSMc8",
@@ -116,19 +94,41 @@
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
-      "vpd": 0.8,
-      "score": 1.2
+      "vpd": 0.6,
+      "score": 0.9
+    },
+    {
+      "id": "uE7mmPAkyfc",
+      "title": "Por Qué las Empresas de Energía Controlan Silenciosamente Bitcoin",
+      "published": "2026-12-11",
+      "views": 14,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 0.7,
+      "score": 1.0
+    },
+    {
+      "id": "3gi5kvk3HAA",
+      "title": "NASA ahorra MILLONES con HUESOS de Metal 🦴",
+      "published": "2026-12-24",
+      "views": 4,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 0.7,
+      "score": 1.0
     }
   ],
   "top_tags": [
     "ciencia",
     "economía",
     "documental",
-    "monopolio cero",
     "shorts",
-    "inteligencia artificial",
+    "monopolio cero",
     "tecnologia",
-    "finanzas"
+    "finanzas",
+    "albert einstein"
   ],
   "analytics_v2": {
     "available": false,
@@ -140,33 +140,33 @@
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[MAGNITUD EXTREMA]: El SECRETO de [OBJETO/FENÓMENO] 🔥",
-      "El Misterio de [CASO FAMOSO]: Qué Ocurrió Realmente en [LUGAR/SITUACIÓN] ✈️",
-      "El Monopolio Oculto Detrás de [DISPOSITIVO/EMPRESA GIGANTE] 🤖"
+      "[Cifra Extrema/Imposible] + [Concepto Clave] + [Emoji Impactante]",
+      "[Misterio Histórico/Real] + [Qué Ocurrió Realmente] + [Emoji Relacionado]",
+      "[Fenómeno Científico/Industrial] + [El Secreto de...] + [Emoji Tecnológico]"
     ],
     "thumbnail_guidelines": [
-      "Usar contraste alto con colores llamativos (amarillo/rojo sobre fondo oscuro) para destacar en móviles.",
-      "Incluir un elemento central misterioso o roto con una flecha sutil que guíe la mirada del espectador.",
-      "Limitar el texto en la miniatura a un máximo de 3 palabras en tipografía gruesa y legible."
+      "Usar un elemento central de alto contraste con colores saturados (naranja/azul oscuro) sobre fondos oscuros.",
+      "Incluir texto muy corto o cifras grandes (ej. 1.800°, 10 Cuatrillones) que complementen pero no repitan el título.",
+      "Añadir rostros expresivos de asombro o macrofotografías impactantes de tecnología y ciencia."
     ],
     "recommended_hashtags": [
-      "#monopoliocero",
-      "#documental",
-      "#finanzas",
       "#ciencia",
-      "#misterios"
+      "#monopoliocero",
+      "#tecnologia",
+      "#finanzas",
+      "#documental"
     ],
     "topics_to_double_down": [
-      "Catástrofes aéreas y misterios de la aviación con análisis técnico.",
-      "Fenómenos naturales extremos combinados con ciencia y datos curiosos.",
-      "Ingeniería avanzada y secretos industriales de alta temperatura o precisión."
+      "Computación cuántica y supertecnología disruptiva",
+      "Misterios aéreos, marítimos y de grandes tragedias no resueltas",
+      "Ingeniería extrema y secretos de procesos industriales masivos"
     ],
     "angles_to_avoid": [
-      "Transmisiones en vivo largas sin edición dinámica previa.",
-      "Monopolios corporativos abstractos o técnicos sin un gancho visual potente e inmediato."
+      "Monopolios corporativos abstractos o poco conocidos sin un gancho visual o de misterio directo",
+      "Explicaciones técnicas excesivamente teóricas sin una cifra o evento extremo como ancla"
     ],
-    "estimated_monetization_date": "Nov 2028 – Ene 2029",
-    "estimated_monthly_usd": "$890 – $1,790 USD/mes",
-    "daily_action_summary": "Enfocar los próximos 3 contenidos en misterios de la ciencia y catástrofes con formato ultradinámico."
+    "estimated_monetization_date": "Oct 2028 – Dic 2028",
+    "estimated_monthly_usd": "$940 – $1,880 USD/mes",
+    "daily_action_summary": "Duplicar formato de ciencia extrema con cifras imposibles y misterios globales de alto impacto."
   }
 }
