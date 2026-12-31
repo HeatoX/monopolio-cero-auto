@@ -79,7 +79,7 @@ def rotate_to_next_key(reason: str = "") -> str:
 
 def get_active_gemini_client() -> genai.Client:
     """Devuelve una instancia de cliente de Google GenAI (v1beta) con la clave activa."""
-    return genai.Client(api_key=get_active_gemini_key(), http_options=types.HttpOptions(api_version="v1beta"))
+    return genai.Client(api_key=get_active_gemini_key(), http_options=types.HttpOptions(api_version="v1beta", timeout=45_000))
 
 
 def execute_with_key_failover(operation_func, max_key_rotations: int = None):
@@ -92,7 +92,7 @@ def execute_with_key_failover(operation_func, max_key_rotations: int = None):
     last_error = None
     for attempt in range(max_tries):
         key = get_active_gemini_key()
-        client = genai.Client(api_key=key, http_options=types.HttpOptions(api_version="v1beta"))
+        client = genai.Client(api_key=key, http_options=types.HttpOptions(api_version="v1beta", timeout=45_000))
         try:
             return operation_func(client, key)
         except Exception as e:
