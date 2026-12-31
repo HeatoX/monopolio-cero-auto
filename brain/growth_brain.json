@@ -1,69 +1,91 @@
 {
-  "updated_at": "2026-12-30T01:00:36",
+  "updated_at": "2026-12-31T01:00:37",
   "channel": "MONOPOLIO CERO ",
-  "subscribers": 91,
-  "delta_subs": 3,
-  "total_views": 46950,
-  "delta_views": 2260,
-  "video_count": 147,
+  "subscribers": 93,
+  "delta_subs": 2,
+  "total_views": 47574,
+  "delta_views": 624,
+  "video_count": 150,
   "top_videos": [
+    {
+      "id": "XTE4abvUyH0",
+      "title": "El Monopolio de Tierras Raras que Pone en Jaque al Pentágono 🇨🇳",
+      "published": "2026-12-30",
+      "views": 976,
+      "likes": 24,
+      "comments": 0,
+      "eng_pct": 2.46,
+      "vpd": 976.0,
+      "score": 1545.8
+    },
     {
       "id": "c_3cA41D1iM",
       "title": "Google Sycamore: 10 Cuatrillones de Años en 5 Minutos ⚛️",
       "published": "2026-12-29",
-      "views": 1118,
+      "views": 1154,
       "likes": 16,
       "comments": 0,
-      "eng_pct": 1.43,
-      "vpd": 1118.0,
-      "score": 1730.7
+      "eng_pct": 1.39,
+      "vpd": 577.0,
+      "score": 919.1
     },
     {
       "id": "1LKcJ9lnOFY",
       "title": "El Misterio del Vuelo MH370: Qué Ocurrió Realmente en la Cabina ✈️",
       "published": "2026-12-28",
-      "views": 1127,
+      "views": 1141,
       "likes": 13,
       "comments": 0,
-      "eng_pct": 1.15,
-      "vpd": 563.5,
-      "score": 888.9
+      "eng_pct": 1.14,
+      "vpd": 380.3,
+      "score": 614.0
+    },
+    {
+      "id": "ZQ01eAeDFd8",
+      "title": "800.000 Neuronas Humanas Vivas Jugaron Pong 🧠",
+      "published": "2026-12-30",
+      "views": 366,
+      "likes": 3,
+      "comments": 0,
+      "eng_pct": 0.82,
+      "vpd": 366.0,
+      "score": 561.3
     },
     {
       "id": "mZV-lSLlmEo",
       "title": "1.800 GRADOS: El SECRETO de los Robots de ACERO 🔥",
       "published": "2026-12-27",
-      "views": 1140,
+      "views": 1143,
       "likes": 10,
       "comments": 0,
-      "eng_pct": 0.88,
-      "vpd": 380.0,
-      "score": 603.5
-    },
-    {
-      "id": "gwviYTT7LcM",
-      "title": "250 RAYOS por km2: El SECRETO del Catatumbo ⚡",
-      "published": "2026-12-25",
-      "views": 1076,
-      "likes": 16,
-      "comments": 0,
-      "eng_pct": 1.49,
-      "vpd": 215.2,
-      "score": 376.8
-    },
-    {
-      "id": "R5H61sM0f20",
-      "title": "El Arquitecto EN VIVO • Pregunta sobre Antártida, Universo y Secretos",
-      "published": "2026-12-28",
-      "views": 470,
-      "likes": 2,
-      "comments": 0,
-      "eng_pct": 0.43,
-      "vpd": 235.0,
-      "score": 360.2
+      "eng_pct": 0.87,
+      "vpd": 285.8,
+      "score": 462.2
     }
   ],
   "weak_videos": [
+    {
+      "id": "T9OD4p_fa7I",
+      "title": "El Arquitecto EN VIVO • ¿Simulación, Alienígenas o Historia Oculta? Pregunta",
+      "published": "2026-12-30",
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 0.0,
+      "score": 0.0
+    },
+    {
+      "id": "5lC-Mra9nGs",
+      "title": "10^31 Cazadores: El Secreto del Bacteriófago 🦠",
+      "published": "2026-12-28",
+      "views": 1,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 0.3,
+      "score": 0.4
+    },
     {
       "id": "O3YZL7n126s",
       "title": "El Monopolio Oculto Detrás del Robot Quirúrgico Da Vinci 🤖",
@@ -76,21 +98,10 @@
       "score": 0.6
     },
     {
-      "id": "5lC-Mra9nGs",
-      "title": "10^31 Cazadores: El Secreto del Bacteriófago 🦠",
-      "published": "2026-12-28",
-      "views": 1,
-      "likes": 0,
-      "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 0.5,
-      "score": 0.8
-    },
-    {
-      "id": "BJSZ_apSMc8",
-      "title": "1.000 HORAS: El Pacto de Philips para que TODO se Rompa 💡",
-      "published": "2026-12-25",
-      "views": 3,
+      "id": "3gi5kvk3HAA",
+      "title": "NASA ahorra MILLONES con HUESOS de Metal 🦴",
+      "published": "2026-12-24",
+      "views": 4,
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
@@ -107,28 +118,17 @@
       "eng_pct": 0.0,
       "vpd": 0.7,
       "score": 1.0
-    },
-    {
-      "id": "3gi5kvk3HAA",
-      "title": "NASA ahorra MILLONES con HUESOS de Metal 🦴",
-      "published": "2026-12-24",
-      "views": 4,
-      "likes": 0,
-      "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 0.7,
-      "score": 1.0
     }
   ],
   "top_tags": [
     "ciencia",
-    "economía",
     "documental",
+    "economía",
     "shorts",
     "monopolio cero",
-    "tecnologia",
     "finanzas",
-    "albert einstein"
+    "tecnologia",
+    "dinero"
   ],
   "analytics_v2": {
     "available": false,
@@ -140,33 +140,33 @@
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Cifra Extrema/Imposible] + [Concepto Clave] + [Emoji Impactante]",
-      "[Misterio Histórico/Real] + [Qué Ocurrió Realmente] + [Emoji Relacionado]",
-      "[Fenómeno Científico/Industrial] + [El Secreto de...] + [Emoji Tecnológico]"
+      "[Activo/Tecnología Clave] + que Pone en Jaque a [Superpotencia/Industria] + [Emoji]",
+      "[Magnitud Extrema: ej. 10 Cuatrillones / 1.800 Grados] + [Concepto FASCINANTE] + [Emoji]",
+      "El Misterio de [Evento/Caso Real]: Qué Ocurrió Realmente en [Lugar Crítico] + [Emoji]"
     ],
     "thumbnail_guidelines": [
-      "Usar un elemento central de alto contraste con colores saturados (naranja/azul oscuro) sobre fondos oscuros.",
-      "Incluir texto muy corto o cifras grandes (ej. 1.800°, 10 Cuatrillones) que complementen pero no repitan el título.",
-      "Añadir rostros expresivos de asombro o macrofotografías impactantes de tecnología y ciencia."
+      "Usar alto contraste con colores vibrantes (rojo, amarillo o azul eléctrico) sobre fondos oscuros o metálicos.",
+      "Incluir un elemento central gigante y reconocible (mapas, chips, robots o vehículos) con ligera distorsión para generar tensión.",
+      "Evitar texto excesivo en la miniatura; si se usa, máximo 3 palabras con tipografía gruesa y estilo impacto."
     ],
     "recommended_hashtags": [
-      "#ciencia",
       "#monopoliocero",
-      "#tecnologia",
       "#finanzas",
+      "#ciencia",
+      "#tecnologia",
       "#documental"
     ],
     "topics_to_double_down": [
-      "Computación cuántica y supertecnología disruptiva",
-      "Misterios aéreos, marítimos y de grandes tragedias no resueltas",
-      "Ingeniería extrema y secretos de procesos industriales masivos"
+      "Monopolios geopolíticos y cadenas de suministro críticas (ej. tierras raras, energía y recursos estratégicos)",
+      "Avances tecnológicos disruptivos y computación cuántica (ej. Google Sycamore, IA y robótica avanzada)",
+      "Misterios históricos y conspiraciones corporativas de alto impacto (ej. aviación, ciencia oculta)"
     ],
     "angles_to_avoid": [
-      "Monopolios corporativos abstractos o poco conocidos sin un gancho visual o de misterio directo",
-      "Explicaciones técnicas excesivamente teóricas sin una cifra o evento extremo como ancla"
+      "Transmisiones en vivo sin preparación previa o sin una audiencia base consolidada",
+      "Títulos excesivamente académicos o técnicos sin un gancho de conflicto o poder global"
     ],
     "estimated_monetization_date": "Oct 2028 – Dic 2028",
-    "estimated_monthly_usd": "$940 – $1,880 USD/mes",
-    "daily_action_summary": "Duplicar formato de ciencia extrema con cifras imposibles y misterios globales de alto impacto."
+    "estimated_monthly_usd": "$950 – $1,900 USD/mes",
+    "daily_action_summary": "Enfocar la producción diaria en geopolítica de recursos y tecnología cuántica con títulos de alto conflicto."
   }
 }
