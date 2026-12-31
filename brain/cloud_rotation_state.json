@@ -52,7 +52,8 @@
     "Por Qué Japón Lanzó Un Satélite Hecho de Madera Al Espacio 🪵",
     "Japón Va a Lanzar un Rover en Caída Libre Sobre una Luna de Marte 🛰️",
     "Wirecard: El Monstruo Financiero que Engañó a Alemania y a los Espías",
-    "El Planeta Donde Llueve Lava y Su Corteza Puede Ser de Diamante 💎"
+    "El Planeta Donde Llueve Lava y Su Corteza Puede Ser de Diamante 💎",
+    "El Robot de Metal Líquido que Se Derrite para Escapar de una Jaula 🫧"
   ],
   "history": [
     {
@@ -425,6 +426,13 @@
       "panel": "sapiens",
       "topic": "El Planeta Donde Llueve Lava y Su Corteza Puede Ser de Diamante 💎",
       "youtube": ""
+    },
+    {
+      "date": "2026-12-31T23:18:24",
+      "mode": "largo",
+      "panel": "sapiens",
+      "topic": "El Robot de Metal Líquido que Se Derrite para Escapar de una Jaula 🫧",
+      "youtube": "https://youtu.be/yrtp2TISiyg"
     }
   ],
   "analytics_insights": {
