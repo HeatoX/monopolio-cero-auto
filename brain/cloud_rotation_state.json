@@ -51,7 +51,8 @@
     "Tierras Raras de China: El Rehén de la Tecnología Militar",
     "Por Qué Japón Lanzó Un Satélite Hecho de Madera Al Espacio 🪵",
     "Japón Va a Lanzar un Rover en Caída Libre Sobre una Luna de Marte 🛰️",
-    "Wirecard: El Monstruo Financiero que Engañó a Alemania y a los Espías"
+    "Wirecard: El Monstruo Financiero que Engañó a Alemania y a los Espías",
+    "El Planeta Donde Llueve Lava y Su Corteza Puede Ser de Diamante 💎"
   ],
   "history": [
     {
@@ -417,6 +418,13 @@
       "panel": "monopolio",
       "topic": "Wirecard: El Monstruo Financiero que Engañó a Alemania y a los Espías",
       "youtube": "https://youtube.com/shorts/KPbrax0LdGg"
+    },
+    {
+      "date": "2026-12-31T20:33:22",
+      "mode": "short",
+      "panel": "sapiens",
+      "topic": "El Planeta Donde Llueve Lava y Su Corteza Puede Ser de Diamante 💎",
+      "youtube": ""
     }
   ],
   "analytics_insights": {
