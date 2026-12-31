@@ -49,7 +49,8 @@
     "800.000 Neuronas Humanas Vivas Aprendieron a Jugar Pong en Silicio 🧠",
     "Cómo Samsung Superó a Todos: El Conglomerado que Gobierna un País",
     "Tierras Raras de China: El Rehén de la Tecnología Militar",
-    "Por Qué Japón Lanzó Un Satélite Hecho de Madera Al Espacio 🪵"
+    "Por Qué Japón Lanzó Un Satélite Hecho de Madera Al Espacio 🪵",
+    "Japón Va a Lanzar un Rover en Caída Libre Sobre una Luna de Marte 🛰️"
   ],
   "history": [
     {
@@ -401,102 +402,109 @@
       "panel": "sapiens",
       "topic": "Por Qué Japón Lanzó Un Satélite Hecho de Madera Al Espacio 🪵",
       "youtube": ""
+    },
+    {
+      "date": "2026-12-31T00:04:54",
+      "mode": "short",
+      "panel": "sapiens",
+      "topic": "Japón Va a Lanzar un Rover en Caída Libre Sobre una Luna de Marte 🛰️",
+      "youtube": "https://youtube.com/shorts/mVy9o8nauec"
     }
   ],
   "analytics_insights": {
-    "updated_at": "2026-12-25T00:01:01",
+    "updated_at": "2026-12-31T00:01:18",
     "total_analyzed": 35,
-    "total_views": 15740,
+    "total_views": 14438,
     "pillar_weights": {
-      "finanzas_bancos": 2.16,
-      "monopolios_corporativos": 0.63,
-      "tecnologia_semiconductores": 0.64,
+      "finanzas_bancos": 0.55,
+      "monopolios_corporativos": 2.05,
+      "tecnologia_semiconductores": 2.59,
       "fraudes_colapsos": 0.55,
       "recursos_geopolitica": 0.55,
-      "ciencia_misterios_sapiens": 2.05
+      "ciencia_misterios_sapiens": 0.92
     },
     "top_shorts": [
       {
-        "id": "guZPGHegDTc",
-        "title": "40% del URANIO Mundial: El SECRETO de Kazatomprom ☢️",
+        "id": "XTE4abvUyH0",
+        "title": "El Monopolio de Tierras Raras que Pone en Jaque al Pentágono 🇨🇳",
         "pillar": "monopolios_corporativos",
-        "views": 925,
+        "views": 976,
+        "likes": 24,
+        "comments": 0,
+        "views_per_day": 1952.0,
+        "score": 2339.44
+      },
+      {
+        "id": "c_3cA41D1iM",
+        "title": "Google Sycamore: 10 Cuatrillones de Años en 5 Minutos ⚛️",
+        "pillar": "tecnologia_semiconductores",
+        "views": 1154,
         "likes": 16,
         "comments": 0,
-        "views_per_day": 706.25,
-        "score": 807.4
+        "views_per_day": 577.76,
+        "score": 645.37
       },
       {
-        "id": "Pv2qd9VK6co",
-        "title": "El James Webb HALLÓ Galaxias que No Deberían EXISTIR 🔭",
+        "id": "1LKcJ9lnOFY",
+        "title": "El Misterio del Vuelo MH370: Qué Ocurrió Realmente en la Cabina ✈️",
         "pillar": "ciencia_misterios_sapiens",
-        "views": 1000,
-        "likes": 14,
+        "views": 1140,
+        "likes": 13,
         "comments": 0,
-        "views_per_day": 500.94,
-        "score": 560.5
+        "views_per_day": 493.59,
+        "score": 542.14
       },
       {
-        "id": "NMHXyh6XQpI",
-        "title": "ITER: La Máquina de $22.000M que Crea un SOL en Francia ☀️",
-        "pillar": "finanzas_bancos",
-        "views": 1301,
-        "likes": 26,
+        "id": "ZQ01eAeDFd8",
+        "title": "800.000 Neuronas Humanas Vivas Jugaron Pong 🧠",
+        "pillar": "tecnologia_semiconductores",
+        "views": 340,
+        "likes": 3,
         "comments": 0,
-        "views_per_day": 434.18,
-        "score": 507.18
+        "views_per_day": 341.05,
+        "score": 368.04
       },
       {
-        "id": "niqac0TBmMU",
-        "title": "Agujeros Blancos: El Espejo Prohibido de Einstein 🌌",
-        "pillar": "ciencia_misterios_sapiens",
-        "views": 1072,
-        "likes": 20,
-        "comments": 2,
-        "views_per_day": 268.36,
-        "score": 323.92
-      },
-      {
-        "id": "AosPj2td50I",
-        "title": "Einstein lo Cambió TODO: El Reloj del Universo es MENTIRA 🤯",
-        "pillar": "ciencia_misterios_sapiens",
-        "views": 1084,
-        "likes": 18,
+        "id": "mZV-lSLlmEo",
+        "title": "1.800 GRADOS: El SECRETO de los Robots de ACERO 🔥",
+        "pillar": "monopolios_corporativos",
+        "views": 1142,
+        "likes": 10,
         "comments": 0,
-        "views_per_day": 217.05,
-        "score": 249.37
+        "views_per_day": 285.86,
+        "score": 309.41
       }
     ],
     "top_longs": [
       {
-        "id": "4qgKfU7BJKI",
-        "title": "Por Qué perdiste el Teléfono de los Presidentes (BlackBerry)",
-        "pillar": "monopolios_corporativos",
-        "views": 91,
+        "id": "5Gb06N8tcbM",
+        "title": "El Arquitecto IA EN VIVO • Pregunta sobre Universo, Ciencia y Secretos",
+        "pillar": "ciencia_misterios_sapiens",
+        "views": 674,
+        "likes": 1,
+        "comments": 0,
+        "views_per_day": 202.51,
+        "score": 208.17
+      },
+      {
+        "id": "R5H61sM0f20",
+        "title": "El Arquitecto EN VIVO • Pregunta sobre Antártida, Universo y Secretos",
+        "pillar": "ciencia_misterios_sapiens",
+        "views": 470,
         "likes": 2,
-        "comments": 1,
-        "views_per_day": 3.31,
-        "score": 7.02
+        "comments": 0,
+        "views_per_day": 191.91,
+        "score": 201.52
       },
       {
-        "id": "UQhDobtRXYw",
-        "title": "ASML: la única empresa en la Tierra capaz de fabricar los chips más avanzados",
-        "pillar": "monopolios_corporativos",
-        "views": 18,
-        "likes": 0,
+        "id": "mbDHnMMZ_Lw",
+        "title": "El Arquitecto IA EN VIVO • Pregunta sobre Universo, Ciencia y Secretos",
+        "pillar": "ciencia_misterios_sapiens",
+        "views": 434,
+        "likes": 1,
         "comments": 0,
-        "views_per_day": 2.88,
-        "score": 4.36
-      },
-      {
-        "id": "gfky5ezysDQ",
-        "title": "Por Qué Kodak No Quiere que Sepas Quién Inventó la Cámara Digital (Eastman Kodak)",
-        "pillar": "monopolios_corporativos",
-        "views": 39,
-        "likes": 0,
-        "comments": 0,
-        "views_per_day": 1.61,
-        "score": 3.45
+        "views_per_day": 117.56,
+        "score": 122.76
       }
     ]
   },
