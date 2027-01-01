@@ -1371,7 +1371,7 @@ Responde ÚNICAMENTE con un JSON válido:
         "title_options": [
           "Fórmula A (Impacto Directo Boeing/Xbox): CIFRA O HECHO DE CHOQUE + MARCA + VERBO ACTIVO (ej: '346 VIDAS Perdidas: El SECRETO de Boeing ✈️', 'Xbox Pagó $69.000M Para Destruir a PlayStation 🎮', 'Google Paga $20.000M al Año a Apple por Este Botón 📱').",
           "Fórmula B (La Revelación Prohibida): AFIRMACIÓN DIRECTA + SECRETO DESTAPADO (ej: 'La Empresa Suiza que Vendió a 120 Países a la CIA 🕵️', 'DuPont Ocultó este Químico en el 99% de los Humanos 🧪', 'Tus Gafas de $300 Cuestan $15 Fabricarlas 🕶️') — ESTRICTAMENTE PROHIBIDO iniciar con preguntas pasivas como '¿Por qué...?', '¿Cómo...?' o '¿Sabías que...?'.",
-          "Fórmula C (La Trampa del Monopolio): ENTIDAD + VERBO DE PODER + IMPACTO EN EL ESPECTADOR (ej: 'El Algoritmo Secreto que Disparó Tu Alquiler 🏢', 'Costco Amenazó de Muerte por Subir su Hot Dog a $1.50 🌭', 'Red Bull Gana $10.000M Sin Fabricar NADA 🥤')." "
+          "Fórmula C (La Trampa del Monopolio): ENTIDAD + VERBO DE PODER + IMPACTO EN EL ESPECTADOR (ej: 'El Algoritmo Secreto que Disparó Tu Alquiler 🏢', 'Costco Amenazó de Muerte por Subir su Hot Dog a $1.50 🌭', 'Red Bull Gana $10.000M Sin Fabricar NADA 🥤')."
         ],
         "description": "Escribe la descripción ultra-SEO en español de 5 párrafos cortos SIN escribir jamás las palabras 'LÍNEA 1' ni numeración (texto 100% limpio listo para pegar). Párrafo 1: Gancho de 1 oración con la paradoja financiera. Párrafo 2: Dato adicional impactante. Párrafo 3: 🔴 SUSCRÍBETE a Monopolio Cero para más investigaciones como esta. Párrafo 4: 💬 Comenta qué empresa, marca o millonario quieres que destapemos. Párrafo 5: #Shorts #MonopolioCero #Finanzas #Negocios #Documental #Economia (IMPORTANTE: Usa vocabulario seguro para anunciantes en título y descripción; evita palabras como 'tráfico de armas', 'hackeo', 'drogas' o 'falsificación' que limitan el alcance en el Shorts Feed).",
         "pinned_comment": "📌 Escribe un comentario fijado POLÉMICO que divida opiniones y genere debate. Formato: Dato extra + pregunta divisiva + CTA. Ejemplo: 'Red Bull gasta más en marketing que en ingredientes. ¿Genio del negocio o estafa legal? 👇 Comenta y suscríbete para el próximo caso.'",
@@ -1389,10 +1389,34 @@ Responde ÚNICAMENTE con un JSON válido:
       }}
     }}"""
 
-    resp = generate_gemini_content(contents=prompt, json_mode=True, temperature=0.7)
-    data = safe_json_loads(resp.text)
+    data = None
+    last_json_err: Exception | None = None
+    retry_plan = [
+        (0.7, None),
+        (0.45, "gemini-flash-latest"),
+        (0.35, "gemini-2.5-flash"),
+    ]
+    for attempt_idx, (temp_val, pref_model) in enumerate(retry_plan, 1):
+        try:
+            resp = generate_gemini_content(
+                contents=prompt,
+                json_mode=True,
+                temperature=temp_val,
+                preferred_model=pref_model,
+            )
+            parsed = safe_json_loads(resp.text)
+            if not isinstance(parsed, dict):
+                raise ValueError("Error decodificando estructura del Short desde Gemini.")
+            data = parsed
+            break
+        except (json.JSONDecodeError, ValueError, Exception) as exc:
+            last_json_err = exc
+            if log_callback:
+                log_callback(f"  [script] Reintento JSON {attempt_idx}/{len(retry_plan)} tras error: {str(exc)[:140]}")
+            if attempt_idx < len(retry_plan):
+                time.sleep(2 * attempt_idx)
     if not isinstance(data, dict):
-        raise ValueError("Error decodificando estructura del Short desde Gemini.")
+        raise ValueError(f"Error decodificando estructura del Short tras {len(retry_plan)} intentos: {last_json_err}")
 
     if data.get("script_es"):
         data["script_es"] = _sanitize_script_conclusion(data["script_es"], topic_title=topic_title, lang="es")

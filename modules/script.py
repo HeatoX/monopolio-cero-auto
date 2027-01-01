@@ -62,17 +62,25 @@ def safe_json_loads(text: str):
     except Exception:
         pass
 
-    # 3. Fallback: extraer bloque JSON central
+    # 3. Fallback: limpiar caracteres de control / comas finales y extraer bloque JSON central
     import re
+    def _clean_json_str(raw: str) -> str:
+        s = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", raw)
+        return re.sub(r",\s*([}\]])", r"\1", s)
+
     match = re.search(r'(\{[\s\S]*\}|\[[\s\S]*\])', text)
     if match:
+        candidate = match.group(1)
         try:
             import json_repair
-            return json_repair.loads(match.group(1))
+            return json_repair.loads(candidate)
         except Exception:
-            return json.loads(match.group(1))
+            try:
+                return json.loads(candidate)
+            except Exception:
+                return json.loads(_clean_json_str(candidate))
 
-    return json.loads(text)
+    return json.loads(_clean_json_str(text))
 
 
 def get_gemini_client():
