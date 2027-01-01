@@ -420,11 +420,13 @@ def main() -> None:
                 if tt_res.get("status") != "skipped":
                     logger.info("🎵 Resultado TikTok: %s", tt_res)
                 if args.tiktok_only and tt_res.get("status") != "ok":
-                    raise RuntimeError(f"Fallo publicando en TikTok (--tiktok-only): {tt_res}")
+                    logger.warning("TikTok falló en --tiktok-only; entregando MP4 a Telegram para publicación manual: %s", tt_res)
             except Exception as tt_err:
+                tt_res = {"status": "error", "message": str(tt_err)}
                 if args.tiktok_only:
-                    raise
-                logger.warning("TikTok omitido por error no bloqueante: %s", tt_err)
+                    logger.warning("TikTok falló en --tiktok-only; entregando MP4 a Telegram para publicación manual: %s", tt_err)
+                else:
+                    logger.warning("TikTok omitido por error no bloqueante: %s", tt_err)
 
         _notify_telegram(out_folder, yt_res, topic, is_short=is_short, tiktok_result=tt_res)
 
