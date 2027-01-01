@@ -1,73 +1,84 @@
 {
-  "updated_at": "2026-12-31T01:00:37",
+  "updated_at": "2027-01-01T01:00:33",
   "channel": "MONOPOLIO CERO ",
-  "subscribers": 93,
-  "delta_subs": 2,
-  "total_views": 47574,
-  "delta_views": 624,
-  "video_count": 150,
+  "subscribers": 92,
+  "delta_subs": -1,
+  "total_views": 49676,
+  "delta_views": 2102,
+  "video_count": 154,
   "top_videos": [
     {
       "id": "XTE4abvUyH0",
       "title": "El Monopolio de Tierras Raras que Pone en Jaque al Pentágono 🇨🇳",
       "published": "2026-12-30",
-      "views": 976,
-      "likes": 24,
+      "views": 1294,
+      "likes": 23,
       "comments": 0,
-      "eng_pct": 2.46,
-      "vpd": 976.0,
-      "score": 1545.8
+      "eng_pct": 1.78,
+      "vpd": 647.0,
+      "score": 1046.6
+    },
+    {
+      "id": "mVy9o8nauec",
+      "title": "Japón Lanza Rover en Caída Libre a la Luna de Marte 🛰️",
+      "published": "2026-12-31",
+      "views": 661,
+      "likes": 6,
+      "comments": 0,
+      "eng_pct": 0.91,
+      "vpd": 661.0,
+      "score": 1013.1
     },
     {
       "id": "c_3cA41D1iM",
       "title": "Google Sycamore: 10 Cuatrillones de Años en 5 Minutos ⚛️",
       "published": "2026-12-29",
-      "views": 1154,
-      "likes": 16,
+      "views": 1180,
+      "likes": 17,
       "comments": 0,
-      "eng_pct": 1.39,
-      "vpd": 577.0,
-      "score": 919.1
+      "eng_pct": 1.44,
+      "vpd": 393.3,
+      "score": 646.7
     },
     {
       "id": "1LKcJ9lnOFY",
       "title": "El Misterio del Vuelo MH370: Qué Ocurrió Realmente en la Cabina ✈️",
       "published": "2026-12-28",
-      "views": 1141,
+      "views": 1156,
       "likes": 13,
       "comments": 0,
-      "eng_pct": 1.14,
-      "vpd": 380.3,
-      "score": 614.0
+      "eng_pct": 1.12,
+      "vpd": 289.0,
+      "score": 477.0
     },
     {
       "id": "ZQ01eAeDFd8",
       "title": "800.000 Neuronas Humanas Vivas Jugaron Pong 🧠",
       "published": "2026-12-30",
-      "views": 366,
-      "likes": 3,
+      "views": 505,
+      "likes": 5,
       "comments": 0,
-      "eng_pct": 0.82,
-      "vpd": 366.0,
-      "score": 561.3
-    },
-    {
-      "id": "mZV-lSLlmEo",
-      "title": "1.800 GRADOS: El SECRETO de los Robots de ACERO 🔥",
-      "published": "2026-12-27",
-      "views": 1143,
-      "likes": 10,
-      "comments": 0,
-      "eng_pct": 0.87,
-      "vpd": 285.8,
-      "score": 462.2
+      "eng_pct": 0.99,
+      "vpd": 252.5,
+      "score": 397.7
     }
   ],
   "weak_videos": [
     {
-      "id": "T9OD4p_fa7I",
-      "title": "El Arquitecto EN VIVO • ¿Simulación, Alienígenas o Historia Oculta? Pregunta",
-      "published": "2026-12-30",
+      "id": "yrtp2TISiyg",
+      "title": "El Monopolio Oculto de El Robot de Metal Líquido que Se Derrite para Escapar de una J",
+      "published": "2026-12-31",
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 0.0,
+      "score": 0.0
+    },
+    {
+      "id": "9zMjxpWezxc",
+      "title": "El Arquitecto EN VIVO • El Archivo Cósmico Está Abierto (Chat Interactivo)",
+      "published": "2026-12-31",
       "views": 0,
       "likes": 0,
       "comments": 0,
@@ -83,19 +94,8 @@
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
-      "vpd": 0.3,
-      "score": 0.4
-    },
-    {
-      "id": "O3YZL7n126s",
-      "title": "El Monopolio Oculto Detrás del Robot Quirúrgico Da Vinci 🤖",
-      "published": "2026-12-02",
-      "views": 11,
-      "likes": 0,
-      "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 0.4,
-      "score": 0.6
+      "vpd": 0.2,
+      "score": 0.3
     },
     {
       "id": "3gi5kvk3HAA",
@@ -105,8 +105,8 @@
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
-      "vpd": 0.6,
-      "score": 0.9
+      "vpd": 0.5,
+      "score": 0.8
     },
     {
       "id": "uE7mmPAkyfc",
@@ -127,8 +127,8 @@
     "shorts",
     "monopolio cero",
     "finanzas",
-    "tecnologia",
-    "dinero"
+    "dinero",
+    "albert einstein"
   ],
   "analytics_v2": {
     "available": false,
@@ -140,33 +140,33 @@
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Activo/Tecnología Clave] + que Pone en Jaque a [Superpotencia/Industria] + [Emoji]",
-      "[Magnitud Extrema: ej. 10 Cuatrillones / 1.800 Grados] + [Concepto FASCINANTE] + [Emoji]",
-      "El Misterio de [Evento/Caso Real]: Qué Ocurrió Realmente en [Lugar Crítico] + [Emoji]"
+      "[Activo/Corporación/País] + El Monopolio de [Recurso/Poder] que Pone en Jaque a [Superpotencia] 🇨🇳",
+      "[Tecnología Disruptiva] + [Cifra Imposible] en [Tiempo Récord] ⚛️",
+      "El Misterio de [Evento/Caso Real]: Qué Ocurrió Realmente en [Lugar Crítico] ✈️"
     ],
     "thumbnail_guidelines": [
-      "Usar alto contraste con colores vibrantes (rojo, amarillo o azul eléctrico) sobre fondos oscuros o metálicos.",
-      "Incluir un elemento central gigante y reconocible (mapas, chips, robots o vehículos) con ligera distorsión para generar tensión.",
-      "Evitar texto excesivo en la miniatura; si se usa, máximo 3 palabras con tipografía gruesa y estilo impacto."
+      "Usar contraste extremo con paleta de colores oscuro y acentos en rojo o amarillo neón para resaltar objetos tecnológicos o geopolíticos.",
+      "Incluir un elemento visual central impactante (mapas de poder, tecnología futurista o rostros en tensión) recortado con bordes limpios.",
+      "Añadir texto corto y masivo de máximo 3 palabras con tipografía gruesa sans-serif en mayúsculas."
     ],
     "recommended_hashtags": [
-      "#monopoliocero",
-      "#finanzas",
+      "#shorts",
+      "#monopolio",
       "#ciencia",
-      "#tecnologia",
-      "#documental"
+      "#finanzas",
+      "#geopolitica"
     ],
     "topics_to_double_down": [
-      "Monopolios geopolíticos y cadenas de suministro críticas (ej. tierras raras, energía y recursos estratégicos)",
-      "Avances tecnológicos disruptivos y computación cuántica (ej. Google Sycamore, IA y robótica avanzada)",
-      "Misterios históricos y conspiraciones corporativas de alto impacto (ej. aviación, ciencia oculta)"
+      "Monopolios de recursos estratégicos y tierras raras que afectan a potencias mundiales",
+      "Avances científicos y tecnológicos extremos con cifras colosales o contraintuitivas",
+      "Misterios históricos y de transporte masivo con enfoque en conspiraciones corporativas"
     ],
     "angles_to_avoid": [
-      "Transmisiones en vivo sin preparación previa o sin una audiencia base consolidada",
-      "Títulos excesivamente académicos o técnicos sin un gancho de conflicto o poder global"
+      "Títulos excesivamente abstractos, científicos o crípticos con notación matemática compleja (ej. 10^31 Cazadores)",
+      "Transmisiones en vivo o contenidos de baja tracción sin un gancho narrativo claro en los primeros dos segundos"
     ],
     "estimated_monetization_date": "Oct 2028 – Dic 2028",
-    "estimated_monthly_usd": "$950 – $1,900 USD/mes",
-    "daily_action_summary": "Enfocar la producción diaria en geopolítica de recursos y tecnología cuántica con títulos de alto conflicto."
+    "estimated_monthly_usd": "$990 – $1,990 USD/mes",
+    "daily_action_summary": "Enfocar la producción diaria exclusivamente en monopolios geopolíticos y ciencia extrema con ganchos visuales claros."
   }
 }
