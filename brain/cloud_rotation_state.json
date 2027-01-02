@@ -57,7 +57,8 @@
     "El Material Sólido Más Ligero del Mundo: Es 99.8% Aire Pero Detiene Un Soplete 🧊",
     "Pegasus: El Software de $1,000M Que Entra a Cualquier Teléfono Sin Tocarlo 📱",
     "Las Arterias del Océano: El Negocio Secreto de los Cables Submarinos",
-    "El Truco Oculto en el Chip de 7 Ángstroms: Nada Mide Eso Por Dentro 🔬"
+    "El Truco Oculto en el Chip de 7 Ángstroms: Nada Mide Eso Por Dentro 🔬",
+    "La Historia Secreta de Ferrari: De la Quiebra al Mayor Símbolo de Estatus"
   ],
   "history": [
     {
@@ -465,6 +466,13 @@
       "panel": "sapiens",
       "topic": "El Truco Oculto en el Chip de 7 Ángstroms: Nada Mide Eso Por Dentro 🔬",
       "youtube": "https://youtube.com/shorts/hPftBtXltA4"
+    },
+    {
+      "date": "2027-01-02T13:05:26",
+      "mode": "short",
+      "panel": "monopolio",
+      "topic": "La Historia Secreta de Ferrari: De la Quiebra al Mayor Símbolo de Estatus",
+      "youtube": ""
     }
   ],
   "analytics_insights": {
