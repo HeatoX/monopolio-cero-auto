@@ -1,84 +1,73 @@
 {
-  "updated_at": "2027-01-01T01:00:33",
+  "updated_at": "2027-01-02T01:00:30",
   "channel": "MONOPOLIO CERO ",
-  "subscribers": 92,
-  "delta_subs": -1,
-  "total_views": 49676,
-  "delta_views": 2102,
-  "video_count": 154,
+  "subscribers": 93,
+  "delta_subs": 1,
+  "total_views": 50429,
+  "delta_views": 753,
+  "video_count": 157,
   "top_videos": [
+    {
+      "id": "Ol60Ua-xmjw",
+      "title": "Aerogel: El Sólido 99.8% Aire Que Detiene Un Soplete 🔥",
+      "published": "2027-01-01",
+      "views": 528,
+      "likes": 6,
+      "comments": 0,
+      "eng_pct": 1.14,
+      "vpd": 528.0,
+      "score": 814.6
+    },
     {
       "id": "XTE4abvUyH0",
       "title": "El Monopolio de Tierras Raras que Pone en Jaque al Pentágono 🇨🇳",
       "published": "2026-12-30",
-      "views": 1294,
+      "views": 1330,
       "likes": 23,
       "comments": 0,
-      "eng_pct": 1.78,
-      "vpd": 647.0,
-      "score": 1046.6
+      "eng_pct": 1.73,
+      "vpd": 443.3,
+      "score": 740.9
     },
     {
       "id": "mVy9o8nauec",
       "title": "Japón Lanza Rover en Caída Libre a la Luna de Marte 🛰️",
       "published": "2026-12-31",
-      "views": 661,
+      "views": 734,
       "likes": 6,
       "comments": 0,
-      "eng_pct": 0.91,
-      "vpd": 661.0,
-      "score": 1013.1
+      "eng_pct": 0.82,
+      "vpd": 367.0,
+      "score": 571.8
     },
     {
       "id": "c_3cA41D1iM",
       "title": "Google Sycamore: 10 Cuatrillones de Años en 5 Minutos ⚛️",
       "published": "2026-12-29",
-      "views": 1180,
-      "likes": 17,
+      "views": 1183,
+      "likes": 18,
       "comments": 0,
-      "eng_pct": 1.44,
-      "vpd": 393.3,
-      "score": 646.7
+      "eng_pct": 1.52,
+      "vpd": 295.8,
+      "score": 503.8
     },
     {
       "id": "1LKcJ9lnOFY",
       "title": "El Misterio del Vuelo MH370: Qué Ocurrió Realmente en la Cabina ✈️",
       "published": "2026-12-28",
-      "views": 1156,
+      "views": 1158,
       "likes": 13,
       "comments": 0,
       "eng_pct": 1.12,
-      "vpd": 289.0,
-      "score": 477.0
-    },
-    {
-      "id": "ZQ01eAeDFd8",
-      "title": "800.000 Neuronas Humanas Vivas Jugaron Pong 🧠",
-      "published": "2026-12-30",
-      "views": 505,
-      "likes": 5,
-      "comments": 0,
-      "eng_pct": 0.99,
-      "vpd": 252.5,
-      "score": 397.7
+      "vpd": 231.6,
+      "score": 390.9
     }
   ],
   "weak_videos": [
     {
-      "id": "yrtp2TISiyg",
-      "title": "El Monopolio Oculto de El Robot de Metal Líquido que Se Derrite para Escapar de una J",
-      "published": "2026-12-31",
-      "views": 0,
-      "likes": 0,
-      "comments": 0,
-      "eng_pct": 0.0,
-      "vpd": 0.0,
-      "score": 0.0
-    },
-    {
-      "id": "9zMjxpWezxc",
-      "title": "El Arquitecto EN VIVO • El Archivo Cósmico Está Abierto (Chat Interactivo)",
-      "published": "2026-12-31",
+      "id": "ZqXsEzMaMbs",
+      "title": "El Arquitecto EN VIVO • Pregunta sobre Antártida, Universo y Secretos",
+      "published": "2027-01-01",
       "views": 0,
       "likes": 0,
       "comments": 0,
@@ -105,14 +94,25 @@
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
-      "vpd": 0.5,
-      "score": 0.8
+      "vpd": 0.4,
+      "score": 0.6
     },
     {
-      "id": "uE7mmPAkyfc",
-      "title": "Por Qué las Empresas de Energía Controlan Silenciosamente Bitcoin",
-      "published": "2026-12-11",
-      "views": 14,
+      "id": "BJSZ_apSMc8",
+      "title": "1.000 HORAS: El Pacto de Philips para que TODO se Rompa 💡",
+      "published": "2026-12-25",
+      "views": 5,
+      "likes": 0,
+      "comments": 0,
+      "eng_pct": 0.0,
+      "vpd": 0.6,
+      "score": 0.9
+    },
+    {
+      "id": "tcDtn0QUfzg",
+      "title": "2.000 Años de ANTIGÜEDAD: La COMPUTADORA de Antikythera ⚙️",
+      "published": "2026-12-26",
+      "views": 5,
       "likes": 0,
       "comments": 0,
       "eng_pct": 0.0,
@@ -121,12 +121,12 @@
     }
   ],
   "top_tags": [
+    "economía",
     "ciencia",
     "documental",
-    "economía",
+    "finanzas",
     "shorts",
     "monopolio cero",
-    "finanzas",
     "dinero",
     "albert einstein"
   ],
@@ -140,33 +140,33 @@
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Activo/Corporación/País] + El Monopolio de [Recurso/Poder] que Pone en Jaque a [Superpotencia] 🇨🇳",
-      "[Tecnología Disruptiva] + [Cifra Imposible] en [Tiempo Récord] ⚛️",
-      "El Misterio de [Evento/Caso Real]: Qué Ocurrió Realmente en [Lugar Crítico] ✈️"
+      "[Monopolio/Entidad] que [Amenaza/Pone en Jaque] a [Superpotencia/Industria]: [Dato Impactante]",
+      "[Tecnología/Material Extremo]: El [Superlativo] Que [Rompe las Leyes/Detiene algo Imposible] 🔥",
+      "El Misterio de [Evento Histórico/Caso]: Qué Ocurrió Realmente en [Lugar Crítico] ✈️"
     ],
     "thumbnail_guidelines": [
-      "Usar contraste extremo con paleta de colores oscuro y acentos en rojo o amarillo neón para resaltar objetos tecnológicos o geopolíticos.",
-      "Incluir un elemento visual central impactante (mapas de poder, tecnología futurista o rostros en tensión) recortado con bordes limpios.",
-      "Añadir texto corto y masivo de máximo 3 palabras con tipografía gruesa sans-serif en mayúsculas."
+      "Usar alto contraste cromático combinando tonos oscuros con elementos brillantes (fuego, láser, tecnología)",
+      "Incluir un objeto o entidad central reconocible (mapas de China, motores, satélites) junto a banderas o símbolos de poder",
+      "Incorporar texto minimalista de máximo 3 palabras con tipografía gruesa y llamativa"
     ],
     "recommended_hashtags": [
-      "#shorts",
       "#monopolio",
-      "#ciencia",
       "#finanzas",
-      "#geopolitica"
+      "#geopolitica",
+      "#ciencia",
+      "#documental"
     ],
     "topics_to_double_down": [
-      "Monopolios de recursos estratégicos y tierras raras que afectan a potencias mundiales",
-      "Avances científicos y tecnológicos extremos con cifras colosales o contraintuitivas",
-      "Misterios históricos y de transporte masivo con enfoque en conspiraciones corporativas"
+      "Monopolios geopolíticos y cadenas de suministro críticas (tierras raras, tecnología militar)",
+      "Innovaciones científicas extremas con aplicaciones industriales (materiales avanzados, computación cuántica)",
+      "Misterios históricos y conspiraciones corporativas de alto impacto"
     ],
     "angles_to_avoid": [
-      "Títulos excesivamente abstractos, científicos o crípticos con notación matemática compleja (ej. 10^31 Cazadores)",
-      "Transmisiones en vivo o contenidos de baja tracción sin un gancho narrativo claro en los primeros dos segundos"
+      "Transmisiones en vivo sin formato estructurado o interacción previa",
+      "Contenido de nicho ultra-académico sin ganancia de poder, dinero o misterio global inmediato"
     ],
     "estimated_monetization_date": "Oct 2028 – Dic 2028",
-    "estimated_monthly_usd": "$990 – $1,990 USD/mes",
-    "daily_action_summary": "Enfocar la producción diaria exclusivamente en monopolios geopolíticos y ciencia extrema con ganchos visuales claros."
+    "estimated_monthly_usd": "$1,010 – $2,020 USD/mes",
+    "daily_action_summary": "Optimización de títulos con ganchos geopolíticos y tecnológicos de alto impacto."
   }
 }
