@@ -56,7 +56,8 @@
     "El Robot de Metal Líquido que Se Derrite para Escapar de una Jaula 🫧",
     "El Material Sólido Más Ligero del Mundo: Es 99.8% Aire Pero Detiene Un Soplete 🧊",
     "Pegasus: El Software de $1,000M Que Entra a Cualquier Teléfono Sin Tocarlo 📱",
-    "Las Arterias del Océano: El Negocio Secreto de los Cables Submarinos"
+    "Las Arterias del Océano: El Negocio Secreto de los Cables Submarinos",
+    "El Truco Oculto en el Chip de 7 Ángstroms: Nada Mide Eso Por Dentro 🔬"
   ],
   "history": [
     {
@@ -457,6 +458,13 @@
       "panel": "monopolio",
       "topic": "Las Arterias del Océano: El Negocio Secreto de los Cables Submarinos",
       "youtube": "https://youtube.com/shorts/bLuHL2UfjxI"
+    },
+    {
+      "date": "2027-01-02T00:05:02",
+      "mode": "short",
+      "panel": "sapiens",
+      "topic": "El Truco Oculto en el Chip de 7 Ángstroms: Nada Mide Eso Por Dentro 🔬",
+      "youtube": "https://youtube.com/shorts/hPftBtXltA4"
     }
   ],
   "analytics_insights": {
